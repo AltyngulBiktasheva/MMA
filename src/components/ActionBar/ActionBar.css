@@ -1,0 +1,9 @@
+.actionBarWrap {
+    padding: 24px 32px;
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 16px;
+    background-color: #FFFFFF;
+    border-radius: 15px;
+}

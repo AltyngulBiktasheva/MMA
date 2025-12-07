@@ -1,0 +1,20 @@
+.pageContainerWrap {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    width: 85%;
+    margin: 40px auto;
+    min-width: 700px;
+}
+
+@media (max-width: 1000px) {
+    .pageContainerWrap {
+        width: 95%;
+    }
+}
+
+@media (max-width: 600px) {
+    .pageContainerWrap {
+        width: 100%;
+    }
+}

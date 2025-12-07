@@ -1,0 +1,35 @@
+.formWrap {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    width: 80%;
+}
+
+@media (max-width: 1000px) {
+    .formWrap {
+        width: 100%;
+    }
+}
+
+.formContainer {
+    padding: 40px;
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+    background-color: #FFFFFF;
+    border-radius: 15px;
+    position: relative;
+}
+
+.formBody {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 100%;
+}
+
+.formButtons {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+}
