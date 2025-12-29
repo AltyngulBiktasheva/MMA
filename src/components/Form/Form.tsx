@@ -1,5 +1,5 @@
 import {FC, ReactNode} from "react";
-import {Button} from "../ActionComponents/Button/Button";
+import {Button} from "urfu-ui-kit-react"
 import {Path} from "../ActionComponents/Path/Path";
 import './Form.css'
 

@@ -8,6 +8,7 @@ const PageTypeToPageHeader: Record<PageType, string> = {
     AdministrationOperatorDepartment: 'Операторская',
     EquipmentType: 'Тип оборудования',
     EquipmentModel: 'Модель оборудования',
+    Schedule: 'Расписание'
 };
 
 interface PageContainerProps {

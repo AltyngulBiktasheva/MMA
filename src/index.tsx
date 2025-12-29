@@ -1,7 +1,7 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import App from './App/App';
-// import 'urfu-ui-kit-vanilla/src/main.ts';
+import 'urfu-ui-kit-vanilla/src/main.ts';
 import "urfu-ui-kit-react/dist/style.css"
 import './index.css'
 

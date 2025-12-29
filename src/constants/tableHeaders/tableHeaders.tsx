@@ -1,5 +1,5 @@
 import {TableHeaderType} from "../../components/Table/TableHeader/TableHeader";
-import {SearchInput} from "../../components/ActionComponents/SearchInput/SearchInput";
+import {Search, Select} from 'urfu-ui-kit-react';
 
 export const AUDIENCE_REGISTRY_TABLE_HEADERS: TableHeaderType[] = [
     {
@@ -11,25 +11,25 @@ export const AUDIENCE_REGISTRY_TABLE_HEADERS: TableHeaderType[] = [
         headerName: 'Аудитория',
         sticky: true,
         className: 'width250',
-        children: <SearchInput id={'1'}/>
+        children: <Search/>
     },
     {
         headerName: 'Краткое описание',
         sticky: false,
         className: 'short_description',
-        children: <SearchInput id={'2'}/>
+        children: <Search/>
     },
     {
         headerName: 'Операторская',
         sticky: false,
         className: 'width150',
-        children: <SearchInput id={'3'}/>
+        children: <Search/>
     },
     {
         headerName: 'Операторы',
         sticky: false,
         className: 'operator',
-        children: <SearchInput id={'4'}/>
+        children: <Search/>
     }
 ]
 
@@ -43,7 +43,7 @@ export const EQUIPMENT_REGISTRY_TABLE_HEADERS: TableHeaderType[] = [
         headerName: 'Аудитория',
         sticky: true,
         className: 'equipmentAuditory',
-        children: <SearchInput id={'1'}/>,
+        children: <Search/>
     },
     {
         headerName: 'Тип оборудования',
@@ -77,7 +77,7 @@ export const EQUIPMENT_TYPE_TABLE_HEADERS: TableHeaderType[] = [
         headerName: 'Наименование',
         sticky: false,
         className: 'fillContainer',
-        children: <SearchInput id={'1'}/>,
+        children: <Search/>
     },
 ]
 
@@ -114,19 +114,19 @@ export const EQUIPMENT_MODEL_TABLE_HEADERS: TableHeaderType[] = [
         headerName: 'Наименование',
         sticky: false,
         className: '',
-        children: <SearchInput id={'equipment-name'}/>
+        children: <Search/>
     },
     {
         headerName: 'Тип оборудования',
         sticky: false,
         className: '',
-        children: <SearchInput id={'equipment-type'}/>
+        children: <Search/>
     },
     {
         headerName: 'Параметры',
         sticky: false,
         className: '',
-        children: <SearchInput id={'equipment-params'}/>
+        children: <Search/>
     }
 ]
 
@@ -163,16 +163,19 @@ export const ADMINISTRATION_OPERATOR_DEPARTMENT_FILTER_HEADERS: TableHeaderType[
         headerName: 'Операторская',
         sticky: true,
         className: 'minWidth250',
+        children: <Search/>
     },
     {
         headerName: 'Аудитории',
         sticky: false,
         className: 'width250',
+        children: <Select options={[{label: 'First var', value: 1}]}/>
     },
     {
         headerName: 'Операторы',
         sticky: false,
         className: 'width250',
+        children: <Search/>
     },
     {
         headerName: 'Контакты',
@@ -180,3 +183,31 @@ export const ADMINISTRATION_OPERATOR_DEPARTMENT_FILTER_HEADERS: TableHeaderType[
         className: 'width150',
     },
 ];
+
+export const SCHEDULE_HEADERS = [
+    {
+        headerName: '№',
+        sticky: true,
+        className: 'num',
+    },
+    {
+        headerName: 'Время',
+        sticky: false,
+        className: 'width150',
+    },
+    {
+        headerName: 'Занятость',
+        sticky: false,
+        className: 'minWidth250'
+    },
+    {
+        headerName: 'Преподаватель',
+        sticky: false,
+        className: 'width200',
+    },
+    {
+        headerName: 'Группа',
+        sticky: false,
+        className: 'width250',
+    },
+]

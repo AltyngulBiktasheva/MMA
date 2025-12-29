@@ -26,6 +26,10 @@
     width: 100px;
 }
 
+.width200 {
+    width: 200px;
+}
+
 .operator {
     min-width: 300px;
 }
@@ -43,7 +47,7 @@
 }
 
 .fillContainer {
-
+    width: 100%;
 }
 
 .centered {
@@ -53,4 +57,8 @@
 
 .pointer {
     cursor: pointer;
+}
+
+.displayFlex {
+    display: flex;
 }

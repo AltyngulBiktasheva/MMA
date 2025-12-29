@@ -3,4 +3,5 @@ export type PageType =
     | 'EquipmentRegistry'
     | "AdministrationOperatorDepartment"
     | "EquipmentType"
-    | "EquipmentModel";
+    | "EquipmentModel"
+    | "Schedule";

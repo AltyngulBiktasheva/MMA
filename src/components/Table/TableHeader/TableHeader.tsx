@@ -11,6 +11,7 @@ interface TableHeaderProps {
 
 export type TableHeaderType = {
     headerName: string;
+    field?: string;
     sticky?: boolean;
     className?: string;
     children?: ReactNode;

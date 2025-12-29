@@ -1,14 +1,10 @@
 import {FC} from "react";
 import {CurrentPage} from "../../../types/types";
 import {ActionBar} from "../../../components/ActionBar/ActionBar";
-import {Button} from "../../../components/ActionComponents/Button/Button";
-import {SearchInput} from "../../../components/ActionComponents/SearchInput/SearchInput";
-import {
-    AudienceRegistryFilterForm
-} from "../../../pageComponents/AudienceRegistryFilterForm/AudienceRegistryFilterForm";
+import {Button, Search} from "urfu-ui-kit-react"
 import {PaginationBar} from "../../../components/PaginationBar/PaginationBar";
-import {AudienceRegistryTable} from "../../AudienceRegistry/AudienceRegistryTablePage/AudienceRegistryTable";
 import {AdministrationOperatorDepartmentTable} from "./AdministrationOperatorDepartmentTable";
+import '../styles.css';
 
 interface AdministrationOperatorDepartmentTablePageProps {
     setCurrentPage: (page: CurrentPage) => void;
@@ -22,9 +18,9 @@ export const AdministrationOperatorDepartmentTablePage: FC<AdministrationOperato
     return (
         <div className={'audienceRegistryWrap'}>
             <ActionBar>
-                <Button content={'Добавить'} onClick={handleAddAudience}/>
-                <Button content={'Экспортировать'} />
-                <SearchInput id={'action_bar0'} width={'calc(100% - (165px + 213px) - (16px * 2))'}/>
+                <Button onClick={handleAddAudience}>Добавить</Button>
+                <Button>Экспортировать</Button>
+                <Search className={'search'}></Search>
             </ActionBar>
             <PaginationBar/>
             <AdministrationOperatorDepartmentTable/>

@@ -1,3 +1,15 @@
 body {
   background-color: #F6F6F6;
 }
+
+.search {
+  width: calc(100% - (165px + 213px) - (16px * 2));
+}
+
+.menu {
+  position: absolute;
+  z-index: 2000;
+  min-height: 100vh;
+  left: 0;
+  top: 0
+}
