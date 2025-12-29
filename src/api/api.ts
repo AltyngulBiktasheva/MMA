@@ -38,7 +38,7 @@ import {
     AutocompleteRoomResponseModel,
     RoomScheduleModel,
 
-    // Institute Responsible
+    // Institute Coordinators
     GetInstituteResponsibleModel,
     InstituteResponsibleResponseModel,
     CreateInstituteResponsibleModel,
@@ -51,9 +51,13 @@ import {
     CreateOperatorDepartmentModel,
     OperatorDepartmentModel,
     JsonPatchDocumentOfPatchOperatorDepartmentModel,
+
+    // LkEmployeeDto для ответа
+    LkEmployeeDto,
 } from '../types/apiTypes.ts';
 
-const API_BASE_URL = 'http://localhost:5049/webapi';
+// const API_BASE_URL = 'http://localhost:5049/webapi';
+const API_BASE_URL = '/webapi';
 
 class AxiosApiClient {
     private axiosInstance: AxiosInstance;
@@ -67,7 +71,6 @@ class AxiosApiClient {
             },
         });
 
-        // Добавляем интерцепторы для обработки ошибок
         this.axiosInstance.interceptors.response.use(
             (response) => response,
             (error) => {
@@ -105,13 +108,26 @@ class AxiosApiClient {
         return response.data;
     }
 
+    // ============ Booking ============
+
+    async initiateBooking(bookingRequestId: number): Promise<void> {
+        // В сваггере есть дублирование параметра bookingRequestId
+        // Использую только path parameter
+        await this.axiosInstance.post(`/booking/initiate/${bookingRequestId}`);
+    }
+
     // ============ Booking Requests ============
 
     async getBookingRequests(model: GetBookingRequestsModel): Promise<BookingRequestsResponseModel> {
         const response = await this.axiosInstance.get<BookingRequestsResponseModel>('/booking-requests', {
-            params: model,
+            params: { model: JSON.stringify(model) },
             paramsSerializer: {
-                indexes: null, // Не использовать квадратные скобки для массивов
+                serialize: (params) => {
+                    if (params.model) {
+                        return `model=${encodeURIComponent(JSON.stringify(params.model))}`;
+                    }
+                    return '';
+                }
             },
         });
         return response.data;
@@ -148,9 +164,14 @@ class AxiosApiClient {
 
     async getEquipmentTypes(model: GetEquipmentTypesModel): Promise<EquipmentTypesResponseModel> {
         const response = await this.axiosInstance.get<EquipmentTypesResponseModel>('/equipment-types', {
-            params: model,
+            params: { model: JSON.stringify(model) },
             paramsSerializer: {
-                indexes: null,
+                serialize: (params) => {
+                    if (params.model) {
+                        return `model=${encodeURIComponent(JSON.stringify(params.model))}`;
+                    }
+                    return '';
+                }
             },
         });
         return response.data;
@@ -187,9 +208,14 @@ class AxiosApiClient {
 
     async getEquipmentSchemas(model: GetEquipmentSchemasModel): Promise<EquipmentSchemasResponseModel> {
         const response = await this.axiosInstance.get<EquipmentSchemasResponseModel>('/equipment-schemas', {
-            params: model,
+            params: { model: JSON.stringify(model) },
             paramsSerializer: {
-                indexes: null,
+                serialize: (params) => {
+                    if (params.model) {
+                        return `model=${encodeURIComponent(JSON.stringify(params.model))}`;
+                    }
+                    return '';
+                }
             },
         });
         return response.data;
@@ -226,9 +252,14 @@ class AxiosApiClient {
 
     async getEquipments(model: GetEquipmentsModel): Promise<EquipmentsResponseModel> {
         const response = await this.axiosInstance.get<EquipmentsResponseModel>('/equipments', {
-            params: model,
+            params: { model: JSON.stringify(model) },
             paramsSerializer: {
-                indexes: null,
+                serialize: (params) => {
+                    if (params.model) {
+                        return `model=${encodeURIComponent(JSON.stringify(params.model))}`;
+                    }
+                    return '';
+                }
             },
         });
         return response.data;
@@ -265,9 +296,14 @@ class AxiosApiClient {
 
     async getRooms(model: GetRoomsModel): Promise<RoomsResponseModel> {
         const response = await this.axiosInstance.get<RoomsResponseModel>('/rooms', {
-            params: model,
+            params: { model: JSON.stringify(model) },
             paramsSerializer: {
-                indexes: null,
+                serialize: (params) => {
+                    if (params.model) {
+                        return `model=${encodeURIComponent(JSON.stringify(params.model))}`;
+                    }
+                    return '';
+                }
             },
         });
         return response.data;
@@ -314,45 +350,52 @@ class AxiosApiClient {
         return response.data;
     }
 
-    // ============ Institute Responsible ============
+    // ============ Institute Coordinators ============
 
-    async getInstituteResponsible(model: GetInstituteResponsibleModel): Promise<InstituteResponsibleResponseModel> {
-        const response = await this.axiosInstance.get<InstituteResponsibleResponseModel>('/institute-responsible', {
-            params: model,
+    async getInstituteCoordinators(model: GetInstituteResponsibleModel): Promise<InstituteResponsibleResponseModel> {
+        const response = await this.axiosInstance.get<InstituteResponsibleResponseModel>('/institute-coordinator', {
+            params: { model: JSON.stringify(model) },
             paramsSerializer: {
-                indexes: null,
+                serialize: (params) => {
+                    if (params.model) {
+                        return `model=${encodeURIComponent(JSON.stringify(params.model))}`;
+                    }
+                    return '';
+                }
             },
         });
         return response.data;
     }
 
-    async createInstituteResponsible(model: CreateInstituteResponsibleModel): Promise<void> {
-        await this.axiosInstance.post('/institute-responsible', model);
+    async createInstituteCoordinator(model: CreateInstituteResponsibleModel): Promise<void> {
+        await this.axiosInstance.post('/institute-coordinator', model);
     }
 
-    async getInstituteResponsibleById(instituteResponsibleId: number): Promise<InstituteCoordinatorModel> {
-        const response = await this.axiosInstance.get<InstituteCoordinatorModel>(`/institute-responsible/${instituteResponsibleId}`);
+    async getInstituteCoordinator(instituteResponsibleId: number): Promise<InstituteCoordinatorModel> {
+        const response = await this.axiosInstance.get<InstituteCoordinatorModel>(
+            `/institute-coordinator/${instituteResponsibleId}`
+        );
         return response.data;
     }
 
-    async updateInstituteResponsible(
+    async updateInstituteCoordinator(
         instituteResponsibleId: number,
         patchDocument: JsonPatchDocumentOfPatchInstituteResponsibleModel
     ): Promise<void> {
-        await this.axiosInstance.patch(`/institute-responsible/${instituteResponsibleId}`, patchDocument, {
+        await this.axiosInstance.patch(`/institute-coordinator/${instituteResponsibleId}`, patchDocument, {
             headers: {
                 'Content-Type': 'application/json-patch+json',
             },
         });
     }
 
-    async getResponsibleList(): Promise<Record<string, string>> {
-        const response = await this.axiosInstance.get<Record<string, string>>('/institute-responsible/responsible');
+    async getResponsibleList(): Promise<LkEmployeeDto[]> {
+        const response = await this.axiosInstance.get<LkEmployeeDto[]>('/institute-coordinator/responsible');
         return response.data;
     }
 
     async getDepartmentsList(): Promise<Record<string, string>> {
-        const response = await this.axiosInstance.get<Record<string, string>>('/institute-responsible/departments');
+        const response = await this.axiosInstance.get<Record<string, string>>('/institute-coordinator/departments');
         return response.data;
     }
 
@@ -360,9 +403,14 @@ class AxiosApiClient {
 
     async getOperatorDepartments(model: GetOperatorDepartmentsModel): Promise<OperatorDepartmentsResponseModel> {
         const response = await this.axiosInstance.get<OperatorDepartmentsResponseModel>('/operator-departments', {
-            params: model,
+            params: { model: JSON.stringify(model) },
             paramsSerializer: {
-                indexes: null,
+                serialize: (params) => {
+                    if (params.model) {
+                        return `model=${encodeURIComponent(JSON.stringify(params.model))}`;
+                    }
+                    return '';
+                }
             },
         });
         return response.data;
@@ -394,5 +442,4 @@ class AxiosApiClient {
     }
 }
 
-// Экспорт синглтона
 export const axiosApiClient = new AxiosApiClient();

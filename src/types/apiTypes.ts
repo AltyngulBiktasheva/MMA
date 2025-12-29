@@ -401,9 +401,7 @@ export interface CreateOperatorDepartmentModel {
 }
 
 // JSON Patch Documents
-export interface IContractResolver {
-    // Пустой интерфейс, так как в Swagger он описан как type: object
-}
+export interface IContractResolver {}
 
 export interface Operation<T = any> {
     value: T;
@@ -420,7 +418,7 @@ export interface JsonPatchDocument<T = any> {
 
 // Patch модели для каждого типа
 export interface PatchBookingRequestModel {
-    // Определите поля, которые можно патчить
+    // Поля, которые можно патчить
     [key: string]: any;
 }
 
@@ -455,3 +453,47 @@ export type JsonPatchDocumentOfPatchEquipmentModel = JsonPatchDocument<PatchEqui
 export type JsonPatchDocumentOfPatchInstituteResponsibleModel = JsonPatchDocument<PatchInstituteResponsibleModel>;
 export type JsonPatchDocumentOfPatchOperatorDepartmentModel = JsonPatchDocument<PatchOperatorDepartmentModel>;
 export type JsonPatchDocumentOfPatchRoomModel = JsonPatchDocument<PatchRoomModel>;
+
+// ============ LkEmployeeDto ============
+
+export interface LkEmployeeDto {
+    personId: string;
+    userId: string;
+    fullName: string;
+    instituteId: string;
+    institute: string;
+    category: string;
+    post: string;
+}
+
+// ============ Конкретные реализации IRoomEventCoordinatorModel ============
+
+export interface ScientificRoomEventCoordinatorModel extends IRoomEventCoordinatorModel {
+    coordinatorDepartmentId: string;
+    coordinatorId: string;
+}
+
+export interface StudentRoomEventCoordinatorModel extends IRoomEventCoordinatorModel {}
+
+export interface OtherRoomEventCoordinatorModel extends IRoomEventCoordinatorModel {}
+
+// ============ Stream type для файлов ============
+
+export type Stream = any;
+
+// ============ Для работы с фильтрами ============
+
+export interface FilterParameterModelOfint {
+    value: number;
+    sortDirection: SortDirectionModel;
+}
+
+export interface FilterMultiParameterModelOfint {
+    values: number[];
+    sortDirection: SortDirectionModel;
+}
+
+export interface FilterParameterModelOfstring {
+    value: string;
+    sortDirection: SortDirectionModel;
+}
