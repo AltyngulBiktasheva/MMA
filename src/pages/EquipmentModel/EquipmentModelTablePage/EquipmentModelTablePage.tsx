@@ -14,6 +14,11 @@ interface EquipmentModelTablePageProps {
 export const EquipmentModelTablePage: FC<EquipmentModelTablePageProps> = ({setCurrentPage}) => {
     const [isFilterShown, setIsFilterShown] = useState(false);
 
+    const [currentPage, setCurrentPageNumber] = useState(1);
+    const [currentBatchSize, setCurrentBatchSize] = useState(20);
+
+    const totalCount = 59;
+
     const handleFilterShow = () => {
         setIsFilterShown((prevState) => !prevState);
     }
@@ -31,9 +36,14 @@ export const EquipmentModelTablePage: FC<EquipmentModelTablePageProps> = ({setCu
                 isShowFilterForm={isFilterShown}
                 filterForm={<EquipmentModelFilterForm />}
             />
-            <PaginationBar/>
             <EquipmentModelTable/>
-            <PaginationBar/>
+            <PaginationBar
+                currentPage={currentPage}
+                setCurrentPage={setCurrentPageNumber}
+                currentBatchSize={currentBatchSize}
+                setCurrentBatchSize={setCurrentBatchSize}
+                totalCount={totalCount}
+            />
         </div>
     )
 }

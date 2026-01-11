@@ -14,6 +14,11 @@ interface BookingRequestsTablePageProps {
 export const BookingRequestsTablePage: FC<BookingRequestsTablePageProps> = ({setCurrentPage}) => {
     const [isFilterOpened, setIsFilterOpened] = useState(false);
 
+    const [currentPage, setCurrentPageNumber] = useState(1);
+    const [currentBatchSize, setCurrentBatchSize] = useState(20);
+
+    const totalCount = 59;
+
     const handleFilterClick = () => {
         setIsFilterOpened(!isFilterOpened);
     }
@@ -32,7 +37,13 @@ export const BookingRequestsTablePage: FC<BookingRequestsTablePageProps> = ({set
                 isShowFilterForm={isFilterOpened}
             />
             <BookingRequestsTable/>
-            <PaginationBar/>
+            <PaginationBar
+                currentPage={currentPage}
+                setCurrentPage={setCurrentPageNumber}
+                currentBatchSize={currentBatchSize}
+                setCurrentBatchSize={setCurrentBatchSize}
+                totalCount={totalCount}
+            />
         </div>
     )
 };

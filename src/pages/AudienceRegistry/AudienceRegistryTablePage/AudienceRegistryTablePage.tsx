@@ -15,6 +15,11 @@ interface AudienceRegistryTablePageProps {
 export const AudienceRegistryTablePage: FC<AudienceRegistryTablePageProps> = ({setCurrentPage}) => {
     const [isFilterOpened, setIsFilterOpened] = useState(false);
 
+    const [currentPage, setCurrentPageNumber] = useState(1);
+    const [currentBatchSize, setCurrentBatchSize] = useState(20);
+
+    const totalCount = 59;
+
     const handleFilterClick = () => {
         setIsFilterOpened(!isFilterOpened);
     }
@@ -32,9 +37,14 @@ export const AudienceRegistryTablePage: FC<AudienceRegistryTablePageProps> = ({s
                 filterForm={<AudienceRegistryFilterForm/>}
                 isShowFilterForm={isFilterOpened}
             />
-            <PaginationBar/>
             <AudienceRegistryTable/>
-            <PaginationBar/>
+            <PaginationBar
+                currentPage={currentPage}
+                setCurrentPage={setCurrentPageNumber}
+                currentBatchSize={currentBatchSize}
+                setCurrentBatchSize={setCurrentBatchSize}
+                totalCount={totalCount}
+            />
         </div>
     )
 }

@@ -61,6 +61,11 @@ interface ResponsiblePersonsTablePageProps {
 export const ResponsiblePersonsTablePage: FC<ResponsiblePersonsTablePageProps> = ({setCurrentPage}) => {
     const [option, setOption] = useState<Nullable<Option>>(null);
 
+    const [currentPage, setCurrentPageNumber] = useState(1);
+    const [currentBatchSize, setCurrentBatchSize] = useState(20);
+
+    const totalCount = 59;
+
     const handleOptionChange = (value: Option) => {
         setOption(value);
     };
@@ -82,7 +87,13 @@ export const ResponsiblePersonsTablePage: FC<ResponsiblePersonsTablePageProps> =
                 <Search onChange={handleSearchValueChange} placeholder={'Введите название типа'} className={'width300'}/>
             </ActionBar>
             <ResponsiblePersonsTable/>
-            <PaginationBar/>
+            <PaginationBar
+                currentPage={currentPage}
+                setCurrentPage={setCurrentPageNumber}
+                currentBatchSize={currentBatchSize}
+                setCurrentBatchSize={setCurrentBatchSize}
+                totalCount={totalCount}
+            />
         </div>
     )
 }

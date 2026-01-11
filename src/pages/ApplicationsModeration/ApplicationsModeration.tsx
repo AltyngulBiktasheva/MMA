@@ -1,4 +1,4 @@
-import {FC} from "react";
+import {FC, useState} from "react";
 import {Button, Calendar, Select} from "urfu-ui-kit-react";
 import {ActionBar} from "../../components/ActionBar/ActionBar.tsx";
 import {PaginationBar} from "../../components/PaginationBar/PaginationBar.tsx";
@@ -24,6 +24,11 @@ const options = [
 ];
 
 export const ApplicationsModeration: FC = () => {
+    const [currentPage, setCurrentPageNumber] = useState(1);
+    const [currentBatchSize, setCurrentBatchSize] = useState(20);
+
+    const totalCount = 59;
+
     return (
         <div className={'audienceRegistryWrap'}>
             <ActionBar onExportClick={() => {}} display={'left'}>
@@ -32,7 +37,13 @@ export const ApplicationsModeration: FC = () => {
                 <Select onChange={() => {}} options={options} className={'width250'}/>
             </ActionBar>
             <ApplicationsModerationTable/>
-            <PaginationBar/>
+            <PaginationBar
+                currentPage={currentPage}
+                setCurrentPage={setCurrentPageNumber}
+                currentBatchSize={currentBatchSize}
+                setCurrentBatchSize={setCurrentBatchSize}
+                totalCount={totalCount}
+            />
         </div>
     )
 }

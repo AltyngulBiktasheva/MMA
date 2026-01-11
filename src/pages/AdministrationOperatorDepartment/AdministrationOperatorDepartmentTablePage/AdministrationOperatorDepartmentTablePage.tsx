@@ -15,6 +15,11 @@ interface AdministrationOperatorDepartmentTablePageProps {
 export const AdministrationOperatorDepartmentTablePage: FC<AdministrationOperatorDepartmentTablePageProps> = ({setCurrentPage}) => {
     const [isFilterShown, setIsFilterShown] = useState(false);
 
+    const [currentPage, setCurrentPageNumber] = useState(1);
+    const [currentBatchSize, setCurrentBatchSize] = useState(20);
+
+    const totalCount = 59;
+
     const handleOnFilterClick = () => {
         setIsFilterShown((prevState) => !prevState);
     };
@@ -32,9 +37,14 @@ export const AdministrationOperatorDepartmentTablePage: FC<AdministrationOperato
                 isShowFilterForm={isFilterShown}
                 filterForm={<OperatorDepartmentTablePageFilterForm/>}
             />
-            <PaginationBar/>
             <AdministrationOperatorDepartmentTable/>
-            <PaginationBar/>
+            <PaginationBar
+                currentPage={currentPage}
+                setCurrentPage={setCurrentPageNumber}
+                currentBatchSize={currentBatchSize}
+                setCurrentBatchSize={setCurrentBatchSize}
+                totalCount={totalCount}
+            />
         </div>
     )
 }

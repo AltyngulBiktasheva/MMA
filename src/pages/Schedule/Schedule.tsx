@@ -43,6 +43,11 @@ export const Schedule: FC = () => {
     const [selectedValue, setSelectedValue] = useState<any>(null);
     const [selectedDate, setSelectedDate] = useState<any>(null);
 
+    const [currentPage, setCurrentPageNumber] = useState(1);
+    const [currentBatchSize, setCurrentBatchSize] = useState(20);
+
+    const totalCount = 59;
+
     // Проверяем, заполнены ли оба поля
     const areBothFieldsFilled = selectedValue !== null && selectedDate !== null;
 
@@ -117,9 +122,15 @@ export const Schedule: FC = () => {
                 />
             </ActionBar>
 
-            {areBothFieldsFilled && <PaginationBar/>}
-
             {getTableContent()}
+
+            {areBothFieldsFilled && <PaginationBar
+                currentPage={currentPage}
+                setCurrentPage={setCurrentPageNumber}
+                currentBatchSize={currentBatchSize}
+                setCurrentBatchSize={setCurrentBatchSize}
+                totalCount={totalCount}
+            />}
         </div>
     )
 }
