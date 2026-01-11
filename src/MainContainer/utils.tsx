@@ -1,4 +1,6 @@
-export const menuData = [
+import {PageType} from "../pages/pageType.ts";
+
+export const menuData: {id: PageType | number; title: string; url: string}[] = [
     {
         id: 1,
         title: 'Опубликованные аудитории',
@@ -21,7 +23,7 @@ export const menuData = [
     },
     {
         id: 'EquipmentType',
-        title: 'Тип оборудования',
+        title: 'Типы оборудования',
         url: '/equipmentType',
     },
     {
@@ -33,5 +35,25 @@ export const menuData = [
         id: "Schedule",
         title: 'Расписание',
         url: '/schedule'
-    }
-]
+    },
+    {
+        id: 'ResponsiblePersons',
+        title: "Ответственные от институтов",
+        url: '/responsiblePersons'
+    },
+    {
+        id: 'ApplicationsModeration',
+        title: 'Модерация заявок',
+        url: '/applicationsModeration'
+    },
+    {
+        id: 'BookingRequests',
+        title: 'Заявки на бронирование',
+        url: '/bookingRequest'
+    },
+    {
+        id: 'Information',
+        title: 'Описание',
+        url: '/information'
+    },
+];

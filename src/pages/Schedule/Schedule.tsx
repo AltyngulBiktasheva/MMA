@@ -1,13 +1,13 @@
 import {FC, useState} from "react";
 import {ActionBar} from "../../components/ActionBar/ActionBar.tsx";
-import {Select, Calendar} from "urfu-ui-kit-react"
+import {SearchSelect, Calendar} from "urfu-ui-kit-react"
 import {Table} from "../../components/Table/Table.tsx";
 import {PaginationBar} from "../../components/PaginationBar/PaginationBar.tsx";
 import {SCHEDULE_HEADERS} from "../../constants/tableHeaders/tableHeaders.tsx";
 import {TableHeader} from "../../components/Table/TableHeader/TableHeader.tsx";
 import {TableRow} from "../../components/Table/TableRow/TableRow.tsx";
 import {TableColumn} from "../../components/Table/TableColumn/TableColumn.tsx";
-import {useEquipments} from "../../hooks/hooks.ts";
+import "./Schedule.css";
 
 const options = [
     {
@@ -42,8 +42,6 @@ const headers = SCHEDULE_HEADERS.map((header) =>
 export const Schedule: FC = () => {
     const [selectedValue, setSelectedValue] = useState<any>(null);
     const [selectedDate, setSelectedDate] = useState<any>(null);
-
-    console.log(useEquipments());
 
     // Проверяем, заполнены ли оба поля
     const areBothFieldsFilled = selectedValue !== null && selectedDate !== null;
@@ -101,19 +99,19 @@ export const Schedule: FC = () => {
 
     return (
         <div className={'audienceRegistryWrap'}>
-            <ActionBar>
-                <Select
+            <ActionBar display={"left"}>
+                <SearchSelect
                     onChange={handleSelectChange}
                     options={options}
-                    styleSelectContainer={{
-                        width: 360
-                    }}
+
                     value={selectedValue}
                     placeholder="Выберите аудиторию"
                 />
                 <Calendar
                     id="calendar-default"
                     onChange={handleDateChange}
+                    className={"actionBarItem"}
+                    style={{width: "100%"}}
                     placeholder="Выберите дату"
                     selected={selectedDate}
                 />

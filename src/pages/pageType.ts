@@ -4,4 +4,8 @@ export type PageType =
     | "AdministrationOperatorDepartment"
     | "EquipmentType"
     | "EquipmentModel"
-    | "Schedule";
+    | "Schedule"
+    | "ResponsiblePersons"
+    | "ApplicationsModeration"
+    | "BookingRequests"
+    | "Information";

@@ -1,27 +1,37 @@
-import {FC} from "react";
+import {FC, useState} from "react";
 import {CurrentPage} from "../../../types/types";
 import {ActionBar} from "../../../components/ActionBar/ActionBar";
-import {Button, Search} from "urfu-ui-kit-react"
 import {PaginationBar} from "../../../components/PaginationBar/PaginationBar";
 import {AdministrationOperatorDepartmentTable} from "./AdministrationOperatorDepartmentTable";
 import '../styles.css';
+import {
+    OperatorDepartmentTablePageFilterForm
+} from "../../../pageComponents/OperatorDepartmentTablePageFilterForm/OperatorDepartmentTablePageFilterForm.tsx";
 
 interface AdministrationOperatorDepartmentTablePageProps {
     setCurrentPage: (page: CurrentPage) => void;
 }
 
 export const AdministrationOperatorDepartmentTablePage: FC<AdministrationOperatorDepartmentTablePageProps> = ({setCurrentPage}) => {
-    const handleAddAudience = () => {
+    const [isFilterShown, setIsFilterShown] = useState(false);
+
+    const handleOnFilterClick = () => {
+        setIsFilterShown((prevState) => !prevState);
+    };
+
+    const handleAddOperatorDepartment = () => {
         setCurrentPage('createFormPage');
-    }
+    };
 
     return (
         <div className={'audienceRegistryWrap'}>
-            <ActionBar>
-                <Button onClick={handleAddAudience}>Добавить</Button>
-                <Button>Экспортировать</Button>
-                <Search className={'search'}></Search>
-            </ActionBar>
+            <ActionBar
+                onAddClick={handleAddOperatorDepartment}
+                onExportClick={() => {}}
+                onFilterClick={handleOnFilterClick}
+                isShowFilterForm={isFilterShown}
+                filterForm={<OperatorDepartmentTablePageFilterForm/>}
+            />
             <PaginationBar/>
             <AdministrationOperatorDepartmentTable/>
             <PaginationBar/>

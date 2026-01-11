@@ -1,5 +1,4 @@
-import {FC, useState, useEffect} from 'react'
-import {Menu} from 'urfu-ui-kit-react'
+import {FC, useState, useEffect} from 'react';
 import {PageContainer} from "../pages/PageContainer/PageContainer";
 import {AudienceRegistry} from "../pages/AudienceRegistry/AudienceRegistry";
 import {PageType} from "../pages/pageType";
@@ -9,25 +8,28 @@ import {
 } from "../pages/AdministrationOperatorDepartment/AdministrationOperatorDepartment";
 import {EquipmentType} from "../pages/EquipmentType/EquipmentType";
 import {EquipmentModel} from "../pages/EquipmentModel/EquipmentModel";
-import {menuData} from "./utils";
 import {Schedule} from "../pages/Schedule/Schedule.tsx";
+import {ResponsiblePersons} from "../pages/ResponsiblePersons/ResponsiblePersons.tsx";
+import {ApplicationsModeration} from "../pages/ApplicationsModeration/ApplicationsModeration.tsx";
+import {Information} from "../pages/Information/Information.tsx";
+import {BookingRequests} from "../pages/BookingRequests/BookingRequests.tsx";
+import {Menu} from "../components/Menu/Menu.tsx";
+import {Nullable} from "../types/types.ts";
 
 const ACTIVE_SECTION_KEY = 'main_container_active_section';
 
-interface MenuData {
-    id: PageType;
-    title: string;
-    url: string;
-}
-
 export const MainContainer: FC = () => {
-    const [showMenu, setShowMenu] = useState(false);
-    const [activeSection, setActiveSection] = useState<PageType>(() => {
+    const [activeSection, setActiveSection] = useState<Nullable<PageType>>(() => {
         const saved = localStorage.getItem(ACTIVE_SECTION_KEY);
         return (saved ? saved : 'AudienceRegistry') as PageType;
     });
 
     useEffect(() => {
+        if (!activeSection) {
+            localStorage.setItem(ACTIVE_SECTION_KEY, 'AudienceRegistry');
+            return;
+        }
+
         localStorage.setItem(ACTIVE_SECTION_KEY, activeSection);
     }, [activeSection]);
 
@@ -45,28 +47,29 @@ export const MainContainer: FC = () => {
                 return <EquipmentModel/>
             case "Schedule":
                 return <Schedule/>
+            case "ResponsiblePersons":
+                return <ResponsiblePersons/>
+            case "ApplicationsModeration":
+                return <ApplicationsModeration/>
+            case "BookingRequests":
+                return <BookingRequests/>
+            case "Information":
+                return <Information/>
             default:
                 return null;
         }
     };
 
-    const handleSectionClick = (data: MenuData) => {
-        setActiveSection(data.id);
+    const handleSectionClick = (page: Nullable<PageType>) => {
+        setActiveSection(page);
     };
 
     return (
-        <div style={{display: 'flex', gap: '15px'}}>
+        <div style={{display: 'flex', gap: '15px', flexDirection: "row"}}>
             <Menu
-                activeSection={activeSection}
-                className="menu"
-                foldedWidth="1px"
-                maxWidth="250px"
-                menuData={menuData}
-                onClickSection={handleSectionClick}
-                onClickSwitchMenu={() => setShowMenu(prevState => !prevState)}
-                paddingUl="32px 16px 40px 32px"
-                type="collapsible"
-                showMenu={showMenu}
+                activePage={activeSection}
+                setActivePage={handleSectionClick}
+                // defaultCollapsed={false}
             />
 
             <PageContainer pageType={activeSection}>

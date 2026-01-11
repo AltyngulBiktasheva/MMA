@@ -1,8 +1,8 @@
 import {FC} from "react";
-import {Form} from "../../components/Form/Form";
-import {FormField} from "../../components/Form/FormField/FormField";
-import {Input} from "../../components/ActionComponents/Input/Input";
-import {Select} from "../../components/ActionComponents/Select/Select";
+import {Form} from "../../../components/Form/Form.tsx";
+import {FormField} from "../../../components/Form/FormField/FormField.tsx";
+import {Input} from "../../../components/ActionComponents/Input/Input.tsx";
+import {Select} from "../../../components/ActionComponents/Select/Select.tsx";
 
 const type = [
     {

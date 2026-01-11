@@ -25,78 +25,7 @@ export const AdministrationOperatorDepartmentTable: FC = () => {
                 <TableColumn content={'Операторская К-48 № 262'} sticky className={'minWidth250'}/>
                 <TableColumn content={audiencesExample} className={'width250'}/>
                 <TableColumn content={'Катпенова Аслзат Сагнайевна, Козлова Елена Сергеевна, Фурзикова Юлия Айдаровна'} className={'width250'}/>
-                <TableColumn content={'227-20-73, добавочный 30117'} className={'width150'}/>
-            </TableRow>
-
-            <TableRow>
-                <TableColumn content={2} sticky className={'num'}/>
-                <TableColumn content={'Операторская К-48 № 262'} sticky className={'minWidth250'}/>
-                <TableColumn content={audiencesExample} className={'width250'}/>
-                <TableColumn content={'Катпенова Аслзат Сагнайевна, Козлова Елена Сергеевна, Фурзикова Юлия Айдаровна'} className={'width250'}/>
-                <TableColumn content={'227-20-73, добавочный 30117'} className={'width150'}/>
-            </TableRow>
-
-            <TableRow>
-                <TableColumn content={3} sticky className={'num'}/>
-                <TableColumn content={'Операторская К-48 № 262'} sticky className={'minWidth250'}/>
-                <TableColumn content={audiencesExample} className={'width250'}/>
-                <TableColumn content={'Катпенова Аслзат Сагнайевна, Козлова Елена Сергеевна, Фурзикова Юлия Айдаровна'} className={'width250'}/>
-                <TableColumn content={'227-20-73, добавочный 30117'} className={'width150'}/>
-            </TableRow>
-
-            <TableRow>
-                <TableColumn content={4} sticky className={'num'}/>
-                <TableColumn content={'Операторская К-48 № 262'} sticky className={'minWidth250'}/>
-                <TableColumn content={audiencesExample} className={'width250'}/>
-                <TableColumn content={'Катпенова Аслзат Сагнайевна, Козлова Елена Сергеевна, Фурзикова Юлия Айдаровна'} className={'width250'}/>
-                <TableColumn content={'227-20-73, добавочный 30117'} className={'width150'}/>
-            </TableRow>
-
-            <TableRow>
-                <TableColumn content={5} sticky className={'num'}/>
-                <TableColumn content={'Операторская К-48 № 262'} sticky className={'minWidth250'}/>
-                <TableColumn content={audiencesExample} className={'width250'}/>
-                <TableColumn content={'Катпенова Аслзат Сагнайевна, Козлова Елена Сергеевна, Фурзикова Юлия Айдаровна'} className={'width250'}/>
-                <TableColumn content={'227-20-73, добавочный 30117'} className={'width150'}/>
-            </TableRow>
-
-            <TableRow>
-                <TableColumn content={6} sticky className={'num'}/>
-                <TableColumn content={'Операторская К-48 № 262'} sticky className={'minWidth250'}/>
-                <TableColumn content={audiencesExample} className={'width250'}/>
-                <TableColumn content={'Катпенова Аслзат Сагнайевна, Козлова Елена Сергеевна, Фурзикова Юлия Айдаровна'} className={'width250'}/>
-                <TableColumn content={'227-20-73, добавочный 30117'} className={'width150'}/>
-            </TableRow>
-
-            <TableRow>
-                <TableColumn content={7} sticky className={'num'}/>
-                <TableColumn content={'Операторская К-48 № 262'} sticky className={'minWidth250'}/>
-                <TableColumn content={audiencesExample} className={'width250'}/>
-                <TableColumn content={'Катпенова Аслзат Сагнайевна, Козлова Елена Сергеевна, Фурзикова Юлия Айдаровна'} className={'width250'}/>
-                <TableColumn content={'227-20-73, добавочный 30117'} className={'width150'}/>
-            </TableRow>
-
-            <TableRow>
-                <TableColumn content={8} sticky className={'num'}/>
-                <TableColumn content={'Операторская К-48 № 262'} sticky className={'minWidth250'}/>
-                <TableColumn content={audiencesExample} className={'width250'}/>
-                <TableColumn content={'Катпенова Аслзат Сагнайевна, Козлова Елена Сергеевна, Фурзикова Юлия Айдаровна'} className={'width250'}/>
-                <TableColumn content={'227-20-73, добавочный 30117'} className={'width150'}/>
-            </TableRow>
-
-            <TableRow>
-                <TableColumn content={9} sticky className={'num'}/>
-                <TableColumn content={'Операторская К-48 № 262'} sticky className={'minWidth250'}/>
-                <TableColumn content={audiencesExample} className={'width250'}/>
-                <TableColumn content={'Катпенова Аслзат Сагнайевна, Козлова Елена Сергеевна, Фурзикова Юлия Айдаровна'} className={'width250'}/>
-                <TableColumn content={'227-20-73, добавочный 30117'} className={'width150'}/>
-            </TableRow>
-
-            <TableRow>
-                <TableColumn content={10} sticky className={'num'}/>
-                <TableColumn content={'Операторская К-48 № 262'} sticky className={'minWidth250'}/>
-                <TableColumn content={audiencesExample} className={'width250'}/>
-                <TableColumn content={'Катпенова Аслзат Сагнайевна, Козлова Елена Сергеевна, Фурзикова Юлия Айдаровна'} className={'width250'}/>
+                <TableColumn content={'verylonggmailadress@gmail.com verylonggmailadress@gmail.com'} className={'width300'}/>
                 <TableColumn content={'227-20-73, добавочный 30117'} className={'width150'}/>
             </TableRow>
         </Table>

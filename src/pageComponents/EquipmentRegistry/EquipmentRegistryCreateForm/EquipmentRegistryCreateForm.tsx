@@ -1,10 +1,10 @@
 import {FC, useState} from "react";
-import {Form} from "../../components/Form/Form";
-import {Select} from "../../components/ActionComponents/Select/Select";
-import {FormField} from "../../components/Form/FormField/FormField";
-import {FormFieldsGroup} from "../../components/Form/FormFieldsGroup/FormFieldsGroup";
-import {Textarea} from "../../components/ActionComponents/Textarea/Textarea";
-import {Input} from "../../components/ActionComponents/Input/Input";
+import {Form} from "../../../components/Form/Form.tsx";
+import {Select} from "../../../components/ActionComponents/Select/Select.tsx";
+import {FormField} from "../../../components/Form/FormField/FormField.tsx";
+import {FormFieldsGroup} from "../../../components/Form/FormFieldsGroup/FormFieldsGroup.tsx";
+import {Textarea} from "../../../components/ActionComponents/Textarea/Textarea.tsx";
+import {Input} from "../../../components/ActionComponents/Input/Input.tsx";
 
 type FormType = 'one' | 'many';
 

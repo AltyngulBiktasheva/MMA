@@ -20,7 +20,7 @@ export const TableColumn: FC<TableColumnProps> = ({content, sticky, className, o
 
         let resultContent: string;
         if (Array.isArray(content)) {
-            resultContent = content.join('\n');
+            resultContent = content.join(',\n');
         } else {
             resultContent = `${content}`
         }
@@ -39,7 +39,7 @@ export const TableColumn: FC<TableColumnProps> = ({content, sticky, className, o
 
     return (
         <td className={cn(sticky ? 'sticky' : '', className || '')} onClick={onClick}>
-            <div>{prepareContent()}</div>
+            {content && <div>{prepareContent()}</div>}
             {children}
         </td>
     );

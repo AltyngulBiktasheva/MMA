@@ -2,12 +2,20 @@
     width: 70px;
 }
 
+.id {
+    width: 75px;
+}
+
 .cross {
     width: 56px;
 }
 
 .width250 {
     width: 250px;
+}
+
+.width300 {
+    width: 300px;
 }
 
 .minWidth250 {
@@ -48,6 +56,11 @@
 
 .fillContainer {
     width: 100%;
+}
+
+.fillHalf {
+    min-width: calc((100% - 70px) / 2);
+    max-width: calc(50%);
 }
 
 .centered {

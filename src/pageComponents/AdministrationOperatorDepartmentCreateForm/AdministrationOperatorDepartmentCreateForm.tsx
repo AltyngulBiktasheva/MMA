@@ -1,31 +1,30 @@
 import {FC, useState} from "react";
+import {SearchSelect, Select, InputText, Textarea} from "urfu-ui-kit-react";
 import {Form} from "../../components/Form/Form";
 import {FormField} from "../../components/Form/FormField/FormField";
-import {Input} from "../../components/ActionComponents/Input/Input";
-import {Textarea} from "../../components/ActionComponents/Textarea/Textarea";
-import {Select} from "../../components/ActionComponents/Select/Select";
 import {Table} from "../../components/Table/Table";
 import {TableHeader} from "../../components/Table/TableHeader/TableHeader";
 import {ADMINISTRATION_OPERATOR_DEPARTMENT_FILTER_TABLE_HEADERS} from "../../constants/tableHeaders/tableHeaders";
 import {TableRow} from "../../components/Table/TableRow/TableRow";
 import {TableColumn} from "../../components/Table/TableColumn/TableColumn";
+import {SelectValue} from "../../types/types.ts";
 
 const audiences = [
     {
-        label: '0',
-        value: 'Не выбрано'
+        label: 'Какой-то чел',
+        value: 0
     },
     {
-        label: '0',
-        value: 'audience1'
+        label: 'Очень крутой чел',
+        value: 1
     },
     {
-        label: '0',
-        value: 'audience2'
+        label: 'Чел с большой буквы',
+        value: 2
     },
     {
-        label: '0',
-        value: 'audience3'
+        label: 'чел с маленькой буквы',
+        value: 3
     },
 ]
 
@@ -44,14 +43,16 @@ const headers = ADMINISTRATION_OPERATOR_DEPARTMENT_FILTER_TABLE_HEADERS.map((hea
 
 export const AdministrationOperatorDepartmentCreateForm: FC = () => {
     const [operators, setOperators] = useState<Operator[]>([]);
-    const [operator, setOperator] = useState<Operator>({name: '', email: '', id: ''});
+    // const [operator, setOperator] = useState<Operator>({name: '', email: '', id: ''});
 
     const tableRows = operators.map((op, index) =>
         <TableRow key={op.name}>
             <TableColumn content={index + 1} sticky className={'num'}/>
             <TableColumn content={op.name} className={'minWidth250'}/>
             <TableColumn content={op.email} className={'width250'}/>
-            <TableColumn content={'Удалить'} className={'width100 clr-blue-main pointer'} onClick={() => handleOnClick(op.id)}/>
+            <TableColumn className={'cross pointer'} onClick={() => handleOnClick(op.id)}>
+                <i className="u-icon icon-cross clr-red-60"></i>
+            </TableColumn>
         </TableRow>
     )
 
@@ -59,21 +60,17 @@ export const AdministrationOperatorDepartmentCreateForm: FC = () => {
         setOperators(prevState => prevState.filter((op) => op.id !== id))
     }
 
-    const handleOnChange = (value: string) => {
-        setOperator(prevState => ({...prevState, name: value}));
-    }
-
-    const handleOnMouseLeave = () => {
+    const handleOnOperatorsChange = (value: SelectValue) => {
         const id = crypto.randomUUID();
         const email = `${id}@gmail.com`;
 
-        setOperators(prevState => [...prevState, {...operator, email, id}]);
+        setOperators(prevState => [...prevState, {name: value.label, email, id}]);
     };
 
     return (
         <Form formHeader={'Создание операторской'} path={['Операторская']}>
             <FormField fieldName={'Название операторской (обязательно)'}>
-                <Input placeholder={'Введите название операторской'}/>
+                <InputText placeholder={'Введите название операторской'}/>
             </FormField>
 
             <FormField fieldName={'Контакты'}>
@@ -81,11 +78,11 @@ export const AdministrationOperatorDepartmentCreateForm: FC = () => {
             </FormField>
 
             <FormField fieldName={'Аудитории'}>
-                <Select placeholder={'Выберите аудитории операторской'} items={audiences}/>
+                <Select placeholder={'Выберите аудитории операторской'} options={audiences}/>
             </FormField>
 
             <FormField fieldName={'Добавьте оператора'}>
-                <Input placeholder={'Введите ФИО оператора'} onValueChange={handleOnChange} onMouseLeave={handleOnMouseLeave}/>
+                <SearchSelect placeholder={'Введите ФИО оператора'} onChange={handleOnOperatorsChange} options={audiences}/>
             </FormField>
 
             <Table headers={headers}>

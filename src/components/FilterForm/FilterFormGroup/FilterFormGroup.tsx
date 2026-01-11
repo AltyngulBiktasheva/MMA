@@ -4,11 +4,16 @@ import './FilterFormGroup.css'
 interface FilterFormGroupProps {
     children?: ReactNode;
     gap?: string;
+    ignoreJustifyContent?: boolean;
 }
 
-export const FilterFormGroup: FC<FilterFormGroupProps> = ({children, gap}) => {
+export const FilterFormGroup: FC<FilterFormGroupProps> = ({children, gap, ignoreJustifyContent}) => {
+    const styles = {
+        ...(gap && {gap: gap}),
+        ...(ignoreJustifyContent && {justifyContent: "start"})
+    };
     return (
-        <div className={'filterFormGroupWrap'} style={{gap: gap}}>
+        <div className={'filterFormGroupWrap'} style={styles}>
             {children}
         </div>
     )

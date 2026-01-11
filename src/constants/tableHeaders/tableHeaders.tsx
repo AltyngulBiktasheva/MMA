@@ -1,5 +1,4 @@
 import {TableHeaderType} from "../../components/Table/TableHeader/TableHeader";
-import {Search, Select} from 'urfu-ui-kit-react';
 
 export const AUDIENCE_REGISTRY_TABLE_HEADERS: TableHeaderType[] = [
     {
@@ -11,26 +10,32 @@ export const AUDIENCE_REGISTRY_TABLE_HEADERS: TableHeaderType[] = [
         headerName: 'Аудитория',
         sticky: true,
         className: 'width250',
-        children: <Search/>
     },
     {
         headerName: 'Краткое описание',
         sticky: false,
         className: 'short_description',
-        children: <Search/>
+    },
+    {
+        headerName: 'Тип',
+        sticky: false,
+        className: 'width150',
     },
     {
         headerName: 'Операторская',
         sticky: false,
         className: 'width150',
-        children: <Search/>
     },
     {
         headerName: 'Операторы',
         sticky: false,
         className: 'operator',
-        children: <Search/>
-    }
+    },
+    {
+        headerName: 'Готовность',
+        sticky: false,
+        className: 'width150',
+    },
 ]
 
 export const EQUIPMENT_REGISTRY_TABLE_HEADERS: TableHeaderType[] = [
@@ -43,7 +48,6 @@ export const EQUIPMENT_REGISTRY_TABLE_HEADERS: TableHeaderType[] = [
         headerName: 'Аудитория',
         sticky: true,
         className: 'equipmentAuditory',
-        children: <Search/>
     },
     {
         headerName: 'Тип оборудования',
@@ -77,7 +81,6 @@ export const EQUIPMENT_TYPE_TABLE_HEADERS: TableHeaderType[] = [
         headerName: 'Наименование',
         sticky: false,
         className: 'fillContainer',
-        children: <Search/>
     },
 ]
 
@@ -114,19 +117,16 @@ export const EQUIPMENT_MODEL_TABLE_HEADERS: TableHeaderType[] = [
         headerName: 'Наименование',
         sticky: false,
         className: '',
-        children: <Search/>
     },
     {
         headerName: 'Тип оборудования',
         sticky: false,
         className: '',
-        children: <Search/>
     },
     {
         headerName: 'Параметры',
         sticky: false,
         className: '',
-        children: <Search/>
     }
 ]
 
@@ -149,7 +149,7 @@ export const ADMINISTRATION_OPERATOR_DEPARTMENT_FILTER_TABLE_HEADERS: TableHeade
     {
         headerName: '',
         sticky: false,
-        className: 'width100',
+        className: 'cross',
     }
 ];
 
@@ -163,19 +163,21 @@ export const ADMINISTRATION_OPERATOR_DEPARTMENT_FILTER_HEADERS: TableHeaderType[
         headerName: 'Операторская',
         sticky: true,
         className: 'minWidth250',
-        children: <Search/>
     },
     {
         headerName: 'Аудитории',
         sticky: false,
         className: 'width250',
-        children: <Select options={[{label: 'First var', value: 1}]}/>
     },
     {
         headerName: 'Операторы',
         sticky: false,
         className: 'width250',
-        children: <Search/>
+    },
+    {
+        headerName: 'Электронная почта операторов',
+        sticky: false,
+        className: 'width300',
     },
     {
         headerName: 'Контакты',
@@ -211,3 +213,125 @@ export const SCHEDULE_HEADERS = [
         className: 'width250',
     },
 ]
+
+export const RESPONSIBLE_PERSONS_TABLE_HEADERS: TableHeaderType[] = [
+    {
+        headerName: '№',
+        sticky: false,
+        className: 'num',
+    },
+    {
+        headerName: 'Институт/Подразделение',
+        sticky: false,
+        className: 'width300',
+    },
+    {
+        headerName: 'Ответственные',
+        sticky: false,
+        className: 'minWidth250',
+    },
+]
+
+export const RESPONSIBLE_PERSONS_CREATE_PAGE_TABLE_HEADERS: TableHeaderType[] = [
+    {
+        headerName: '№',
+        sticky: true,
+        className: 'num',
+    },
+    {
+        headerName: 'ФИО Сотрудника',
+        sticky: false,
+        className: 'minWidth250',
+    },
+    {
+        headerName: '',
+        sticky: false,
+        className: 'cross',
+    }
+];
+
+export const APPLICATIONS_MODERATION_TABLE_HEADERS: TableHeaderType[] = [
+    {
+        headerName: '№',
+        sticky: true,
+        className: 'num',
+    },
+    {
+        headerName: 'Наименование мероприятия',
+        sticky: true,
+        className: 'minWidth250',
+    },
+    {
+        headerName: 'Аудитории',
+        sticky: false,
+        className: 'width250'
+    },
+    {
+        headerName: 'Дата создания',
+        sticky: false,
+        className: 'width150'
+    },
+    {
+        headerName: 'Статус заявки',
+        sticky: false,
+        className: 'width200'
+    },
+    {
+        headerName: 'Время',
+        sticky: false,
+        className: 'width150'
+    },
+    {
+        headerName: 'ID',
+        sticky: false,
+        className: 'num'
+    },
+    {
+        headerName: 'Комментарий',
+        sticky: false,
+        className: 'width150',
+    }
+];
+
+export const BOOKING_REQUESTS_TABLE_HEADERS: TableHeaderType[] = [
+    {
+        headerName: '№',
+        sticky: true,
+        className: 'num',
+    },
+    {
+        headerName: 'Наименование мероприятия',
+        sticky: true,
+        className: 'minWidth250',
+    },
+    {
+        headerName: 'Аудитории',
+        sticky: false,
+        className: 'width250',
+    },
+    {
+        headerName: 'Дата создания',
+        sticky: false,
+        className: 'width150',
+    },
+    {
+        headerName: 'Время',
+        sticky: false,
+        className: 'width150',
+    },
+    {
+        headerName: 'ID',
+        sticky: false,
+        className: 'id',
+    },
+    {
+        headerName: 'Статус',
+        sticky: false,
+        className: 'width200',
+    },
+    {
+        headerName: 'Комментарий',
+        sticky: false,
+        className: 'width200',
+    }
+];

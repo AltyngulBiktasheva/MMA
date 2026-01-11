@@ -19,8 +19,8 @@ export const Form: FC<FormProps> = ({formHeader, children, path }) => {
                     {children}
                 </div>
                 <div className={'formButtons'}>
-                    <Button content={'Сохранить'} />
-                    <Button content={'Сбросить'} type={'danger'}/>
+                    <Button size={'small'}>Сохранить</Button>
+                    <Button size={'small'} variant={'danger-outline'}>Сбросить</Button>
                 </div>
             </div>
         </div>

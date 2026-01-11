@@ -1,6 +1,6 @@
 import {FC} from "react";
+import {Search, } from "urfu-ui-kit-react";
 import {ActionBar} from "../../../components/ActionBar/ActionBar";
-import {Button} from "../../../components/ActionComponents/Button/Button";
 import {PaginationBar} from "../../../components/PaginationBar/PaginationBar";
 import {CurrentPage} from "../../../types/types";
 import {EquipmentTypeTable} from "./EquipmentTypeTable";
@@ -14,11 +14,14 @@ export const EquipmentTypeTablePage: FC<EquipmentTypeTablePageProps> = ({setCurr
         setCurrentPage('createFormPage');
     }
 
+    const handleSearchValueChange = () => {
+
+    }
+
     return (
         <div className={'audienceRegistryWrap'}>
-            <ActionBar>
-                <Button content={'Добавить'} onClick={handleAddEquipmentType}/>
-                <Button content={'Экспортировать'} />
+            <ActionBar onAddClick={handleAddEquipmentType} onExportClick={() => {}} display={'left'}>
+                <Search onChange={handleSearchValueChange} placeholder={'Введите название типа'} className={'width300'}/>
             </ActionBar>
             <PaginationBar/>
             <EquipmentTypeTable/>

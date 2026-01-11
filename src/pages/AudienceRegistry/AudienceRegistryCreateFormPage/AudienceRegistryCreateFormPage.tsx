@@ -1,6 +1,6 @@
 import {
     AudienceRegistryCreateForm
-} from "../../../pageComponents/AudienceRegistryCreateForm/AudienceRegistryCreateForm";
+} from "../../../pageComponents/AudienceRegistry/AudienceRegistryCreateForm/AudienceRegistryCreateForm";
 import {FC} from "react";
 
 export const AudienceRegistryCreateFormPage: FC = () => {
