@@ -2,7 +2,7 @@ import {FC, useState} from "react";
 import {TreeView, Button, InputText} from "urfu-ui-kit-react";
 import {Form} from "../../components/Form/Form.tsx";
 import {FormField} from "../../components/Form/FormField/FormField.tsx";
-import {Nullable} from "../../types/types.ts";
+import {CurrentPage, Nullable} from "../../types/types.ts";
 import {Table} from "../../components/Table/Table.tsx";
 import {RESPONSIBLE_PERSONS_CREATE_PAGE_TABLE_HEADERS} from "../../constants/tableHeaders/tableHeaders.tsx";
 import {TableHeader} from "../../components/Table/TableHeader/TableHeader.tsx";
@@ -70,7 +70,11 @@ type Employee = {
     name: string;
 }
 
-export const ResponsiblePersonsCreateForm: FC = () => {
+interface ResponsiblePersonsCreateFormProps {
+    setCurrentPage: (page: CurrentPage) => void;
+}
+
+export const ResponsiblePersonsCreateForm: FC<ResponsiblePersonsCreateFormProps> = ({setCurrentPage}) => {
     const [option, setOption] = useState<Nullable<Option>>(null);
     const [employees, setEmployees] = useState<Employee[]>([]);
 
@@ -114,8 +118,12 @@ export const ResponsiblePersonsCreateForm: FC = () => {
         setOption(null)
     }
 
+    const handleFormSave = () => {
+
+    }
+
     return (
-        <Form formHeader={'Добавление ответственных за институт'} path={['Ответственные за институт']}>
+        <Form formHeader={'Добавление ответственных за институт'} path={['Ответственные за институт']} onSave={handleFormSave} setCurrentPage={setCurrentPage}>
             <FormField fieldName={'Институт или подразделение (обязательно)'}>
                 <TreeView data={options} placeholder={'Введите название института или подразделения'} isClearable isSearchable onClick={handleOptionChange} onDelete={handleOptionClear} value={option?.title} className={'fillContainer'}/>
             </FormField>

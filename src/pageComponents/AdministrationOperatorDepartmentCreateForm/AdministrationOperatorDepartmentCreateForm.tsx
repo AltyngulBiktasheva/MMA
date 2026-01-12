@@ -7,7 +7,7 @@ import {TableHeader} from "../../components/Table/TableHeader/TableHeader";
 import {ADMINISTRATION_OPERATOR_DEPARTMENT_FILTER_TABLE_HEADERS} from "../../constants/tableHeaders/tableHeaders";
 import {TableRow} from "../../components/Table/TableRow/TableRow";
 import {TableColumn} from "../../components/Table/TableColumn/TableColumn";
-import {SelectValue} from "../../types/types.ts";
+import {CurrentPage, SelectValue} from "../../types/types.ts";
 
 const audiences = [
     {
@@ -41,7 +41,11 @@ const headers = ADMINISTRATION_OPERATOR_DEPARTMENT_FILTER_TABLE_HEADERS.map((hea
     />
 )
 
-export const AdministrationOperatorDepartmentCreateForm: FC = () => {
+interface AdministrationOperatorDepartmentCreateFormProps {
+    setCurrentPage: (page: CurrentPage) => void;
+}
+
+export const AdministrationOperatorDepartmentCreateForm: FC<AdministrationOperatorDepartmentCreateFormProps> = ({setCurrentPage}) => {
     const [operators, setOperators] = useState<Operator[]>([]);
     // const [operator, setOperator] = useState<Operator>({name: '', email: '', id: ''});
 
@@ -68,7 +72,7 @@ export const AdministrationOperatorDepartmentCreateForm: FC = () => {
     };
 
     return (
-        <Form formHeader={'Создание операторской'} path={['Операторская']}>
+        <Form formHeader={'Создание операторской'} path={['Операторская']} setCurrentPage={setCurrentPage}>
             <FormField fieldName={'Название операторской (обязательно)'}>
                 <InputText placeholder={'Введите название операторской'}/>
             </FormField>

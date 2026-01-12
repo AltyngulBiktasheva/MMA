@@ -10,7 +10,7 @@ import {
     EquipmentTypeModel,
     RoomModel
 } from '../../../types/apiTypes.ts';
-import {SelectValue} from "../../../types/types.ts";
+import {CurrentPage, SelectValue} from "../../../types/types.ts";
 
 type FormType = 0 | 1; //0 - one, 1 - many
 
@@ -67,7 +67,11 @@ const equipmentState: SelectValue[] = [
     }
 ];
 
-export const EquipmentRegistryCreateForm: FC = () => {
+interface EquipmentRegistryCreateFormProps {
+    setCurrentPage: (page: CurrentPage) => void;
+}
+
+export const EquipmentRegistryCreateForm: FC<EquipmentRegistryCreateFormProps> = ({setCurrentPage}) => {
     const [currentFormType, setCurrentFormType] = useState<FormType>(0);
     const [currentRoomId, setCurrentRoomId] = useState<number | string>('');
     const [currentEquipmentTypeId, setCurrentEquipmentTypeId] = useState<number | string>('');
@@ -207,7 +211,7 @@ export const EquipmentRegistryCreateForm: FC = () => {
     }
 
     return (
-        <Form formHeader={'Создание оборудования'} path={['Реестр оборудования']} onSave={handleSaveButtonClick}>
+        <Form formHeader={'Создание оборудования'} path={['Реестр оборудования']} onSave={handleSaveButtonClick} setCurrentPage={setCurrentPage}>
             <FormField fieldName={'Тип добавления оборудования'}>
                 <Select options={formType} placeholder={'Выберите тип добавления оборудования'} value={getCurrentFormTypeForSelect()} onChange={handleFormTypeChange} minWidth={'calc((100% - 32px) / 2)'}/>
             </FormField>

@@ -9,7 +9,7 @@ export const AdministrationOperatorDepartment: FC = () => {
     const getAudienceRegistryPage = () => {
         switch (currentPage) {
             case 'tablePage': return <AdministrationOperatorDepartmentTablePage setCurrentPage={setCurrentPage}/>;
-            case "createFormPage": return <AdministrationOperatorDepartmentFormPage />
+            case "createFormPage": return <AdministrationOperatorDepartmentFormPage setCurrentPage={setCurrentPage}/>
         }
     }
 

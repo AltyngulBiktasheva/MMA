@@ -3,11 +3,12 @@ import {FC} from "react";
 interface PathProps {
     path: string[];
     currentPage: string;
+    onClick: () => void;
 }
 
-export const Path: FC<PathProps> = ({path, currentPage}) => {
+export const Path: FC<PathProps> = ({path, currentPage, onClick}) => {
     const pathComponents = path.map((pathPart) => {
-        return <a className="u-bc-link">{pathPart}</a>
+        return <a className="u-bc-link" onClick={onClick}>{pathPart}</a>
     })
     return (
         <div className="u-bc">

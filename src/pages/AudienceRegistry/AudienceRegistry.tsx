@@ -7,7 +7,7 @@ import {useCurrentPage} from "../utils";
 export const AudienceRegistry: FC = () => {
     const getTablePage = () => <AudienceRegistryTablePage setCurrentPage={setCurrentPage}/>;
 
-    const getFormPage = () => <AudienceRegistryCreateFormPage />;
+    const getFormPage = () => <AudienceRegistryCreateFormPage setCurrentPage={setCurrentPage}/>;
 
     const {currentPage, setCurrentPage, getCurrentPage} = useCurrentPage(getTablePage, getFormPage);
 

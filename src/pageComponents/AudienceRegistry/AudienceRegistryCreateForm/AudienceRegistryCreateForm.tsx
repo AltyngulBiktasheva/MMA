@@ -11,6 +11,7 @@ import {
     RoomTypeModel
 } from '../../../types/apiTypes.ts';
 import {useAttachments, useRooms} from '../../../hooks/hooks.ts';
+import {CurrentPage} from "../../../types/types.ts";
 
 const audienceType = [
     {
@@ -109,7 +110,11 @@ const readyState = [
     }
 ];
 
-export const AudienceRegistryCreateForm: FC = () => {
+interface AudienceRegistryCreateFormProps {
+    setCurrentPage: (page: CurrentPage) => void;
+}
+
+export const AudienceRegistryCreateForm: FC<AudienceRegistryCreateFormProps> = ({setCurrentPage}) => {
     const [currentName, setCurrentName] = useState<string>('');
     const [currentDescription, setCurrentDescription] = useState<string | null>(null);
     const [currentRoomType, setCurrentRoomType] = useState<RoomTypeModel>('Unspecified');
@@ -261,7 +266,7 @@ export const AudienceRegistryCreateForm: FC = () => {
     }
 
     return (
-        <Form formHeader={'Создание аудитории'} path={['Реестр аудиторий']} onSave={handleSaveButtonClick}>
+        <Form formHeader={'Создание аудитории'} path={['Реестр аудиторий']} onSave={handleSaveButtonClick} setCurrentPage={setCurrentPage}>
             <FormField fieldName={'Название аудитории (обязательно)'}>
                 <InputText placeholder={'Введите название аудитории'} value={currentName} onChange={(v: any) => handleNameChange(v.target.value)}/>
             </FormField>

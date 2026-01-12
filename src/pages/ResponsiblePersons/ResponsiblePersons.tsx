@@ -13,7 +13,7 @@ export const ResponsiblePersons: FC = () => {
             case "tablePage":
                 return <ResponsiblePersonsTablePage setCurrentPage={setCurrentPage}/>
             case "createFormPage":
-                return <ResponsiblePersonsCreateFormPage/>
+                return <ResponsiblePersonsCreateFormPage setCurrentPage={setCurrentPage}/>
             default:
                 return null;
         }

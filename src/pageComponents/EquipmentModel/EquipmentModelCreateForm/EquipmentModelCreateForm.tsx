@@ -4,7 +4,7 @@ import {FormField} from "../../../components/Form/FormField/FormField.tsx";
 import {Select, InputText} from "urfu-ui-kit-react";
 import {useEquipmentSchemas, useEquipmentTypes} from '../../../hooks/hooks.ts';
 import {EquipmentTypeModel} from '../../../types/apiTypes.ts';
-import {Nullable, SelectValue} from '../../../types/types.ts';
+import {CurrentPage, Nullable, SelectValue} from '../../../types/types.ts';
 
 type EquipmentTypeParam = {
     paramName: string;
@@ -12,7 +12,11 @@ type EquipmentTypeParam = {
     required: boolean;
 }
 
-export const EquipmentModelCreateForm: FC = () => {
+interface EquipmentModelCreateFormProps {
+    setCurrentPage: (page: CurrentPage) => void;
+}
+
+export const EquipmentModelCreateForm: FC<EquipmentModelCreateFormProps> = ({setCurrentPage}) => {
     const [equipmentTypes, setEquipmentTypes] = useState<EquipmentTypeModel[] | null>([]);
     const [equipmentType, setEquipmentType] = useState<Nullable<EquipmentTypeModel>>(null);
     const [equipmentTypeParamsValues, setEquipmentTypeParamsValues] = useState<EquipmentTypeParam[]>([])
@@ -103,7 +107,7 @@ export const EquipmentModelCreateForm: FC = () => {
     });
 
     return (
-        <Form formHeader={'Добавление модели оборудования'} path={['Модели оборудования']} onSave={handleSaveButtonClick}>
+        <Form formHeader={'Добавление модели оборудования'} path={['Модели оборудования']} onSave={handleSaveButtonClick} setCurrentPage={setCurrentPage}>
             <FormField fieldName={'Название модели (обязательно)'}>
                 <InputText
                     placeholder={'Введите название модели'}

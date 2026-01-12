@@ -3,8 +3,13 @@ import {Form} from "../../../components/Form/Form.tsx";
 import {FirstStep} from "./FirstStep.tsx";
 import {SecondStep} from "./SecondStep.tsx";
 import {ThirdStep} from "./ThirdStep.tsx";
+import {CurrentPage} from "../../../types/types.ts";
 
-export const BookingRequestsCreateForm: FC = () => {
+interface BookingRequestsCreateFormProps {
+    setCurrentPage: (page: CurrentPage) => void;
+}
+
+export const BookingRequestsCreateForm: FC<BookingRequestsCreateFormProps> = ({setCurrentPage}) => {
     const [step, setStep] = useState<number>(1);
     const lastStep = 3;
 
@@ -29,6 +34,7 @@ export const BookingRequestsCreateForm: FC = () => {
             step={step}
             setStep={setStep}
             lastStep={lastStep}
+            setCurrentPage={setCurrentPage}
         >
             <div style={{display: 'flex', flexDirection: 'row', justifyContent: 'space-between'}}>
                 <h4 className={'clr-blue-main'}>Шаг {step}. Форма заявки</h4>

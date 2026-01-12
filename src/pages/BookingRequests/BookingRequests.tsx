@@ -9,7 +9,7 @@ export const BookingRequests: FC = () => {
     };
 
     const getCreateFormPage = () => {
-        return <BookingRequestsCreateFormPage/>;
+        return <BookingRequestsCreateFormPage setCurrentPage={setCurrentPage}/>;
     };
 
     const {currentPage, setCurrentPage, getCurrentPage} = useCurrentPage(getTablePage, getCreateFormPage);

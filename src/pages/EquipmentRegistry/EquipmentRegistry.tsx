@@ -11,7 +11,7 @@ export const EquipmentRegistry: FC = () => {
             case "tablePage":
                 return <EquipmentRegistryTablePage setCurrentPage={setCurrentPage}/>
             case "createFormPage":
-                return <EquipmentRegistryCreateFormPage />
+                return <EquipmentRegistryCreateFormPage setCurrentPage={setCurrentPage}/>
             default:
                 return null;
         }

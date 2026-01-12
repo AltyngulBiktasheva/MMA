@@ -4,7 +4,7 @@ import {Table} from "../../../components/Table/Table";
 import {TableColumn} from "../../../components/Table/TableColumn/TableColumn";
 import {TableHeader} from "../../../components/Table/TableHeader/TableHeader";
 import {EQUIPMENT_MODEL_TABLE_HEADERS} from "../../../constants/tableHeaders/tableHeaders";
-import {EquipmentSchemasResponseModel, EquipmentTypesResponseModel} from '../../../types/apiTypes.ts';
+import {EquipmentSchemasResponseModel} from '../../../types/apiTypes.ts';
 
 type EquipmentTypeTableProps = {
     equipmentSchemas: EquipmentSchemasResponseModel | null;

@@ -11,6 +11,7 @@ import {
 import {TableHeader} from "../../components/Table/TableHeader/TableHeader";
 import {useEquipmentTypes} from '../../hooks/hooks.ts';
 import {EquipmentParameterDescriptorModel} from '../../types/apiTypes.ts';
+import {CurrentPage} from "../../types/types.ts";
 
 type Parameter = {
     name: string;
@@ -25,7 +26,11 @@ const headers = EQUIPMENT_TYPE_FILTER_TABLE_HEADERS.map((header) =>
     />
 )
 
-export const EquipmentTypeCreateForm: FC = () => {
+interface EquipmentTypeCreateFormProps {
+    setCurrentPage: (page: CurrentPage) => void;
+}
+
+export const EquipmentTypeCreateForm: FC<EquipmentTypeCreateFormProps> = ({setCurrentPage}) => {
     const [parameters, setParameters] = useState<Parameter[]>([]);
     const [name, setName] = useState<string>('');
 
@@ -93,7 +98,7 @@ export const EquipmentTypeCreateForm: FC = () => {
     }
 
     return (
-        <Form formHeader={'Добавление типа оборудования'} path={['Типы оборудования']} onSave={handleSaveButtonClick}>
+        <Form formHeader={'Добавление типа оборудования'} path={['Типы оборудования']} onSave={handleSaveButtonClick} setCurrentPage={setCurrentPage}>
             <FormField fieldName={'Название оборудования (обязательно)'}>
                 <InputText placeholder={'Введите название оборудования'}
                            value={name}
