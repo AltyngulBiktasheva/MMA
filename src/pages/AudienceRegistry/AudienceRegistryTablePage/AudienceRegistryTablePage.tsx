@@ -3,10 +3,12 @@ import {
     AudienceRegistryFilterForm
 } from "../../../pageComponents/AudienceRegistry/AudienceRegistryFilterForm/AudienceRegistryFilterForm";
 import {PaginationBar} from "../../../components/PaginationBar/PaginationBar";
-import {FC, useState} from "react";
+import {FC, useEffect, useState} from "react";
 import '../AudienceRegistry.css';
 import {AudienceRegistryTable} from "./AudienceRegistryTable";
 import {CurrentPage} from "../../../types/types";
+import {RoomsResponseModel} from '../../../types/apiTypes.ts';
+import {useRooms} from '../../../hooks/hooks.ts';
 
 interface AudienceRegistryTablePageProps {
     setCurrentPage: (page: CurrentPage) => void;
@@ -17,6 +19,8 @@ export const AudienceRegistryTablePage: FC<AudienceRegistryTablePageProps> = ({s
 
     const [currentPage, setCurrentPageNumber] = useState(1);
     const [currentBatchSize, setCurrentBatchSize] = useState(20);
+    const [rooms, setRooms] = useState<RoomsResponseModel | null>(null);
+    const [afterRoomId, setAfterRoomId] = useState<number | string>(0);
 
     const totalCount = 59;
 
@@ -28,6 +32,34 @@ export const AudienceRegistryTablePage: FC<AudienceRegistryTablePageProps> = ({s
         setCurrentPage('createFormPage');
     }
 
+    const {
+        getRooms,
+    } = useRooms();
+
+    useEffect(() => {
+        const fetchRooms = async () => {
+            const rooms = await getRooms({
+                page: currentPage,
+                pageSize: currentBatchSize,
+                afterRoomId: afterRoomId,
+                filter: null
+            });
+
+            setRooms(rooms);
+            setAfterRoomId(rooms.rooms.reduce((prev, current) => {
+                return (prev && prev.id > current.id) ? prev : current
+            }).id)
+        };
+
+        fetchRooms();
+
+        return () => {};
+    }, [currentPage, currentBatchSize, afterRoomId, getRooms]);
+
+    useEffect(() => {
+        console.log(rooms);
+    }, [rooms]);
+
     return (
         <div className={'audienceRegistryWrap'}>
             <ActionBar
@@ -37,7 +69,7 @@ export const AudienceRegistryTablePage: FC<AudienceRegistryTablePageProps> = ({s
                 filterForm={<AudienceRegistryFilterForm/>}
                 isShowFilterForm={isFilterOpened}
             />
-            <AudienceRegistryTable/>
+            <AudienceRegistryTable rooms={rooms}/>
             <PaginationBar
                 currentPage={currentPage}
                 setCurrentPage={setCurrentPageNumber}
