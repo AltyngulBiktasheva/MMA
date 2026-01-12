@@ -1,6 +1,5 @@
 import {FC, useState} from "react";
 import {Form} from "../../../components/Form/Form.tsx";
-import {FormField} from "../../../components/Form/FormField/FormField.tsx";
 import {FirstStep} from "./FirstStep.tsx";
 import {SecondStep} from "./SecondStep.tsx";
 import {ThirdStep} from "./ThirdStep.tsx";

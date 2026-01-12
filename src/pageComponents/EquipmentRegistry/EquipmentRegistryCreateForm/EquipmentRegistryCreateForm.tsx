@@ -1,10 +1,8 @@
 import {FC, JSX, useEffect, useState} from "react";
 import {Form} from "../../../components/Form/Form.tsx";
-import {Select} from "../../../components/ActionComponents/Select/Select.tsx";
+import {Select, Textarea, InputText, InputNumber} from "urfu-ui-kit-react";
 import {FormField} from "../../../components/Form/FormField/FormField.tsx";
 import {FormFieldsGroup} from "../../../components/Form/FormFieldsGroup/FormFieldsGroup.tsx";
-import {Textarea} from "../../../components/ActionComponents/Textarea/Textarea.tsx";
-import {Input} from "../../../components/ActionComponents/Input/Input.tsx";
 import {useEquipments, useEquipmentSchemas, useEquipmentTypes, useRooms} from '../../../hooks/hooks.ts';
 import {
     EquipmentSchemaModel,
@@ -12,64 +10,65 @@ import {
     EquipmentTypeModel,
     RoomModel
 } from '../../../types/apiTypes.ts';
+import {SelectValue} from "../../../types/types.ts";
 
-type FormType = 'one' | 'many';
+type FormType = 0 | 1; //0 - one, 1 - many
 
-const formType: {label: FormType, value: string}[] = [
+const formType: SelectValue[] = [
     {
-        label: 'one',
-        value: 'Одно оборудование'
+        label: 'Одно оборудование',
+        value: 0
     },
     {
-        label: 'many',
-        value: 'Несколько оборудований'
+        label: 'Несколько оборудований',
+        value: 1
     }
 ];
-const audienceName = [
+const audienceName: SelectValue[] = [
     {
-        label: 0,
-        value: 'Не выбрано',
+        label: 'Не выбрано',
+        value: 1,
     },
     {
-        label: 1,
-        value: 'Audience1',
+        label: 'Audience1',
+        value: 2,
     },
     {
-        label: 2,
-        value: 'Audience2',
+        label: 'Audience2',
+        value: 3,
     }
 ];
-const equipmentType = [
+const equipmentType: SelectValue[] = [
     {
-        label: 0,
-        value: 'Не выбрано',
+        value: 0,
+        label: 'Не выбрано',
     },
     {
-        label: 1,
-        value: 'type1',
+        value: 1,
+        label: 'type1',
     },
     {
-        label: 2,
-        value: 'type2',
+        value: 2,
+        label: 'type2',
     }
 ];
-const equipmentState = [
+const equipmentState: SelectValue[] = [
     {
-        label: 0,
-        value: 'Не выбрано',
+        value: 0,
+        label: 'Не выбрано',
     },
     {
-        label: 1,
-        value: 'Исправно',
+        value: 1,
+        label: 'Исправно',
     },
     {
-        label: 2,
-        value: 'Не исправно',
+        value: 2,
+        label: 'Не исправно',
     }
 ];
 
 export const EquipmentRegistryCreateForm: FC = () => {
-    const [currentFormType, setCurrentFormType] = useState<FormType>('one');
+    const [currentFormType, setCurrentFormType] = useState<FormType>(0);
     const [currentRoomId, setCurrentRoomId] = useState<number | string>('');
     const [currentEquipmentTypeId, setCurrentEquipmentTypeId] = useState<number | string>('');
     const [currentSchemaId, setCurrentSchemaId] = useState<number | string>('');
@@ -84,7 +83,7 @@ export const EquipmentRegistryCreateForm: FC = () => {
     const [equipmentTypes, setEquipmentTypes] = useState<EquipmentTypeModel[]>([]);
     const [equipmentSchemas, setEquipmentSchemas] = useState<EquipmentSchemaModel[]>([]);
 
-    const isOneFormType = currentFormType === 'one';
+    const isOneFormType = currentFormType === 0;
 
     const {
         getRooms,
@@ -138,11 +137,11 @@ export const EquipmentRegistryCreateForm: FC = () => {
     }, [getRooms, getEquipmentTypes, getEquipmentSchemas]);
 
     const getCurrentFormTypeForSelect = () => {
-        return formType.find((type) => type.label === currentFormType);
+        return formType.find((type) => type.value === currentFormType);
     };
 
-    const handleFormTypeChange = (item: {label: FormType, value: string}) => {
-        setCurrentFormType(item.label);
+    const handleFormTypeChange = (item: {label: string, value: FormType}) => {
+        setCurrentFormType(item.value);
     }
 
     const handleRoomChange = (item: string) => {
@@ -200,38 +199,38 @@ export const EquipmentRegistryCreateForm: FC = () => {
     return (
         <Form formHeader={'Создание оборудования'} path={['Реестр оборудования']} onSave={handleSaveButtonClick}>
             <FormField fieldName={'Тип добавления оборудования'}>
-                <Select items={formType} placeholder={'Выберите тип добавления оборудования'} value={getCurrentFormTypeForSelect()} onValueChange={handleFormTypeChange} minWidth={'calc((100% - 32px) / 2)'}/>
+                <Select options={formType} placeholder={'Выберите тип добавления оборудования'} value={getCurrentFormTypeForSelect()} onChange={handleFormTypeChange} minWidth={'calc((100% - 32px) / 2)'}/>
             </FormField>
 
             <FormField fieldName={'Название аудитории'}>
-                <Select items={[
+                <Select options={[
                     ...rooms?.map((room, index) => {
                         return {
-                            label: String(index + 1),
-                            value: room.name
+                            label: room.name,
+                            value: String(index + 1)
                         }
-                    })]} placeholder={'Выберите название аудитории'} onValueChange={handleRoomChange} minWidth={'calc((100% - 32px) / 2)'}/>
+                    })]} placeholder={'Выберите название аудитории'} onChange={handleRoomChange} minWidth={'calc((100% - 32px) / 2)'}/>
             </FormField>
 
             <FormFieldsGroup>
                 <FormField fieldName={'Тип оборудования (обязательно)'}>
-                    <Select items={[
+                    <Select options={[
                         ...equipmentTypes?.map((equipmentType, index) => {
                             return {
-                                label: String(index + 1),
-                                value: equipmentType.name
+                                value: String(index + 1),
+                                label: equipmentType.name
                             }
-                        })]} placeholder={'Выберите тип оборудования'} onValueChange={handleEquipmentTypeChange} minWidth={'calc((100% - 32px) / 2)'}/>
+                        })]} placeholder={'Выберите тип оборудования'} onChange={handleEquipmentTypeChange} minWidth={'calc((100% - 32px) / 2)'}/>
                 </FormField>
 
                 <FormField fieldName={'Модель оборудования (обязательно)'}>
-                    <Select items={[
+                    <Select options={[
                         ...equipmentSchemas?.filter((equipmentSchema) => equipmentSchema.type.id == currentEquipmentTypeId).map((equipmentSchema, index) => {
                             return {
-                                label: String(index + 1),
-                                value: equipmentSchema.name
+                                value: String(index + 1),
+                                label: equipmentSchema.name
                             }
-                        })]} placeholder={'Выберите модель оборудования'} onValueChange={handleEquipmentSchemaChange} minWidth={'calc((100% - 32px) / 2)'}/>
+                        })]} placeholder={'Выберите модель оборудования'} onChange={handleEquipmentSchemaChange} minWidth={'calc((100% - 32px) / 2)'}/>
                 </FormField>
             </FormFieldsGroup>
 
@@ -244,36 +243,36 @@ export const EquipmentRegistryCreateForm: FC = () => {
             {isOneFormType && (
                 <FormFieldsGroup>
                     <FormField fieldName={'Инвентарный номер'}>
-                        <Input placeholder={'Инвентарный номер оборудования'} onValueChange={handleInventoryNumberChange}/>
+                        <InputText placeholder={'Инвентарный номер оборудования'} onChange={handleInventoryNumberChange}/>
                     </FormField>
 
                     <FormField fieldName={'Серийный номер'}>
-                        <Input placeholder={'Серийный номер оборудования'} onValueChange={handleSerialNumberChange}/>
+                        <InputText placeholder={'Серийный номер оборудования'} onChange={handleSerialNumberChange}/>
                     </FormField>
                 </FormFieldsGroup>
             )}
 
             {isOneFormType && (
                 <FormField fieldName={'IP (для сетевого оборудования)'}>
-                    <Input placeholder={'IP для оборудования'} onValueChange={handleNetworkEquipmentIpChange}/>
+                    <InputText placeholder={'IP для оборудования'} onChange={handleNetworkEquipmentIpChange}/>
                 </FormField>
             )}
 
             {isOneFormType && (
                 <FormField fieldName={'Комментарий'}>
-                    <Textarea placeholder={'Добавьте дополнительную информацию'} onValueChange={handleCommentChange}/>
+                    <Textarea placeholder={'Добавьте дополнительную информацию'} onChange={handleCommentChange}/>
                 </FormField>
             )}
 
             {isOneFormType && (
                 <FormField fieldName={'Статус'}>
-                    <Select items={equipmentState} placeholder={'Выберите статус оборудования'} onValueChange={handleStatusChange} minWidth={'calc((100% - 32px) / 2)'}/>
+                    <Select options={equipmentState} placeholder={'Выберите статус оборудования'} onChange={handleStatusChange} minWidth={'calc((100% - 32px) / 2)'}/>
                 </FormField>
             )}
 
             {!isOneFormType && (
                 <FormField fieldName={'Количество'}>
-                    <Input placeholder={'Введите количество оборудования'} onValueChange={handleEquipmentCountChange}/>
+                    <InputNumber placeholder={'Введите количество оборудования'} onChange={handleEquipmentCountChange}/>
                 </FormField>
             )}
         </Form>

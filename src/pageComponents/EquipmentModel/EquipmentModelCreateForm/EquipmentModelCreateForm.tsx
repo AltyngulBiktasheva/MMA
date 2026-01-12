@@ -1,15 +1,21 @@
 import {FC, useEffect, useState} from "react";
 import {Form} from "../../../components/Form/Form.tsx";
 import {FormField} from "../../../components/Form/FormField/FormField.tsx";
-import {Input} from "../../../components/ActionComponents/Input/Input.tsx";
-import {Select} from "../../../components/ActionComponents/Select/Select.tsx";
+import {Select, InputText} from "urfu-ui-kit-react";
 import {useEquipmentSchemas, useEquipmentTypes} from '../../../hooks/hooks.ts';
 import {EquipmentTypeModel} from '../../../types/apiTypes.ts';
-import {SelectValue} from '../../../types/types.ts';
+import {Nullable, SelectValue} from '../../../types/types.ts';
+
+type EquipmentTypeParam = {
+    paramName: string;
+    paramValue: string;
+    required: boolean;
+}
 
 export const EquipmentModelCreateForm: FC = () => {
     const [equipmentTypes, setEquipmentTypes] = useState<EquipmentTypeModel[] | null>([]);
-    const [equipmentTypeId, setEquipmentTypeId] = useState<number | string>('');
+    const [equipmentType, setEquipmentType] = useState<Nullable<EquipmentTypeModel>>(null);
+    const [equipmentTypeParamsValues, setEquipmentTypeParamsValues] = useState<EquipmentTypeParam[]>([])
     const [name, setName] = useState<string>('');
 
     const {
@@ -43,46 +49,86 @@ export const EquipmentModelCreateForm: FC = () => {
     }, [equipmentTypes]);
 
     const handleSaveButtonClick = async () => {
+        // Валидация
+        if (!equipmentType) return;
+
+        const parameterValues = equipmentTypeParamsValues.reduce((acc, item) => {
+            acc[item.paramName] = item.paramValue;
+            return acc;
+        }, {} as Record<string, string>);
+
         await createEquipmentSchema({
             name: name,
-            equipmentTypeId: equipmentTypeId,
-            parameterValues: {
-                '123': 'name'
-            },
+            equipmentTypeId: equipmentType.id,
+            parameterValues: parameterValues,
         });
     }
 
     const handleEquipmentTypeChange = (newValue: SelectValue) => {
-        setEquipmentTypeId(equipmentTypes?.filter((x) => x.name === newValue.value)[0].id)
+        const newEquipmentType = equipmentTypes?.find((x) => x.name === `${newValue.label}`)
+        if (newEquipmentType) {
+            setEquipmentType(newEquipmentType);
+
+            const params: EquipmentTypeParam[] = newEquipmentType.parameters.map((param) => ({
+                paramName: param.name,
+                paramValue: '',
+                required: param.required,
+            }))
+
+            setEquipmentTypeParamsValues(params);
+        }
+
+        console.log('EQUIP:', newEquipmentType)
     }
 
     const handleNameChange = (value: string) => {
         setName(value);
     }
 
+    const handleParameterChange = (name: string, value: string) => {
+        setEquipmentTypeParamsValues((prevState) => prevState.map((param) => {
+            if (param.paramName === name) {
+                param.paramValue = value
+            }
+
+            return param;
+        }));
+    }
+
+    const modelTypes = equipmentTypes?.map((equipmentType, index) => {
+        return {
+            label: equipmentType.name,
+            value: String(index + 1)
+        }
+    });
+
     return (
         <Form formHeader={'Добавление модели оборудования'} path={['Модели оборудования']} onSave={handleSaveButtonClick}>
             <FormField fieldName={'Название модели (обязательно)'}>
-                <Input placeholder={'Введите название модели'}
-                       onValueChange={(v: string) => handleNameChange(v)}/>
+                <InputText
+                    placeholder={'Введите название модели'}
+                    onChange={(v: any) => handleNameChange(v.target.value)}
+                    value={name}
+                />
             </FormField>
 
             <FormField fieldName={'Тип оборудования (обязательно)'}>
-                <Select items={[{
-                    label: '0',
-                    value: 'Не выбрано'
-                },
-                    ...equipmentTypes?.map((equipmentType, index) => {
-                        return {
-                            label: String(index + 1),
-                            value: equipmentType.name
-                        }
-                    })
-                ]}
-                        placeholder={'Выберите тип модели оборудования'}
-                        onValueChange={(e: SelectValue) => {console.log(e);handleEquipmentTypeChange(e)}}
+                <Select
+                    options={modelTypes?.length !== 0 ? modelTypes : []}
+                    placeholder={'Выберите тип модели оборудования'}
+                    onChange={(e: SelectValue) => {console.log(e);handleEquipmentTypeChange(e)}}
                 />
             </FormField>
+
+            {equipmentTypeParamsValues && equipmentTypeParamsValues.map((parameter) => (
+                <FormField fieldName={`${parameter.paramName}${parameter.required ? ' (обязательно)' : ''}`}>
+                    <InputText
+                        placeholder={`Введите ${parameter.paramName}`}
+                        onChange={(e: any) => handleParameterChange(parameter.paramName, e.target.value)}
+                        value={parameter.paramValue}
+                    />
+                </FormField>
+            ))}
         </Form>
 
     )

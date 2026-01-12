@@ -1,6 +1,6 @@
 import {FC, ReactNode} from "react";
 import {Button} from "urfu-ui-kit-react"
-import {Path} from "../ActionComponents/Path/Path";
+import {Path} from "../Path/Path";
 import './Form.css'
 import {Nullable} from '../../types/types.ts';
 

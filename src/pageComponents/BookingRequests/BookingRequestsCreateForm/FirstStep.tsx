@@ -2,7 +2,6 @@ import {FC} from "react";
 import {FormField} from "../../../components/Form/FormField/FormField.tsx";
 import {InputText, Textarea, InputNumber, Checkbox} from 'urfu-ui-kit-react';
 import {FormFieldsGroup} from "../../../components/Form/FormFieldsGroup/FormFieldsGroup.tsx";
-import {} from "../../../components/ActionComponents/Textarea/Textarea.tsx";
 
 export const FirstStep: FC = () => {
     return (

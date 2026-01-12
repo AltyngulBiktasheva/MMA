@@ -203,8 +203,8 @@ export const AudienceRegistryFilterForm: FC = () => {
                 <Select options={network} placeholder={getPlaceholder("network")} className={'filterInputs'} onChange={(e: SelectValue) => handleFilterValueChange(e, "network")}/>
                 <Select options={conditioner} placeholder={getPlaceholder('conditioner')} className={'filterInputs'} onChange={(e: SelectValue) => handleFilterValueChange(e, "conditioner")}/>
                 <Select options={owner} placeholder={getPlaceholder('owner')} className={'filterInputs'}  onChange={(e: SelectValue) => handleFilterValueChange(e, "owner")}/>
-                <InputNumber placeholder={getPlaceholder('capacity')} className={'filterInputs'} onChange={(e: SelectValue) => handleFilterValueChange(e, "capacity")}/>
-                <InputNumber placeholder={getPlaceholder('capacityWithPC')} className={'filterInputs'} onChange={(e: SelectValue) => handleFilterValueChange(e, "capacityWithPC")}/>
+                <InputNumber id={'1'} placeholder={getPlaceholder('capacity')} className={'filterInputs'} onChange={(e: SelectValue) => handleFilterValueChange(e, "capacity")}/>
+                <InputNumber id={'2'} placeholder={getPlaceholder('capacityWithPC')} className={'filterInputs'} onChange={(e: SelectValue) => handleFilterValueChange(e, "capacityWithPC")}/>
                 <Select options={readyState} placeholder={getPlaceholder('readyState')} className={'filterInputs'} onChange={(e: SelectValue) => handleFilterValueChange(e, "readyState")}/>
                 <SearchSelect options={operationDepartment} placeholder={getPlaceholder("operationDepartment")} className={'filterInputs'} onChange={(e: SelectValue) => handleFilterValueChange(e, "operationDepartment")}/>
                 <Calendar placeholder={getPlaceholder('readinessPeriod')} className={'filterInputs'} onChange={(e: SelectValue) => handleFilterValueChange(e, "readinessPeriod")} styleInputContainer={{zIndex: '1000'}} minWidth={'calc((100% - 16px * 2) / 3)'}/>
