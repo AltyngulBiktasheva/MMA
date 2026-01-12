@@ -1,8 +1,8 @@
-import {FilterForm} from "../../components/FilterForm/FilterForm.tsx";
-import {FilterFormGroup} from "../../components/FilterForm/FilterFormGroup/FilterFormGroup.tsx";
+import {FilterForm} from "../../../components/FilterForm/FilterForm.tsx";
+import {FilterFormGroup} from "../../../components/FilterForm/FilterFormGroup/FilterFormGroup.tsx";
 import {FC, useState} from "react";
 import {Button, Select, SearchSelect, Calendar} from "urfu-ui-kit-react";
-import {Nullable, SelectValue} from "../../types/types.ts";
+import {Nullable, SelectValue} from "../../../types/types.ts";
 
 // Опции для фильтра "Наименование мероприятия"
 const eventNames = [

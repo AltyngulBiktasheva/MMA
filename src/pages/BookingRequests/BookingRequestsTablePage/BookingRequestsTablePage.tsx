@@ -5,7 +5,7 @@ import {ActionBar} from "../../../components/ActionBar/ActionBar.tsx";
 import {PaginationBar} from "../../../components/PaginationBar/PaginationBar.tsx";
 import {
     BookingRequestsFilterForm
-} from "../../../pageComponents/BookingRequestsFilterForm/BookingRequestsFilterForm.tsx";
+} from "../../../pageComponents/BookingRequests/BookingRequestsFilterForm/BookingRequestsFilterForm.tsx";
 
 interface BookingRequestsTablePageProps {
     setCurrentPage: (page: CurrentPage) => void;

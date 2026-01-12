@@ -30,6 +30,10 @@
     min-width: 150px;
 }
 
+.width120 {
+    min-width: 120px;
+}
+
 .width100 {
     width: 100px;
 }

@@ -3,6 +3,7 @@
     flex-direction: column;
     gap: 16px;
     width: 80%;
+    min-width: fit-content;
 }
 
 @media (max-width: 1000px) {

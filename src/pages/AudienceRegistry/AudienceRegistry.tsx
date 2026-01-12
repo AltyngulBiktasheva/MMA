@@ -5,14 +5,11 @@ import {AudienceRegistryCreateFormPage} from "./AudienceRegistryCreateFormPage/A
 import {useCurrentPage} from "../utils";
 
 export const AudienceRegistry: FC = () => {
-    const {currentPage, setCurrentPage} = useCurrentPage();
+    const getTablePage = () => <AudienceRegistryTablePage setCurrentPage={setCurrentPage}/>;
 
-    const getAudienceRegistryPage = () => {
-        switch (currentPage) {
-            case 'tablePage': return <AudienceRegistryTablePage setCurrentPage={setCurrentPage}/>;
-            case "createFormPage": return <AudienceRegistryCreateFormPage />
-        }
-    }
+    const getFormPage = () => <AudienceRegistryCreateFormPage />;
 
-    return getAudienceRegistryPage();
+    const {currentPage, setCurrentPage, getCurrentPage} = useCurrentPage(getTablePage, getFormPage);
+
+    return getCurrentPage(currentPage);
 };
