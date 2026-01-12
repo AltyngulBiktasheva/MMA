@@ -1,4 +1,4 @@
-import {FC, useState} from "react";
+import {FC, useEffect, useState} from "react";
 import {ActionBar} from "../../../components/ActionBar/ActionBar";
 import {PaginationBar} from "../../../components/PaginationBar/PaginationBar";
 import {
@@ -6,16 +6,20 @@ import {
 } from "../../../pageComponents/EquipmentRegistry/EquipmentRegistryFilterForm/EquipmentRegistryFilterForm";
 import {EquipmentRegistryTable} from "./EquipmentRegistryTable";
 import {CurrentPage} from "../../../types/types";
+import {useEquipments} from '../../../hooks/hooks.ts';
+import {EquipmentsResponseModel} from '../../../types/apiTypes.ts';
 
 interface EquipmentRegistryTablePageProps {
     setCurrentPage: (page: CurrentPage) => void;
 }
 
-export const EquipmentRegistryTablePage: FC<EquipmentRegistryTablePageProps> = ({setCurrentPage}) => {
+export const EquipmentRegistryTablePage: ({setCurrentPage}: { setCurrentPage: any }) => JSX.Element = ({setCurrentPage}) => {
     const [isFilterOpened, setIsFilterOpened] = useState(false);
 
     const [currentPage, setCurrentPageNumber] = useState(1);
     const [currentBatchSize, setCurrentBatchSize] = useState(20);
+    const [equipments, setEquipments] = useState<EquipmentsResponseModel | null>(null);
+    const [afterEquipmentId, setAfterEquipmentId] = useState<number | string>(0);
 
     const totalCount = 59;
 
@@ -27,6 +31,30 @@ export const EquipmentRegistryTablePage: FC<EquipmentRegistryTablePageProps> = (
         setCurrentPage('createFormPage');
     }
 
+    const {
+        getEquipments,
+    } = useEquipments();
+
+    useEffect(() => {
+        const fetchEquipments = async () => {
+            const equipments = await getEquipments({
+                page: currentPage,
+                pageSize: currentBatchSize,
+                afterEquipmentId: afterEquipmentId,
+                filter: null
+            });
+
+            setEquipments(equipments);
+            setAfterEquipmentId(equipments.equipments.reduce((prev, current) => {
+                return (prev && prev.id > current.id) ? prev : current
+            }).id)
+        };
+
+        fetchEquipments();
+
+        return () => {};
+    }, [currentPage, currentBatchSize, afterEquipmentId, getEquipments]);
+
     return (
         <div className={'audienceRegistryWrap'}>
             <ActionBar
@@ -36,7 +64,7 @@ export const EquipmentRegistryTablePage: FC<EquipmentRegistryTablePageProps> = (
                 filterForm={<EquipmentRegistryFilterForm/>}
                 isShowFilterForm={isFilterOpened}
             />
-            <EquipmentRegistryTable/>
+            <EquipmentRegistryTable equipments={equipments}/>
             <PaginationBar
                 currentPage={currentPage}
                 setCurrentPage={setCurrentPageNumber}

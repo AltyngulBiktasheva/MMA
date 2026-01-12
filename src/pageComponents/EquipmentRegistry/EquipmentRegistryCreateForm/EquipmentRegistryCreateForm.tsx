@@ -145,16 +145,16 @@ export const EquipmentRegistryCreateForm: FC = () => {
         setCurrentFormType(item.label);
     }
 
-    const handleRoomChange = (item: string) => {
-        setCurrentRoomId(rooms.find((room) => room.name === item)?.id ?? '');
+    const handleRoomChange = (item: {label: number, value: string}) => {
+        setCurrentRoomId(rooms.find((room) => room.name === item.value)?.id ?? '');
     }
 
-    const handleEquipmentTypeChange = (item: string) => {
-        setCurrentEquipmentTypeId(equipmentTypes.find((room) => room.name === item)?.id ?? '');
+    const handleEquipmentTypeChange = (item: {label: number, value: string}) => {
+        setCurrentEquipmentTypeId(equipmentTypes.find((equipmentType) => equipmentType.name === item.value)?.id ?? '');
     }
 
-    const handleEquipmentSchemaChange = (item: string) => {
-        setCurrentSchemaId(equipmentSchemas.find((equipmentSchema) => equipmentSchema.name === item)?.id ?? '');
+    const handleEquipmentSchemaChange = (item: {label: number, value: string}) => {
+        setCurrentSchemaId(equipmentSchemas.find((equipmentSchema) => equipmentSchema.name === item.value)?.id ?? '');
     }
 
     const handleInventoryNumberChange = (item: string) => {
@@ -173,8 +173,18 @@ export const EquipmentRegistryCreateForm: FC = () => {
         setCurrentComment(item);
     }
 
-    const handleStatusChange = (item: EquipmentStatus) => {
-        setCurrentStatus(item);
+    const handleStatusChange = (item: { label: number, value: string }) => {
+        switch (item.value) {
+            case 'Не выбрано':
+                setCurrentStatus(null);
+                break;
+            case 'Исправно':
+                setCurrentStatus('Ok');
+                break;
+            case 'Не исправно':
+                setCurrentStatus('Malfunction');
+                break;
+        }
     }
 
     const handleEquipmentCountChange = (item: string | number) => {
