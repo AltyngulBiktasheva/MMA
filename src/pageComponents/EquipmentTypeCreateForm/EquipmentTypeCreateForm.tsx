@@ -9,6 +9,8 @@ import {
     EQUIPMENT_TYPE_FILTER_TABLE_HEADERS
 } from "../../constants/tableHeaders/tableHeaders";
 import {TableHeader} from "../../components/Table/TableHeader/TableHeader";
+import {useEquipmentTypes} from '../../hooks/hooks.ts';
+import {EquipmentParameterDescriptorModel} from '../../types/apiTypes.ts';
 
 type Parameter = {
     name: string;
@@ -25,6 +27,20 @@ const headers = EQUIPMENT_TYPE_FILTER_TABLE_HEADERS.map((header) =>
 
 export const EquipmentTypeCreateForm: FC = () => {
     const [parameters, setParameters] = useState<Parameter[]>([]);
+    const [name, setName] = useState<string>('');
+
+    const {
+        createEquipmentType,
+    } = useEquipmentTypes();
+
+    const handleSaveButtonClick = async () => {
+        await createEquipmentType({
+            name: name,
+            parameters: parameters.map<EquipmentParameterDescriptorModel>((op) => {
+                return { name: op.name, required: op.isRequired }
+            }),
+        });
+    }
 
     const tableRows = parameters.map((op, index) =>
         <TableRow key={op.id}>
@@ -68,14 +84,20 @@ export const EquipmentTypeCreateForm: FC = () => {
         setParameters(newParameters);
     }
 
+    const handleNameChange = (value: string) => {
+        setName(value);
+    }
+
     const handleParameterAdd = () => {
         setParameters([...parameters, {name: '', isRequired: false, id: crypto.randomUUID()}])
     }
 
     return (
-        <Form formHeader={'Добавление типа оборудования'} path={['Типы оборудования']}>
+        <Form formHeader={'Добавление типа оборудования'} path={['Типы оборудования']} onSave={handleSaveButtonClick}>
             <FormField fieldName={'Название оборудования (обязательно)'}>
-                <InputText placeholder={'Введите название оборудования'} />
+                <InputText placeholder={'Введите название оборудования'}
+                           value={name}
+                           onChange={(v: any) => handleNameChange(v.target.value)} />
             </FormField>
 
             <FormField fieldName={'Публиковать на портале УрФУ'} horizontal>
