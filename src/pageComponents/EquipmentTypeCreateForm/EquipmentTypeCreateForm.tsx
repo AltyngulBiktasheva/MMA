@@ -7,7 +7,7 @@ import {TableRow} from "../../components/Table/TableRow/TableRow";
 import {TableColumn} from "../../components/Table/TableColumn/TableColumn";
 import {
     EQUIPMENT_TYPE_FILTER_TABLE_HEADERS
-} from "../../constants/tableHeaders/tableHeaders";
+} from "../../constants/tableHeaders/tableHeaders.ts";
 import {TableHeader} from "../../components/Table/TableHeader/TableHeader";
 import {useEquipmentTypes} from '../../hooks/hooks.ts';
 import {EquipmentParameterDescriptorModel} from '../../types/apiTypes.ts';

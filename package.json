@@ -9,10 +9,12 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@reduxjs/toolkit": "^2.11.2",
     "axios": "^1.13.2",
     "classnames": "^2.5.1",
     "react": "18.3.1",
     "react-dom": "18.3.1",
+    "react-redux": "^9.2.0",
     "urfu-ui-kit-react": "^1.5.1",
     "urfu-ui-kit-vanilla": "^2.4.1"
   },

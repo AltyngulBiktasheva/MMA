@@ -1,5 +1,5 @@
 import { TableHeader } from "../../../components/Table/TableHeader/TableHeader.tsx";
-import {BOOKING_REQUESTS_TABLE_HEADERS} from "../../../constants/tableHeaders/tableHeaders.tsx";
+import {BOOKING_REQUESTS_TABLE_HEADERS} from "../../../constants/tableHeaders/tableHeaders.ts";
 import {FC} from "react";
 import {Table} from "../../../components/Table/Table.tsx";
 import { TableRow } from "../../../components/Table/TableRow/TableRow.tsx";

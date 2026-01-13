@@ -1,86 +1,54 @@
-import {FC, useState} from "react";
+import {FC, useEffect, useState} from "react";
 import {Radio, Message, TreeView, SearchSelect} from 'urfu-ui-kit-react';
 import {FormField} from "../../../components/Form/FormField/FormField.tsx";
-import {Nullable} from "../../../types/types.ts";
-
-const selectOptions = [
-    {
-        label: 'Первый вариант',
-        value: 1
-    },
-    {
-        label: 'Второй вариант',
-        value: 2
-    },
-    {
-        label: 'Третий вариант',
-        value: 3
-    },
-    {
-        label: 'Четвертый вариант',
-        value: 4
-    },
-    {
-        label: 'Пятый вариант',
-        value: 5
-    }
-];
-
-const options = [
-    {
-        id: 1,
-        parentId: null,
-        title: 'Корневая папка 1'
-    },
-    {
-        id: 2,
-        parentId: 1,
-        title: 'Подпапка 1.1'
-    },
-    {
-        id: 3,
-        parentId: 1,
-        title: 'Подпапка 1.2'
-    },
-    {
-        id: 4,
-        parentId: 2,
-        title: 'Файл 1.1.1'
-    },
-    {
-        id: 5,
-        parentId: 2,
-        title: 'Файл 1.1.2'
-    },
-    {
-        id: 6,
-        parentId: null,
-        title: 'Корневая папка 2'
-    },
-    {
-        id: 7,
-        parentId: 6,
-        title: 'Подпапка 2.1'
-    },
-    {
-        id: 8,
-        parentId: 7,
-        title: 'Файл 2.1.1'
-    }
-];
+import {Nullable, SelectValue} from "../../../types/types.ts";
+import {useDispatch, useSelector} from 'react-redux';
+import {RootState} from '../../../store';
+import {
+    changeCoordinatorDepartmentIdHandler, changeCoordinatorIdHandler,
+    changeEventCoordinatorTypeHandler,
+} from '../../../store/actions.ts';
+import {InstituteDepartmentResponseDto, LkEmployeeDto, RoomEventCoordinatorType} from '../../../types/apiTypes.ts';
+import {useInstituteCoordinators} from '../../../hooks/hooks.ts';
 
 type Option = {
-    id: number;
-    parentId: Nullable<number>;
+    id: string;
+    parentId: Nullable<string>;
     title: string;
 }
 
 type SelectedRadioType = 'Scientific' | 'Student' | 'Other';
 
+type FilterType = {
+    employee: LkEmployeeDto[];
+}
+
 export const SecondStep: FC = () => {
+    const dispatch = useDispatch();
+    const currentEventCoordinatorType = useSelector((state: RootState) => state.bookingForm.eventCoordinatorType);
+    const currentCoordinatorDepartmentId = useSelector((state: RootState) => state.bookingForm.coordinatorDepartmentId);
+    const currentCoordinatorId = useSelector((state: RootState) => state.bookingForm.coordinatorId);
+
+    const handleEventCoordinatorTypeUpdate = (item: RoomEventCoordinatorType) => {
+        dispatch(changeEventCoordinatorTypeHandler(item));
+    };
+    const handleCoordinatorDepartmentIdUpdate = (item: Nullable<string>) => {
+        dispatch(changeCoordinatorDepartmentIdHandler(item));
+    };
+    const handleCoordinatorIdUpdate = (item: string) => {
+        dispatch(changeCoordinatorIdHandler(item));
+    };
+
     const [selectedRadio, setSelectedRadio] = useState<Nullable<SelectedRadioType>>(null);
 
     const [institute, setInstitute] = useState<Nullable<Option>>(null);
+    const [coordinator, setCoordinator] = useState<Nullable<LkEmployeeDto>>(null);
+
+    const [departments, setDepartments] = useState<InstituteDepartmentResponseDto[]>([]);
+    const [responsible, setResponsible] = useState<LkEmployeeDto[]>([]);
+
+    const [selectedFilters, setSelectedFilters] = useState<FilterType>({ employee: [] });
+    const [currentInstituteId, setCurrentInstituteId] = useState<string | null>(null);
 
     const handleRadioClick = (value: SelectedRadioType) => {
         if (selectedRadio === value) {
@@ -89,13 +57,45 @@ export const SecondStep: FC = () => {
         }
 
         setSelectedRadio(value);
+        handleEventCoordinatorTypeUpdate(value);
     };
 
     const handleInstituteChange = (value: Option) => {
         setInstitute(value);
+        handleCoordinatorDepartmentIdUpdate(value.id);
     };
 
-    const handleInstituteClear = () => setInstitute(null);
+    const handleInstituteClear = () => {
+        setInstitute(null);
+        handleCoordinatorDepartmentIdUpdate(null);
+    };
+
+    const handleCoordinatorChange = (value: SelectValue) => {
+        const coordinator = responsible?.find((resp) => resp.fullName === value.label)!;
+        setCoordinator(coordinator);
+        handleCoordinatorIdUpdate(coordinator.userId);
+    };
+
+    const {
+        getDepartmentsList,
+        getResponsibleList,
+    } = useInstituteCoordinators();
+
+    useEffect(() => {
+        const fetchDepartments = async () => {
+            const departments = await getDepartmentsList();
+            if (departments.length > 0) { setDepartments(departments); }
+        };
+        const fetchResponsible = async () => {
+            const responsible = await getResponsibleList();
+            if (responsible.length > 0) { setResponsible(responsible); }
+        };
+
+        fetchDepartments();
+        fetchResponsible();
+
+        return () => {};
+    }, [getDepartmentsList, getResponsibleList]);
 
     return (
         <>
@@ -136,13 +136,25 @@ export const SecondStep: FC = () => {
             {selectedRadio === 'Scientific' && (
                 <>
                     <FormField fieldName={'Выберите институт или подразделение'}>
-                        <TreeView data={options} isClearable onClick={handleInstituteChange}
-                                  onDelete={handleInstituteClear} value={institute?.title}/>
+                        <TreeView
+                            data={departments.map((department) => {
+                                return { id: department.id, title: department.instituteName, parentId: department.parentId }
+                            })}
+                            isClearable
+                            isSearchable
+                            onClick={handleInstituteChange}
+                            onDelete={handleInstituteClear}
+                            value={institute?.title}/>
 
                     </FormField>
                     {institute && (
                         <FormField fieldName={'Выберите ответственного согласующего'}>
-                            <SearchSelect options={selectOptions}/>
+                            <SearchSelect
+                                options={[...responsible?.map((responsible, index) => {
+                                    return { label: responsible.fullName, value: index + 1 }
+                                })]}
+                                placeholder={'Введите ФИО сотрудника'}
+                                onChange={(e: SelectValue) => {handleCoordinatorChange(e)}}/>
                         </FormField>
                     )}
                 </>

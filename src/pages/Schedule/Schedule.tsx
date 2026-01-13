@@ -3,7 +3,7 @@ import {ActionBar} from "../../components/ActionBar/ActionBar.tsx";
 import {SearchSelect, Calendar} from "urfu-ui-kit-react"
 import {Table} from "../../components/Table/Table.tsx";
 import {PaginationBar} from "../../components/PaginationBar/PaginationBar.tsx";
-import {SCHEDULE_HEADERS} from "../../constants/tableHeaders/tableHeaders.tsx";
+import {SCHEDULE_HEADERS} from "../../constants/tableHeaders/tableHeaders.ts";
 import {TableHeader} from "../../components/Table/TableHeader/TableHeader.tsx";
 import {TableRow} from "../../components/Table/TableRow/TableRow.tsx";
 import {TableColumn} from "../../components/Table/TableColumn/TableColumn.tsx";

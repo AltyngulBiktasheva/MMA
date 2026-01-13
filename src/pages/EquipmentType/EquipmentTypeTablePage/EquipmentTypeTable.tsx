@@ -1,4 +1,4 @@
-import {EQUIPMENT_TYPE_TABLE_HEADERS} from "../../../constants/tableHeaders/tableHeaders";
+import {EQUIPMENT_TYPE_TABLE_HEADERS} from "../../../constants/tableHeaders/tableHeaders.ts";
 import {FC, JSX} from "react";
 import {Table} from "../../../components/Table/Table";
 import {TableHeader} from "../../../components/Table/TableHeader/TableHeader";

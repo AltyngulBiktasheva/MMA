@@ -1,5 +1,5 @@
 import {FC} from "react";
-import {RESPONSIBLE_PERSONS_TABLE_HEADERS} from "../../../constants/tableHeaders/tableHeaders.tsx";
+import {RESPONSIBLE_PERSONS_TABLE_HEADERS} from "../../../constants/tableHeaders/tableHeaders.ts";
 import {TableHeader} from "../../../components/Table/TableHeader/TableHeader.tsx";
 import {Table} from "../../../components/Table/Table.tsx";
 import {TableColumn} from "../../../components/Table/TableColumn/TableColumn.tsx";

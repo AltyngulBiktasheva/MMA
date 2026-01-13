@@ -1,6 +1,6 @@
 import {FC, JSX} from "react";
 import {Table} from "../../../components/Table/Table";
-import {EQUIPMENT_REGISTRY_TABLE_HEADERS} from "../../../constants/tableHeaders/tableHeaders";
+import {EQUIPMENT_REGISTRY_TABLE_HEADERS} from "../../../constants/tableHeaders/tableHeaders.ts";
 import {TableHeader} from "../../../components/Table/TableHeader/TableHeader";
 import {TableRow} from "../../../components/Table/TableRow/TableRow";
 import {TableColumn} from "../../../components/Table/TableColumn/TableColumn";

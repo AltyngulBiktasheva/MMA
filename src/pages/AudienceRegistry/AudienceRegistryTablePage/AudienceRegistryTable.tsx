@@ -1,11 +1,10 @@
-import {FC, JSX, useEffect, useState} from "react";
+import {FC} from "react";
 import {TableRow} from "../../../components/Table/TableRow/TableRow";
 import {Table} from "../../../components/Table/Table";
 import {TableColumn} from "../../../components/Table/TableColumn/TableColumn";
 import {TableHeader} from "../../../components/Table/TableHeader/TableHeader";
-import {AUDIENCE_REGISTRY_TABLE_HEADERS} from "../../../constants/tableHeaders/tableHeaders";
-import {EquipmentTypesResponseModel, RoomsResponseModel} from '../../../types/apiTypes.ts';
-import {useEquipmentTypes, useRooms} from '../../../hooks/hooks.ts';
+import {AUDIENCE_REGISTRY_TABLE_HEADERS} from "../../../constants/tableHeaders/tableHeaders.ts";
+import {RoomsResponseModel} from '../../../types/apiTypes.ts';
 
 type RoomTableProps = {
     rooms: RoomsResponseModel | null;
@@ -18,7 +17,7 @@ const headers = AUDIENCE_REGISTRY_TABLE_HEADERS.map((header) =>
     />
 )
 
-export const AudienceRegistryTable: ({rooms}: RoomTableProps) => JSX.Element = ({ rooms }: RoomTableProps) => {
+export const AudienceRegistryTable: FC<RoomTableProps> = ({rooms}) => {
     return (
         <Table headers={headers}>
             {

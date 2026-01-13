@@ -4,7 +4,7 @@ import {Form} from "../../components/Form/Form.tsx";
 import {FormField} from "../../components/Form/FormField/FormField.tsx";
 import {CurrentPage, Nullable, SelectValue} from "../../types/types.ts";
 import {Table} from "../../components/Table/Table.tsx";
-import {RESPONSIBLE_PERSONS_CREATE_PAGE_TABLE_HEADERS} from "../../constants/tableHeaders/tableHeaders.tsx";
+import {RESPONSIBLE_PERSONS_CREATE_PAGE_TABLE_HEADERS} from "../../constants/tableHeaders/tableHeaders.ts";
 import {TableHeader} from "../../components/Table/TableHeader/TableHeader.tsx";
 import {TableRow} from "../../components/Table/TableRow/TableRow.tsx";
 import {TableColumn} from "../../components/Table/TableColumn/TableColumn.tsx";

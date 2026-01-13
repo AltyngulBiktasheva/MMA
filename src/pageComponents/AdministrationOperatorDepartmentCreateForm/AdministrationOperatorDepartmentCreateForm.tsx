@@ -4,7 +4,7 @@ import {Form} from "../../components/Form/Form";
 import {FormField} from "../../components/Form/FormField/FormField";
 import {Table} from "../../components/Table/Table";
 import {TableHeader} from "../../components/Table/TableHeader/TableHeader";
-import {ADMINISTRATION_OPERATOR_DEPARTMENT_FILTER_TABLE_HEADERS} from "../../constants/tableHeaders/tableHeaders";
+import {ADMINISTRATION_OPERATOR_DEPARTMENT_FILTER_TABLE_HEADERS} from "../../constants/tableHeaders/tableHeaders.ts";
 import {TableRow} from "../../components/Table/TableRow/TableRow";
 import {TableColumn} from "../../components/Table/TableColumn/TableColumn";
 import {CurrentPage, SelectValue} from "../../types/types.ts";

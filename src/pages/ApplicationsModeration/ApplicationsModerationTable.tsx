@@ -2,7 +2,7 @@ import {FC} from "react";
 import {Table} from "../../components/Table/Table.tsx";
 import {TableRow} from "../../components/Table/TableRow/TableRow.tsx";
 import {TableColumn} from "../../components/Table/TableColumn/TableColumn.tsx";
-import {APPLICATIONS_MODERATION_TABLE_HEADERS} from "../../constants/tableHeaders/tableHeaders.tsx";
+import {APPLICATIONS_MODERATION_TABLE_HEADERS} from "../../constants/tableHeaders/tableHeaders.ts";
 import {TableHeader} from "../../components/Table/TableHeader/TableHeader.tsx";
 
 const tableHeaders = APPLICATIONS_MODERATION_TABLE_HEADERS.map((header) => (
