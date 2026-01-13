@@ -56,10 +56,6 @@ export const AudienceRegistryTablePage: FC<AudienceRegistryTablePageProps> = ({s
         return () => {};
     }, [currentPage, currentBatchSize, afterRoomId, getRooms]);
 
-    useEffect(() => {
-        console.log(rooms);
-    }, [rooms]);
-
     return (
         <div className={'audienceRegistryWrap'}>
             <ActionBar

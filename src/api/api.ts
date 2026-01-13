@@ -50,6 +50,7 @@ import {
     OperatorDepartmentsResponseModel,
     CreateOperatorDepartmentModel,
     OperatorDepartmentModel,
+    InstituteDepartmentResponseDto,
     JsonPatchDocumentOfPatchOperatorDepartmentModel,
 
     // LkEmployeeDto для ответа
@@ -394,8 +395,8 @@ class AxiosApiClient {
         return response.data;
     }
 
-    async getDepartmentsList(): Promise<Record<string, string>> {
-        const response = await this.axiosInstance.get<Record<string, string>>('/institute-coordinator/departments');
+    async getDepartmentsList(): Promise<InstituteDepartmentResponseDto[]> {
+        const response = await this.axiosInstance.get<InstituteDepartmentResponseDto[]>('/institute-coordinator/departments');
         return response.data;
     }
 

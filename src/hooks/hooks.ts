@@ -46,6 +46,7 @@ import {
     GetOperatorDepartmentsModel,
     CreateOperatorDepartmentModel,
     OperatorDepartmentModel,
+    InstituteDepartmentResponseDto,
     JsonPatchDocumentOfPatchOperatorDepartmentModel,
     OperatorDepartmentsResponseModel,
 
@@ -711,7 +712,7 @@ export function useInstituteCoordinators() {
         }
     }, []);
 
-    const getDepartmentsList = useCallback(async (): Promise<Record<string, string>> => {
+    const getDepartmentsList = useCallback(async (): Promise<InstituteDepartmentResponseDto[]> => {
         setLoading(true);
         setError(null);
         try {

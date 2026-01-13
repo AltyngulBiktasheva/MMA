@@ -4,6 +4,11 @@ import {ADMINISTRATION_OPERATOR_DEPARTMENT_FILTER_HEADERS} from "../../../consta
 import {TableHeader} from "../../../components/Table/TableHeader/TableHeader";
 import {TableRow} from "../../../components/Table/TableRow/TableRow";
 import {TableColumn} from "../../../components/Table/TableColumn/TableColumn";
+import {OperatorDepartmentsResponseModel} from '../../../types/apiTypes.ts';
+
+type AdministrationOperatorDepartmentTableProps = {
+    operatorDepartments: OperatorDepartmentsResponseModel | null;
+}
 
 const headers = ADMINISTRATION_OPERATOR_DEPARTMENT_FILTER_HEADERS.map((header) =>
     <TableHeader
@@ -17,17 +22,21 @@ const audiencesExample = [
     'Куйбышева, 48, № 261', 'Куйбышева, 48, № 263', 'Куйбышева, 48, № 265', 'Куйбышева, 48, № 266',
 ];
 
-export const AdministrationOperatorDepartmentTable: FC = () => {
+export const AdministrationOperatorDepartmentTable: FC<AdministrationOperatorDepartmentTableProps> = ({operatorDepartments}) => {
     return (
         <Table headers={headers}>
-            <TableRow>
-                <TableColumn content={1} sticky className={'num'}/>
-                <TableColumn content={'Операторская К-48 № 262'} sticky className={'minWidth250'}/>
-                <TableColumn content={audiencesExample} className={'width250'}/>
-                <TableColumn content={'Катпенова Аслзат Сагнайевна, Козлова Елена Сергеевна, Фурзикова Юлия Айдаровна'} className={'width250'}/>
-                <TableColumn content={'verylonggmailadress@gmail.com verylonggmailadress@gmail.com'} className={'width300'}/>
-                <TableColumn content={'227-20-73, добавочный 30117'} className={'width150'}/>
-            </TableRow>
+            {
+                operatorDepartments?.operatorDepartments.map((operatorDepartment, index) => (
+                    <TableRow>
+                        <TableColumn content={index + 1} sticky className={'num'}/>
+                        <TableColumn content={operatorDepartment.name} sticky className={'minWidth250'}/>
+                        <TableColumn content={operatorDepartment.rooms.map((room) => `${room.scheduleAddress.address}, ${room.scheduleAddress.roomNumber}`).join('\n')} className={'width250'}/>
+                        <TableColumn content={Object.values(operatorDepartment.operators).join(', ')} className={'width250'}/>
+                        <TableColumn content={Object.values(operatorDepartment.operators).join(', ')} className={'width300'}/>
+                        <TableColumn content={operatorDepartment.contacts} className={'width150'}/>
+                    </TableRow>
+                ))
+            }
         </Table>
     )
 }

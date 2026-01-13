@@ -1,9 +1,11 @@
-import {FC, useState} from "react";
+import {FC, useEffect, useState} from "react";
 import {Search, TreeView} from "urfu-ui-kit-react";
 import {ActionBar} from "../../../components/ActionBar/ActionBar.tsx";
 import {PaginationBar} from "../../../components/PaginationBar/PaginationBar.tsx";
 import {CurrentPage, Nullable} from "../../../types/types.ts";
 import {ResponsiblePersonsTable} from "./ResponsiblePersonsTable.tsx";
+import {InstituteResponsibleResponseModel} from '../../../types/apiTypes.ts';
+import {useInstituteCoordinators} from '../../../hooks/hooks.ts';
 
 const options = [
     {
@@ -63,6 +65,8 @@ export const ResponsiblePersonsTablePage: FC<ResponsiblePersonsTablePageProps> =
 
     const [currentPage, setCurrentPageNumber] = useState(1);
     const [currentBatchSize, setCurrentBatchSize] = useState(20);
+    const [instituteCoordinators, setInstituteCoordinators] = useState<InstituteResponsibleResponseModel | null>(null);
+    const [afterInstituteCoordinatorId, setAfterInstituteCoordinatorId] = useState<number | string>(0);
 
     const totalCount = 59;
 
@@ -80,13 +84,39 @@ export const ResponsiblePersonsTablePage: FC<ResponsiblePersonsTablePageProps> =
 
     const handleSearchValueChange = () => {}
 
+    const {
+        getInstituteCoordinators,
+    } = useInstituteCoordinators();
+
+    useEffect(() => {
+        const fetchInstituteCoordinators = async () => {
+            const instituteCoordinators = await getInstituteCoordinators({
+                page: currentPage,
+                pageSize: currentBatchSize,
+                afterInstituteResponsibleId: afterInstituteCoordinatorId,
+                filter: null
+            });
+
+            if (instituteCoordinators.count > 0) {
+                setInstituteCoordinators(instituteCoordinators);
+                setAfterInstituteCoordinatorId(instituteCoordinators.instituteResponsible.reduce((prev, current) => {
+                    return (prev && prev.id > current.id) ? prev : current
+                }).id)
+            }
+        };
+
+        fetchInstituteCoordinators();
+
+        return () => {};
+    }, [currentPage, currentBatchSize, afterInstituteCoordinatorId, getInstituteCoordinators]);
+
     return (
         <div className={'audienceRegistryWrap'}>
             <ActionBar onAddClick={handleAddResponsiblePerson} onExportClick={() => {}} display={'left'}>
                 <TreeView data={options} isClearable onClick={handleOptionChange} onDelete={handleOptionClear} value={option?.title} className={'width300'}/>
                 <Search onChange={handleSearchValueChange} placeholder={'Введите название типа'} className={'width300'}/>
             </ActionBar>
-            <ResponsiblePersonsTable/>
+            <ResponsiblePersonsTable instituteResponsible={instituteCoordinators}/>
             <PaginationBar
                 currentPage={currentPage}
                 setCurrentPage={setCurrentPageNumber}

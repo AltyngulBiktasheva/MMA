@@ -357,7 +357,7 @@ export interface InstituteResponsibleResponseModel {
 }
 
 export interface CreateInstituteResponsibleModel {
-    institute: string;
+    instituteId: string;
     coordinators: CoordinatorModel[];
 }
 
@@ -386,6 +386,12 @@ export interface GetOperatorDepartmentsModel {
     pageSize: number | string;
     afterOperatorDepartmentId?: number | string;
     filter?: OperatorDepartmentsFilterModel | null;
+}
+
+export interface InstituteDepartmentResponseDto {
+    id: string,
+    instituteName: string,
+    parentId: string | null;
 }
 
 export interface OperatorDepartmentsResponseModel {

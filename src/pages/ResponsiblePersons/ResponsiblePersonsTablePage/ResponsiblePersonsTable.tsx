@@ -4,6 +4,11 @@ import {TableHeader} from "../../../components/Table/TableHeader/TableHeader.tsx
 import {Table} from "../../../components/Table/Table.tsx";
 import {TableColumn} from "../../../components/Table/TableColumn/TableColumn.tsx";
 import {TableRow} from "../../../components/Table/TableRow/TableRow.tsx";
+import {InstituteResponsibleResponseModel} from '../../../types/apiTypes.ts';
+
+type ResponsiblePersonsTableProps = {
+    instituteResponsible: InstituteResponsibleResponseModel | null;
+}
 
 const headers = RESPONSIBLE_PERSONS_TABLE_HEADERS.map((header) => (
     <TableHeader
@@ -12,14 +17,18 @@ const headers = RESPONSIBLE_PERSONS_TABLE_HEADERS.map((header) => (
     />
 ))
 
-export const ResponsiblePersonsTable: FC = () => {
+export const ResponsiblePersonsTable: FC<ResponsiblePersonsTableProps> = ({instituteResponsible}) => {
     return (
         <Table headers={headers}>
-            <TableRow>
-                <TableColumn className={'num'} content={1} />
-                <TableColumn className={'width300'} content={'Институт экономики и управления'} />
-                <TableColumn className={'minWidth250'} content={'Яшин Александр Александрович, Кшецкий Сергей Анатольевич, Мальцева Юлия Анатольевна'} />
-            </TableRow>
+            {
+                instituteResponsible?.instituteResponsible.map((responsible, index) => (
+                    <TableRow>
+                        <TableColumn className={'num'} content={index + 1} />
+                        <TableColumn className={'width300'} content={responsible.institute} />
+                        <TableColumn className={'minWidth250'} content={responsible.coordinators.map((coordinator) => coordinator.fullName).join(', ')} />
+                    </TableRow>
+                ))
+            }
         </Table>
     )
 }
