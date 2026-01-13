@@ -1,5 +1,5 @@
-import {FC, JSX, useEffect, useState} from "react";
-import {Button, Checkbox, InputNumber, Calendar, Select, InputText} from "urfu-ui-kit-react";
+import {FC, useEffect, useState} from "react";
+import {Button, Checkbox, InputNumber, Calendar, Select, InputText, Textarea} from "urfu-ui-kit-react";
 import {Form} from "../../../components/Form/Form.tsx";
 import {FormField} from "../../../components/Form/FormField/FormField.tsx";
 import {FormFieldsGroup} from "../../../components/Form/FormFieldsGroup/FormFieldsGroup.tsx";
@@ -11,76 +11,9 @@ import {
     RoomTypeModel
 } from '../../../types/apiTypes.ts';
 import {useAttachments, useRooms} from '../../../hooks/hooks.ts';
-import {CurrentPage} from "../../../types/types.ts";
+import {CurrentPage, SelectValue} from "../../../types/types.ts";
+import {hasConditioning, roomLayout, roomNetType, roomStatus, roomType} from '../../../constants/enums.ts';
 
-const audienceType = [
-    {
-        value: 0,
-        label: 'Не выбрано'
-    },
-    {
-        value: 1,
-        label: 'AudienceType1'
-    },
-    {
-        value: 2,
-        label: 'AudienceType2'
-    },
-    {
-        value: 3,
-        label: 'AudienceType3'
-    }
-];
-const audiencePlanning = [
-    {
-        value: 0,
-        label: 'Не выбрано'
-    },
-    {
-        value: 1,
-        label: 'AudiencePlanning1'
-    },
-    {
-        value: 2,
-        label: 'AudiencePlanning2'
-    },
-    {
-        value: 3,
-        label: 'AudiencePlanning3'
-    }
-];
-const network = [
-    {
-        value: 0,
-        label: 'Не выбрано'
-    },
-    {
-        value: 1,
-        label: 'Проводная'
-    },
-    {
-        value: 2,
-        label: 'Беспроводная'
-    },
-    {
-        value: 3,
-        label: 'Проводная и беспроводная'
-    },
-];
-const conditioner = [
-    {
-        value: 0,
-        label: 'Не выбрано'
-    },
-    {
-        value: 1,
-        label: 'Есть кондиционер'
-    },
-    {
-        value: 2,
-        label: 'Нет кондиционера'
-    }
-];
 const owner = [
     {
         value: 0,
@@ -93,20 +26,6 @@ const owner = [
     {
         value: 2,
         label: 'Owner2'
-    }
-];
-const readyState = [
-    {
-        value: 0,
-        label: 'Не выбрано'
-    },
-    {
-        value: 1,
-        label: 'Готов'
-    },
-    {
-        value: 2,
-        label: 'Не готов'
     }
 ];
 
@@ -128,7 +47,7 @@ export const AudienceRegistryCreateForm: FC<AudienceRegistryCreateFormProps> = (
     const [currentOwner, setCurrentOwner] = useState<string | null>(null);
     const [currentRoomStatus, setCurrentRoomStatus] = useState<RoomStatusModel>('Unspecified');
     const [currentComment, setCurrentComment] = useState<string | null>(null);
-    const [currentFixDeadline, setCurrentFixDeadline] = useState<string | null>(null);
+    const [currentFixDeadline, setCurrentFixDeadline] = useState<Date | null>(null);
     const [currentAllowBooking, setCurrentAllowBooking] = useState<boolean>(false);
 
     // const [owners, setOwners] = useState<Owner[]>([]);
@@ -166,12 +85,38 @@ export const AudienceRegistryCreateForm: FC<AudienceRegistryCreateFormProps> = (
         setCurrentDescription(item);
     }
 
-    const handleRoomTypeChange = () => {
-        // setCurrentRoomType();
+    const handleRoomTypeChange = (item: SelectValue) => {
+        switch (item.label) {
+            case 'Не выбрано':
+                setCurrentRoomType('Unspecified');
+                break;
+            case 'Мультимедийная':
+                setCurrentRoomType('Multimedia');
+                break;
+            case 'Компьютерный класс':
+                setCurrentRoomType('Computer');
+                break;
+            case 'Специализированная':
+                setCurrentRoomType('Special');
+                break;
+            case 'Смешанная':
+                setCurrentRoomType('Mixed');
+                break;
+        }
     }
 
-    const handleRoomLayoutChange = () => {
-        // setCurrentRoomLayout();
+    const handleRoomLayoutChange = (item: SelectValue) => {
+        switch (item.label) {
+            case 'Не выбрано':
+                setCurrentRoomLayout('Unspecified');
+                break;
+            case 'Плоская':
+                setCurrentRoomLayout('Flat');
+                break;
+            case 'Амфитеатр':
+                setCurrentRoomLayout('Amphitheater');
+                break;
+        }
     }
 
     const handleSeatsChange = (item: number | string | null) => {
@@ -190,7 +135,7 @@ export const AudienceRegistryCreateForm: FC<AudienceRegistryCreateFormProps> = (
         // setCurrentPhotoFile();
     }
 
-    const handleRoomNetTypeChange = (item: { value: number, label: string }) => {
+    const handleRoomNetTypeChange = (item: SelectValue) => {
         switch (item.label) {
             case 'Не выбрано':
                 setCurrentRoomNetType('Unspecified');
@@ -207,23 +152,33 @@ export const AudienceRegistryCreateForm: FC<AudienceRegistryCreateFormProps> = (
         }
     }
 
-    const handleHasConditioningChange = (item: { value: number, label: string }) => {
-        setCurrentHasConditioning(item.label === 'Есть кондиционер');
+    const handleHasConditioningChange = (item: SelectValue) => {
+        switch (item.label) {
+            case 'Есть кондиционер':
+                setCurrentHasConditioning(true);
+                break;
+            default:
+                setCurrentHasConditioning(false);
+                break;
+        }
     }
 
     const handleOwnerChange = (item: string) => {
         setCurrentOwner(item);
     }
 
-    const handleRoomStatusChange = (item: { value: number, label: string }) => {
+    const handleRoomStatusChange = (item: SelectValue) => {
         switch (item.label) {
             case 'Не выбрано':
                 setCurrentRoomStatus('Unspecified');
                 break;
-            case 'Готов':
+            case 'Готова':
                 setCurrentRoomStatus('Ready');
                 break;
-            case 'Не готов':
+            case 'Частично готова':
+                setCurrentRoomStatus('PartiallyReady');
+                break;
+            case 'Ничего не работает':
                 setCurrentRoomStatus('Malfunction');
                 break;
         }
@@ -233,12 +188,12 @@ export const AudienceRegistryCreateForm: FC<AudienceRegistryCreateFormProps> = (
         setCurrentComment(item);
     }
 
-    const handleFixDeadlineChange = (item: string) => {
+    const handleFixDeadlineChange = (item: Date) => {
         setCurrentFixDeadline(item);
     }
 
-    const handleAllowBookingChange = (item: boolean) => {
-        setCurrentAllowBooking(item);
+    const handleAllowBookingChange = () => {
+        setCurrentAllowBooking(!currentAllowBooking);
     }
 
     const {
@@ -260,7 +215,7 @@ export const AudienceRegistryCreateForm: FC<AudienceRegistryCreateFormProps> = (
             owner: currentOwner,
             roomStatus: currentRoomStatus,
             comment: currentComment,
-            fixDeadline: currentFixDeadline,
+            fixDeadline: currentFixDeadline?.toISOString(),
             allowBooking: currentAllowBooking,
         });
     }
@@ -277,50 +232,54 @@ export const AudienceRegistryCreateForm: FC<AudienceRegistryCreateFormProps> = (
 
             <FormFieldsGroup>
                 <FormField fieldName={'Тип аудитории'}>
-                    <Select options={audienceType} placeholder={'Выберите тип аудитории'} onValueChange={handleRoomTypeChange} minWidth={'calc((100% - 32px) / 2)'}/>
+                    <Select options={roomType} placeholder={'Выберите тип аудитории'} onChange={handleRoomTypeChange} minWidth={'calc((100% - 32px) / 2)'}/>
                 </FormField>
 
                 <FormField fieldName={'Планировка'}>
-                    <Select options={audiencePlanning} placeholder={'Выберите планировку аудитории'} onValueChange={handleRoomLayoutChange} minWidth={'calc((100% - 32px) / 2)'}/>
+                    <Select options={roomLayout} placeholder={'Выберите планировку аудитории'} onChange={handleRoomLayoutChange} minWidth={'calc((100% - 32px) / 2)'}/>
                 </FormField>
             </FormFieldsGroup>
 
             <FormFieldsGroup>
                 <FormField fieldName={'Вместимость'}>
-                    <InputNumber placeholder={'Укажите количество мест'} onValueChange={handleSeatsChange} minWidth={'calc((100% - 32px) / 2)'}/>
+                    <InputNumber placeholder={'Укажите количество мест'} onChange={(e: any) => handleSeatsChange(e.target.value)} minWidth={'calc((100% - 32px) / 2)'}/>
                 </FormField>
 
                 <FormField fieldName={'Вместимость с ПК'}>
-                    <InputNumber placeholder={'Укажите количество мест с ПК'} onValueChange={handleComputerSeatsChange} minWidth={'calc((100% - 32px) / 2)'}/>
+                    <InputNumber placeholder={'Укажите количество мест с ПК'} onChange={(e: any) => handleComputerSeatsChange(e.target.value)} minWidth={'calc((100% - 32px) / 2)'}/>
                 </FormField>
             </FormFieldsGroup>
 
             <FormFieldsGroup>
                 <FormField fieldName={'Сеть'}>
-                    <Select options={network} placeholder={'Выберите вид сети в аудитории'} onValueChange={handleRoomNetTypeChange} minWidth={'calc((100% - 32px) / 2)'}/>
+                    <Select options={roomNetType} placeholder={'Выберите вид сети в аудитории'} onChange={handleRoomNetTypeChange} minWidth={'calc((100% - 32px) / 2)'}/>
                 </FormField>
 
                 <FormField fieldName={'Кондиционер'}>
-                    <Select options={conditioner} placeholder={'Есть ли кондиционер в аудитории'} onValueChange={handleHasConditioningChange} minWidth={'calc((100% - 32px) / 2)'}/>
+                    <Select options={hasConditioning} placeholder={'Есть ли кондиционер в аудитории'} onChange={handleHasConditioningChange} minWidth={'calc((100% - 32px) / 2)'}/>
                 </FormField>
             </FormFieldsGroup>
 
             <FormField fieldName={'Владелец'}>
-                <Select options={owner} placeholder={'Выберите лицо, владеющее аудиторией'} onValueChange={handleOwnerChange}/>
+                <Select options={owner} placeholder={'Выберите лицо, владеющее аудиторией'} onChange={handleOwnerChange}/>
+            </FormField>
+
+            <FormField fieldName={'Комментарий'}>
+                <Textarea placeholder={'Добавьте дополнительную информацию'} onChange={(e: any) => handleCommentChange(e.target.value)}/>
             </FormField>
 
             <FormFieldsGroup>
                 <FormField fieldName={'Степень готовности'}>
-                    <Select options={readyState} placeholder={'Выберите степень готовности аудитории'} onValueChange={handleRoomStatusChange} minWidth={'calc((100% - 32px) / 2)'}/>
+                    <Select options={roomStatus} placeholder={'Выберите степень готовности аудитории'} onChange={handleRoomStatusChange} minWidth={'calc((100% - 32px) / 2)'}/>
                 </FormField>
 
                 <FormField fieldName={'Крайний срок исправлений'}>
-                    <Calendar placeholder={'Выберите крайний срок исправлений'} onValueChange={handleFixDeadlineChange} minWidth={'calc((100% - 32px) / 2)'}/>
+                    <Calendar placeholder={'Выберите крайний срок исправлений'} onChange={handleFixDeadlineChange} minWidth={'calc((100% - 32px) / 2)'}/>
                 </FormField>
             </FormFieldsGroup>
 
             <FormField fieldName={'Исключить из бронирования'} horizontal>
-                <Checkbox/>
+                <Checkbox checked={currentAllowBooking} onChange={handleAllowBookingChange}/>
             </FormField>
 
             <FormField fieldName={'Схема размещения мест (pdf)'} horizontal>

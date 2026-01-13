@@ -13,7 +13,7 @@ interface EquipmentRegistryTablePageProps {
     setCurrentPage: (page: CurrentPage) => void;
 }
 
-export const EquipmentRegistryTablePage: ({setCurrentPage}: { setCurrentPage: any }) => JSX.Element = ({setCurrentPage}) => {
+export const EquipmentRegistryTablePage: FC<EquipmentRegistryTablePageProps> = ({setCurrentPage}) => {
     const [isFilterOpened, setIsFilterOpened] = useState(false);
 
     const [currentPage, setCurrentPageNumber] = useState(1);
@@ -44,10 +44,12 @@ export const EquipmentRegistryTablePage: ({setCurrentPage}: { setCurrentPage: an
                 filter: null
             });
 
-            setEquipments(equipments);
-            setAfterEquipmentId(equipments.equipments.reduce((prev, current) => {
-                return (prev && prev.id > current.id) ? prev : current
-            }).id)
+            if (equipments.count > 0) {
+                setEquipments(equipments);
+                setAfterEquipmentId(equipments.equipments.reduce((prev, current) => {
+                    return (prev && prev.id > current.id) ? prev : current
+                }).id)
+            }
         };
 
         fetchEquipments();

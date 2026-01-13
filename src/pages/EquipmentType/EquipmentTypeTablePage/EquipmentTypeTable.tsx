@@ -10,7 +10,7 @@ type EquipmentTypeTableProps = {
     equipmentTypes: EquipmentTypesResponseModel | null;
 }
 
-export const EquipmentTypeTable: ({equipmentTypes}: EquipmentTypeTableProps) => JSX.Element = ({ equipmentTypes }: EquipmentTypeTableProps) => {
+export const EquipmentTypeTable: FC<EquipmentTypeTableProps> = ({equipmentTypes}) => {
     const headers = EQUIPMENT_TYPE_TABLE_HEADERS.map((header) =>
         <TableHeader
             key={header.headerName}
@@ -20,18 +20,16 @@ export const EquipmentTypeTable: ({equipmentTypes}: EquipmentTypeTableProps) => 
 
     return (
         <Table headers={headers}>
-
             {
                 equipmentTypes?.equipmentTypes.map((equipmentType, index) => {
                     return (
                         <TableRow>
-                            <TableColumn className={'num'} content={1} />
+                            <TableColumn className={'num'} content={index + 1} />
                             <TableColumn className={'fillContainer'} content={equipmentType.name} />
                         </TableRow>
                         )
                 })
             }
-
         </Table>
     )
 };

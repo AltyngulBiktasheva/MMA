@@ -6,7 +6,7 @@ export type BookingFrequency = 'Undefined' | 'Everyday' | 'Weekly';
 export type BookingScheduleStatus = number;
 export type BookingStatus = number;
 
-export type EquipmentStatus = 'Ok' | 'Malfunction' | 'Error' | null;
+export type EquipmentStatus = 'Unspecified' | 'Ok' | 'Malfunction' | 'Error';
 
 export type RoomLayoutModel = 'Unspecified' | 'Flat' | 'Amphitheater';
 export type RoomNetTypeModel = 'Unspecified' | 'None' | 'Wired' | 'Wireless' | 'WiredAndWireless';
