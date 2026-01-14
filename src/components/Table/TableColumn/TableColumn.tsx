@@ -2,7 +2,7 @@ import React, {FC, useState} from "react";
 import cn from "classnames";
 
 interface TableColumnProps {
-    content?: string | number | string[];
+    content?: string | number | string[] | null;
     sticky?: boolean;
     className?: string;
     onClick?: () => void;

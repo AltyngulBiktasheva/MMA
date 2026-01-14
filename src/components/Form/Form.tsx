@@ -31,7 +31,7 @@ export const Form: FC<FormProps> = ({formHeader, children, path, step, setStep, 
 
     const handleSaveClick = () => {
         onSave && onSave();
-        // setCurrentPage && setCurrentPage('tablePage');
+        setCurrentPage && setCurrentPage('tablePage');
     }
 
     const getButtons = () => {
@@ -74,7 +74,7 @@ export const Form: FC<FormProps> = ({formHeader, children, path, step, setStep, 
 
     return (
         <div className={'formWrap'}>
-            {/*{path && <Path path={path} onClick={() => setCurrentPage && setCurrentPage('tablePage')} currentPage={formHeader}/>}*/}
+            {path && <Path path={path} onClick={() => setCurrentPage && setCurrentPage('tablePage')} currentPage={formHeader}/>}
             <h3 className={'clr-blue-main'}>{formHeader}</h3>
             <div className={'formContainer'} style={ignoreContainerPadding ? {padding: '0'} : {}}>
                 <div className={'formBody'}>

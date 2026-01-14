@@ -45,7 +45,8 @@ export const AdministrationOperatorDepartmentTablePage: FC<AdministrationOperato
                 filter: null
             });
 
-            if (operatorDepartments.count > 0) {
+            // Если id string и не число, то не заработает
+            if (+operatorDepartments.count > 0) {
                 setOperatorDepartments(operatorDepartments);
                 setAfterOperatorDepartmentId(operatorDepartments.operatorDepartments.reduce((prev, current) => {
                     return (prev && prev.id > current.id) ? prev : current

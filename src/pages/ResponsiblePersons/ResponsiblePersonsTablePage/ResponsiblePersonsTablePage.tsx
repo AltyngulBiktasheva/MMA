@@ -97,7 +97,7 @@ export const ResponsiblePersonsTablePage: FC<ResponsiblePersonsTablePageProps> =
                 filter: null
             });
 
-            if (instituteCoordinators.count > 0) {
+            if (+instituteCoordinators.count > 0) {
                 setInstituteCoordinators(instituteCoordinators);
                 setAfterInstituteCoordinatorId(instituteCoordinators.instituteResponsible.reduce((prev, current) => {
                     return (prev && prev.id > current.id) ? prev : current

@@ -4,7 +4,7 @@ import {EQUIPMENT_REGISTRY_TABLE_HEADERS} from "../../../constants/tableHeaders/
 import {TableHeader} from "../../../components/Table/TableHeader/TableHeader";
 import {TableRow} from "../../../components/Table/TableRow/TableRow";
 import {TableColumn} from "../../../components/Table/TableColumn/TableColumn";
-import {EquipmentsResponseModel} from '../../../types/apiTypes.ts';
+import {EquipmentModel, EquipmentsResponseModel} from '../../../types/apiTypes.ts';
 
 type EquipmentRegistryTableProps = {
     equipments: EquipmentsResponseModel | null;
@@ -18,6 +18,17 @@ export const EquipmentRegistryTable: ({equipments}: EquipmentRegistryTableProps)
         />
     );
 
+    const getParameterValues = (equipment: EquipmentModel) => {
+        const paramValues = equipment.schema.parameterValues;
+        const stringParamValues: string[] = [];
+
+        for (let key in paramValues) {
+            stringParamValues.push(`${key}: ${paramValues[key]}`);
+        }
+
+        return stringParamValues;
+    }
+
     return (
         <Table headers={headers}>
             {
@@ -29,7 +40,7 @@ export const EquipmentRegistryTable: ({equipments}: EquipmentRegistryTableProps)
                             <TableColumn className={'equipmentType'} content={equipment.schema.type.name}/>
                             <TableColumn className={'width150'} content={equipment.schema.name}/>
                             <TableColumn className={'width150'} content={equipment.status}/>
-                            <TableColumn className={'width250'} content={equipment.schema.parameterValues}/>
+                            <TableColumn className={'width250'} content={getParameterValues(equipment)}/>
                         </TableRow>
                     )
                 })

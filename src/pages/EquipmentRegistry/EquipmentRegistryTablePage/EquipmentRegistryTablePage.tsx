@@ -44,7 +44,8 @@ export const EquipmentRegistryTablePage: FC<EquipmentRegistryTablePageProps> = (
                 filter: null
             });
 
-            if (equipments.count > 0) {
+            // Если equipment count будет не цифрой, то будет ошибка
+            if (+equipments.count > 0) {
                 setEquipments(equipments);
                 setAfterEquipmentId(equipments.equipments.reduce((prev, current) => {
                     return (prev && prev.id > current.id) ? prev : current
