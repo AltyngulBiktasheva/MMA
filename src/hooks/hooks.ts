@@ -32,7 +32,7 @@ import {
     RoomModel,
     JsonPatchDocumentOfPatchRoomModel,
     AutocompleteRoomResponseModel,
-    RoomScheduleModel,
+    RoomScheduleResponseModel,
     RoomsResponseModel,
 
     // Institute Coordinators
@@ -602,7 +602,7 @@ export function useRooms() {
         }
     }, []);
 
-    const getRoomSchedule = useCallback(async (roomId?: number, date?: string): Promise<RoomScheduleModel[]> => {
+    const getRoomSchedule = useCallback(async (roomId?: number, date?: string): Promise<RoomScheduleResponseModel> => {
         setLoading(true);
         setError(null);
         try {
@@ -806,7 +806,7 @@ export function useOperatorDepartments() {
         }
     }, []);
 
-    const getOperatorsList = useCallback(async (): Promise<Record<string, string>> => {
+    const getOperatorsList = useCallback(async (): Promise<LkEmployeeDto[]> => {
         setLoading(true);
         setError(null);
         try {

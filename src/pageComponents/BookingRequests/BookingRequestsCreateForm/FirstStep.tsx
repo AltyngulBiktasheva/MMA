@@ -68,12 +68,12 @@ export const FirstStep: FC = () => {
             </FormField>
 
             <FormField fieldName={'Обоснование (обязательно)'}>
-                <Textarea placeholder={'Введите обоснование для обращения (приказ, распоряжение или другое)'} onChange={(v: any) => handleReasonUpdate(v.target.value)}/>
+                <Textarea placeholder={'Введите обоснование для обращения (приказ, распоряжение или другое)'} value={currentReason} onChange={(v: any) => handleReasonUpdate(v.target.value)}/>
             </FormField>
 
             <FormFieldsGroup>
                 <FormField fieldName={'Количество участников (обязательно)'}>
-                    <InputNumber placeholder={'Введите количество участников мероприятия'} onChange={(v: any) => handleParticipantsCountUpdate(v.target.value)}/>
+                    <InputNumber placeholder={'Введите количество участников мероприятия'} value={currentParticipantsCount} onChange={(v: any) => handleParticipantsCountUpdate(v.target.value)}/>
                 </FormField>
 
                 <FormField fieldName={'ФИО ведущего специалиста (обязательно)'}>

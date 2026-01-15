@@ -18,6 +18,34 @@ const headers = AUDIENCE_REGISTRY_TABLE_HEADERS.map((header) =>
 )
 
 export const AudienceRegistryTable: FC<RoomTableProps> = ({rooms}) => {
+    const convertType = (title) => {
+        switch (title) {
+            case 'Unspecified':
+                return 'Не выбрано';
+            case 'Multimedia':
+                return 'Мультимедийная';
+            case 'Computer':
+                return 'Компьютерный класс';
+            case 'Special':
+                return 'Специализированная';
+            case 'Mixed':
+                return 'Смешанная';
+        }
+    }
+
+    const convertStatus = (title) => {
+        switch (title) {
+            case 'Unspecified':
+                return 'Не выбрано';
+            case 'Ready':
+                return 'Готова';
+            case 'PartiallyReady':
+                return 'Частично готова';
+            case 'Malfunction':
+                return 'Ничего не работает';
+        }
+    }
+
     return (
         <Table headers={headers}>
             {
@@ -26,11 +54,11 @@ export const AudienceRegistryTable: FC<RoomTableProps> = ({rooms}) => {
                         <TableRow>
                             <TableColumn className={'num'} content={index + 1} sticky/>
                             <TableColumn className={'width250'} content={room.name} sticky/>
-                            <TableColumn className={'short_description'} content={room.description}/>
-                            <TableColumn className={'width150'} content={room.parameters.netType}/>
-                            <TableColumn className={'width150'} content={room.id}/>
-                            <TableColumn className={'operator'} content={room.id}/>
-                            <TableColumn className={'width150'} content={room.fixInfo.status}/>
+                            <TableColumn className={'short_description'} content={room.description ?? undefined}/>
+                            <TableColumn className={'width150'} content={convertType(room.parameters.type)}/>
+                            <TableColumn className={'width150'} content={room.operatorDepartment?.name ?? undefined}/>
+                            <TableColumn className={'operator'} content={room.owner ?? undefined}/>
+                            <TableColumn className={'width150'} content={convertStatus(room.fixInfo.status)}/>
                         </TableRow>
                     )
                 })

@@ -7,29 +7,8 @@ import {TableRow} from "../../../components/Table/TableRow/TableRow.tsx";
 import {TableColumn} from "../../../components/Table/TableColumn/TableColumn.tsx";
 import {Form} from "../../../components/Form/Form.tsx";
 import {FormFieldsGroup} from "../../../components/Form/FormFieldsGroup/FormFieldsGroup.tsx";
-
-const selectOptions = [
-    {
-        label: 'Первый вариант',
-        value: 1
-    },
-    {
-        label: 'Второй вариант',
-        value: 2
-    },
-    {
-        label: 'Третий вариант',
-        value: 3
-    },
-    {
-        label: 'Четвертый вариант',
-        value: 4
-    },
-    {
-        label: 'Пятый вариант',
-        value: 5
-    }
-];
+import {SelectValue} from '../../../types/types.ts';
+import {bookingFrequency, roomNetType, roomStatus, roomType} from '../../../constants/enums.ts';
 
 const TABLE_HEADERS: TableHeaderType[] = [
     {
@@ -131,6 +110,16 @@ export const ThirdStep: FC = () => {
 
     const [modalShown, setModalShown] = useState(false);
 
+    const [currentDate, setCurrentDate] = useState<any>(null);
+    const [currentBeginTime, setCurrentBeginTime] = useState<string | null>(null);
+    const [currentEndTime, setCurrentEndTime] = useState<string | null>(null);
+    const [currentBookingFrequencyOption, setCurrentBookingFrequencyOption] = useState<SelectValue>({ value: 0, label: 'Не выбрано' });
+    const [currentSeats, setCurrentSeats] = useState<number | string | null>(null);
+    const [currentComputerSeats, setCurrentComputerSeats] = useState<number | string | null>(null);
+    const [currentRoomTypeOption, setCurrentRoomTypeOption] = useState<SelectValue>({ value: 0, label: 'Не выбрано' });
+    const [currentRoomNetTypeOption, setCurrentRoomNetTypeOption] = useState<SelectValue>({ value: 0, label: 'Не выбрано' });
+    const [currentStatusOption, setCurrentStatusOption] = useState<SelectValue>({ value: 0, label: 'Не выбрано' });
+
     const handleShowModal = () => {
         setModalShown(true);
     }
@@ -142,6 +131,34 @@ export const ThirdStep: FC = () => {
     const handleDeleteAudinece = (name: string) => {
         setAudiences((prevState) => prevState.filter((audience) => audience.name !== name));
     };
+
+    const handleDateChange = (date: any) => {
+        setCurrentDate(date);
+    };
+    const handleBeginTimeChange = (item: string) => {
+        setCurrentBeginTime(item);
+    }
+    const handleEndTimeChange = (item: string) => {
+        setCurrentEndTime(item);
+    }
+    const handleBookingFrequencyChange = (item: SelectValue) => {
+        setCurrentBookingFrequencyOption(item);
+    }
+    const handleSeatsChange = (item: number | string | null) => {
+        setCurrentSeats(item);
+    }
+    const handleComputerSeatsChange = (item: number | string | null) => {
+        setCurrentComputerSeats(item);
+    }
+    const handleRoomTypeChange = (item: SelectValue) => {
+        setCurrentRoomTypeOption(item);
+    }
+    const handleRoomNetTypeChange = (item: SelectValue) => {
+        setCurrentRoomNetTypeOption(item);
+    }
+    const handleStatusChange = (item: SelectValue) => {
+        setCurrentStatusOption(item);
+    }
 
     return (
         <>
@@ -173,37 +190,37 @@ export const ThirdStep: FC = () => {
                 <Form formHeader={'Добавление аудитории'} ignoreContainerPadding>
                     <FormFieldsGroup>
                         <FormField fieldName={'Дата мероприятия (обязательно)'} className={'width250'}>
-                            <Calendar placeholder={'Выберите дату мероприятия'}/>
+                            <Calendar placeholder={'Выберите дату мероприятия'} onChange={handleDateChange} selected={currentDate}/>
                         </FormField>
                         <FormField fieldName={'Начало (обязательно)'} className={'width250'}>
-                            <InputText placeholder={'Время начала мероприятия'}/>
+                            <InputText id={'beginTime'} placeholder={'Время начала мероприятия'} value={currentBeginTime} onChange={(v: any) => handleBeginTimeChange(v.target.value)}/>
                         </FormField>
                         <FormField fieldName={'Окончание (обязательно)'} className={'width250'}>
-                            <InputText placeholder={'Время окончания мероприятия'}/>
+                            <InputText id={'endTime'} placeholder={'Время окончания мероприятия'} value={currentEndTime} onChange={(v: any) => handleEndTimeChange(v.target.value)}/>
                         </FormField>
                     </FormFieldsGroup>
 
                     <FormFieldsGroup>
                         <FormField fieldName={'Повторение мероприятия'} className={'width250'}>
-                            <Select placeholder={'Выберите дату мероприятия'} options={selectOptions}/>
+                            <Select placeholder={'Выберите дату мероприятия'} options={bookingFrequency} value={currentBookingFrequencyOption} onChange={handleBookingFrequencyChange}/>
                         </FormField>
                         <FormField fieldName={'Минимальная вместимость аудитории'}  className={'width250'}>
-                            <InputNumber placeholder={'Введите количество мест'}/>
+                            <InputNumber id={'seats'} placeholder={'Введите количество мест'} onChange={(e: any) => handleSeatsChange(e.target.value)}/>
                         </FormField>
                         <FormField fieldName={'Минимальная вместимость аудитории с ПК'}  className={'width250'}>
-                            <InputNumber placeholder={'Введите количество мест с ПК'}/>
+                            <InputNumber id={'computerSeats'} placeholder={'Введите количество мест с ПК'} onChange={(e: any) => handleComputerSeatsChange(e.target.value)}/>
                         </FormField>
                     </FormFieldsGroup>
 
                     <FormFieldsGroup>
                         <FormField fieldName={'Тип аудитории'}>
-                            <Select placeholder={'Выберите тип аудитории'} options={selectOptions} className={'width250'}/>
+                            <Select placeholder={'Выберите тип аудитории'} options={roomType} value={currentRoomTypeOption} onChange={handleRoomTypeChange} className={'width250'}/>
                         </FormField>
                         <FormField fieldName={'Сеть'}>
-                            <Select placeholder={'Выберите тип сети в аудитории'} options={selectOptions} className={'width250'}/>
+                            <Select placeholder={'Выберите тип сети в аудитории'} options={roomNetType} value={currentRoomNetTypeOption} onChange={handleRoomNetTypeChange} className={'width250'}/>
                         </FormField>
                         <FormField fieldName={'Степень готовности'}>
-                            <Select placeholder={'Выберите степень готовности'} options={selectOptions} className={'width250'}/>
+                            <Select placeholder={'Выберите степень готовности'} options={roomStatus} value={currentStatusOption} onChange={handleStatusChange} className={'width250'}/>
                         </FormField>
                     </FormFieldsGroup>
 

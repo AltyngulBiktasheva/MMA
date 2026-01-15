@@ -11,8 +11,8 @@ const Action = {
     CHANGE_TECH_EMPLOYEE_REQUIRED: 'CHANGE_TECH_EMPLOYEE_REQUIRED',
     CHANGE_EVENT_HOST_FULL_NAME: 'CHANGE_EVENT_HOST_FULL_NAME',
     CHANGE_EVENT_COORDINATOR_TYPE: 'CHANGE_EVENT_COORDINATOR_TYPE',
-    CHANGE_COORDINATOR_DEPARTMENT_ID: 'CHANGE_COORDINATOR_DEPARTMENT_ID',
-    CHANGE_COORDINATOR_ID: 'CHANGE_COORDINATOR_ID',
+    CHANGE_COORDINATOR_DEPARTMENT: 'CHANGE_COORDINATOR_DEPARTMENT',
+    CHANGE_COORDINATOR: 'CHANGE_COORDINATOR',
     CHANGE_EVENT_NAME: 'CHANGE_EVENT_NAME',
     UPDATE_BOOKING_SCHEDULE: 'UPDATE_BOOKING_SCHEDULE',
 };
@@ -49,12 +49,12 @@ export const changeEventCoordinatorTypeHandler = createAction(
     Action.CHANGE_EVENT_COORDINATOR_TYPE, (value: RoomEventCoordinatorType) => ({payload: value})
 );
 
-export const changeCoordinatorDepartmentIdHandler = createAction(
-    Action.CHANGE_COORDINATOR_DEPARTMENT_ID, (value: Nullable<string>) => ({payload: value})
+export const changeCoordinatorDepartmentHandler = createAction(
+    Action.CHANGE_COORDINATOR_DEPARTMENT, (value: Nullable<{ id: string; title: string; }>) => ({payload: value})
 );
 
-export const changeCoordinatorIdHandler = createAction(
-    Action.CHANGE_COORDINATOR_ID, (value: Nullable<string>) => ({payload: value})
+export const changeCoordinatorHandler = createAction(
+    Action.CHANGE_COORDINATOR, (value: Nullable<{ id: string; title: string; }>) => ({payload: value})
 );
 
 export const changeEventNameHandler = createAction(

@@ -37,18 +37,23 @@ export const AudienceRegistryCreateForm: FC<AudienceRegistryCreateFormProps> = (
     const [currentName, setCurrentName] = useState<string>('');
     const [currentDescription, setCurrentDescription] = useState<string | null>(null);
     const [currentRoomType, setCurrentRoomType] = useState<RoomTypeModel>('Unspecified');
+    const [currentRoomTypeOption, setCurrentRoomTypeOption] = useState<SelectValue>({ value: 0, label: 'Не выбрано' });
     const [currentRoomLayout, setCurrentRoomLayout] = useState<RoomLayoutModel>('Unspecified');
+    const [currentRoomLayoutOption, setCurrentRoomLayoutOption] = useState<SelectValue>({ value: 0, label: 'Не выбрано' });
     const [currentSeats, setCurrentSeats] = useState<number | string | null>(null);
     const [currentComputerSeats, setCurrentComputerSeats] = useState<number | string | null>(null);
-    const [currentPdfRoomSchemeFile, setCurrentPdfRoomSchemeFile] = useState<FileDescriptorModel | null>(null);
-    const [currentPhotoFile, setCurrentPhotoFile] = useState<FileDescriptorModel | null>(null);
     const [currentRoomNetType, setCurrentRoomNetType] = useState<RoomNetTypeModel>('Unspecified');
+    const [currentRoomNetTypeOption, setCurrentRoomNetTypeOption] = useState<SelectValue>({ value: 0, label: 'Не выбрано' });
     const [currentHasConditioning, setCurrentHasConditioning] = useState<boolean>(false);
+    const [currentHasConditioningOption, setCurrentHasConditioningOption] = useState<SelectValue>({ value: 0, label: 'Не выбрано' });
     const [currentOwner, setCurrentOwner] = useState<string | null>(null);
     const [currentRoomStatus, setCurrentRoomStatus] = useState<RoomStatusModel>('Unspecified');
+    const [currentRoomStatusOption, setCurrentRoomStatusOption] = useState<SelectValue>({ value: 0, label: 'Не выбрано' });
     const [currentComment, setCurrentComment] = useState<string | null>(null);
     const [currentFixDeadline, setCurrentFixDeadline] = useState<Date | null>(null);
     const [currentAllowBooking, setCurrentAllowBooking] = useState<boolean>(false);
+    const [currentPdfRoomSchemeFile, setCurrentPdfRoomSchemeFile] = useState<FileDescriptorModel | null>(null);
+    const [currentPhotoFile, setCurrentPhotoFile] = useState<FileDescriptorModel | null>(null);
 
     // const [owners, setOwners] = useState<Owner[]>([]);
 
@@ -86,6 +91,7 @@ export const AudienceRegistryCreateForm: FC<AudienceRegistryCreateFormProps> = (
     }
 
     const handleRoomTypeChange = (item: SelectValue) => {
+        setCurrentRoomTypeOption(item);
         switch (item.label) {
             case 'Не выбрано':
                 setCurrentRoomType('Unspecified');
@@ -106,6 +112,7 @@ export const AudienceRegistryCreateForm: FC<AudienceRegistryCreateFormProps> = (
     }
 
     const handleRoomLayoutChange = (item: SelectValue) => {
+        setCurrentRoomLayoutOption(item);
         switch (item.label) {
             case 'Не выбрано':
                 setCurrentRoomLayout('Unspecified');
@@ -136,6 +143,7 @@ export const AudienceRegistryCreateForm: FC<AudienceRegistryCreateFormProps> = (
     }
 
     const handleRoomNetTypeChange = (item: SelectValue) => {
+        setCurrentRoomNetTypeOption(item);
         switch (item.label) {
             case 'Не выбрано':
                 setCurrentRoomNetType('Unspecified');
@@ -153,6 +161,7 @@ export const AudienceRegistryCreateForm: FC<AudienceRegistryCreateFormProps> = (
     }
 
     const handleHasConditioningChange = (item: SelectValue) => {
+        setCurrentHasConditioningOption(item);
         switch (item.label) {
             case 'Есть кондиционер':
                 setCurrentHasConditioning(true);
@@ -168,6 +177,7 @@ export const AudienceRegistryCreateForm: FC<AudienceRegistryCreateFormProps> = (
     }
 
     const handleRoomStatusChange = (item: SelectValue) => {
+        setCurrentRoomStatusOption(item);
         switch (item.label) {
             case 'Не выбрано':
                 setCurrentRoomStatus('Unspecified');
@@ -232,36 +242,36 @@ export const AudienceRegistryCreateForm: FC<AudienceRegistryCreateFormProps> = (
 
             <FormFieldsGroup>
                 <FormField fieldName={'Тип аудитории'}>
-                    <Select options={roomType} placeholder={'Выберите тип аудитории'} onChange={handleRoomTypeChange} minWidth={'calc((100% - 32px) / 2)'}/>
+                    <Select options={roomType} placeholder={'Выберите тип аудитории'} value={currentRoomTypeOption} onChange={handleRoomTypeChange} minWidth={'calc((100% - 32px) / 2)'}/>
                 </FormField>
 
                 <FormField fieldName={'Планировка'}>
-                    <Select options={roomLayout} placeholder={'Выберите планировку аудитории'} onChange={handleRoomLayoutChange} minWidth={'calc((100% - 32px) / 2)'}/>
+                    <Select options={roomLayout} placeholder={'Выберите планировку аудитории'} value={currentRoomLayoutOption} onChange={handleRoomLayoutChange} minWidth={'calc((100% - 32px) / 2)'}/>
                 </FormField>
             </FormFieldsGroup>
 
             <FormFieldsGroup>
                 <FormField fieldName={'Вместимость'}>
-                    <InputNumber placeholder={'Укажите количество мест'} onChange={(e: any) => handleSeatsChange(e.target.value)} minWidth={'calc((100% - 32px) / 2)'}/>
+                    <InputNumber id={'seats'} placeholder={'Укажите количество мест'} onChange={(e: any) => handleSeatsChange(e.target.value)} minWidth={'calc((100% - 32px) / 2)'}/>
                 </FormField>
 
                 <FormField fieldName={'Вместимость с ПК'}>
-                    <InputNumber placeholder={'Укажите количество мест с ПК'} onChange={(e: any) => handleComputerSeatsChange(e.target.value)} minWidth={'calc((100% - 32px) / 2)'}/>
+                    <InputNumber id={'computerSeats'} placeholder={'Укажите количество мест с ПК'} onChange={(e: any) => handleComputerSeatsChange(e.target.value)} minWidth={'calc((100% - 32px) / 2)'}/>
                 </FormField>
             </FormFieldsGroup>
 
             <FormFieldsGroup>
                 <FormField fieldName={'Сеть'}>
-                    <Select options={roomNetType} placeholder={'Выберите вид сети в аудитории'} onChange={handleRoomNetTypeChange} minWidth={'calc((100% - 32px) / 2)'}/>
+                    <Select options={roomNetType} placeholder={'Выберите вид сети в аудитории'} value={currentRoomNetTypeOption} onChange={handleRoomNetTypeChange} minWidth={'calc((100% - 32px) / 2)'}/>
                 </FormField>
 
                 <FormField fieldName={'Кондиционер'}>
-                    <Select options={hasConditioning} placeholder={'Есть ли кондиционер в аудитории'} onChange={handleHasConditioningChange} minWidth={'calc((100% - 32px) / 2)'}/>
+                    <Select options={hasConditioning} placeholder={'Есть ли кондиционер в аудитории'} value={currentHasConditioningOption} onChange={handleHasConditioningChange} minWidth={'calc((100% - 32px) / 2)'}/>
                 </FormField>
             </FormFieldsGroup>
 
             <FormField fieldName={'Владелец'}>
-                <Select options={owner} placeholder={'Выберите лицо, владеющее аудиторией'} onChange={handleOwnerChange}/>
+                <InputText placeholder={'Укажите лицо, владеющее аудиторией'} value={currentOwner} onChange={(v: any) => handleOwnerChange(v.target.value)}/>
             </FormField>
 
             <FormField fieldName={'Комментарий'}>
@@ -270,7 +280,7 @@ export const AudienceRegistryCreateForm: FC<AudienceRegistryCreateFormProps> = (
 
             <FormFieldsGroup>
                 <FormField fieldName={'Степень готовности'}>
-                    <Select options={roomStatus} placeholder={'Выберите степень готовности аудитории'} onChange={handleRoomStatusChange} minWidth={'calc((100% - 32px) / 2)'}/>
+                    <Select options={roomStatus} placeholder={'Выберите степень готовности аудитории'} value={currentRoomStatusOption} onChange={handleRoomStatusChange} minWidth={'calc((100% - 32px) / 2)'}/>
                 </FormField>
 
                 <FormField fieldName={'Крайний срок исправлений'}>

@@ -20,6 +20,7 @@ export const EquipmentModelCreateForm: FC<EquipmentModelCreateFormProps> = ({set
     const [equipmentTypes, setEquipmentTypes] = useState<EquipmentTypeModel[] | null>([]);
     const [equipmentType, setEquipmentType] = useState<Nullable<EquipmentTypeModel>>(null);
     const [equipmentTypeParamsValues, setEquipmentTypeParamsValues] = useState<EquipmentTypeParam[]>([])
+    const [currentEquipmentTypeOption, setCurrentEquipmentTypeOption] = useState<SelectValue>({ value: 0, label: 'Не выбрано' })
     const [name, setName] = useState<string>('');
 
     const {
@@ -79,10 +80,9 @@ export const EquipmentModelCreateForm: FC<EquipmentModelCreateFormProps> = ({set
                 required: param.required,
             }))
 
+            setCurrentEquipmentTypeOption(newValue);
             setEquipmentTypeParamsValues(params);
         }
-
-        console.log('EQUIP:', newEquipmentType)
     }
 
     const handleNameChange = (value: string) => {
@@ -120,7 +120,8 @@ export const EquipmentModelCreateForm: FC<EquipmentModelCreateFormProps> = ({set
                 <Select
                     options={modelTypes?.length !== 0 ? modelTypes : []}
                     placeholder={'Выберите тип модели оборудования'}
-                    onChange={(e: SelectValue) => {console.log(e);handleEquipmentTypeChange(e)}}
+                    value={currentEquipmentTypeOption}
+                    onChange={(e: SelectValue) => handleEquipmentTypeChange(e)}
                 />
             </FormField>
 

@@ -1,4 +1,4 @@
-import {FC, useState} from "react";
+import {FC, useEffect, useState} from "react";
 import {ActionBar} from "../../components/ActionBar/ActionBar.tsx";
 import {SearchSelect, Calendar} from "urfu-ui-kit-react"
 import {Table} from "../../components/Table/Table.tsx";
@@ -8,29 +8,9 @@ import {TableHeader} from "../../components/Table/TableHeader/TableHeader.tsx";
 import {TableRow} from "../../components/Table/TableRow/TableRow.tsx";
 import {TableColumn} from "../../components/Table/TableColumn/TableColumn.tsx";
 import "./Schedule.css";
-
-const options = [
-    {
-        label: 'Первый вариант',
-        value: 1
-    },
-    {
-        label: 'Второй вариант',
-        value: 2
-    },
-    {
-        label: 'Третий вариант',
-        value: 3
-    },
-    {
-        label: 'Четвертый вариант',
-        value: 4
-    },
-    {
-        label: 'Пятый вариант',
-        value: 5
-    }
-];
+import {RoomModel, RoomScheduleModel} from '../../types/apiTypes.ts';
+import {useRooms} from '../../hooks/hooks.ts';
+import {Nullable} from '../../types/types.ts';
 
 const headers = SCHEDULE_HEADERS.map((header) =>
     <TableHeader
@@ -41,7 +21,12 @@ const headers = SCHEDULE_HEADERS.map((header) =>
 
 export const Schedule: FC = () => {
     const [selectedValue, setSelectedValue] = useState<any>(null);
+    const [currentRoomId, setCurrentRoomId] = useState<Nullable<string | number>>(null);
     const [selectedDate, setSelectedDate] = useState<any>(null);
+
+    const [rooms, setRooms] = useState<RoomModel[]>([]);
+
+    const [scheduleData, setScheduleData] = useState<RoomScheduleModel[]>([]);
 
     const [currentPage, setCurrentPageNumber] = useState(1);
     const [currentBatchSize, setCurrentBatchSize] = useState(20);
@@ -53,11 +38,47 @@ export const Schedule: FC = () => {
 
     const handleSelectChange = (value: any) => {
         setSelectedValue(value);
+        const foundRoom = rooms?.find((room) => room.name === value.label);
+        setCurrentRoomId(foundRoom!.id);
     };
 
     const handleDateChange = (date: any) => {
         setSelectedDate(date);
     };
+
+    const {
+        getRooms,
+        getRoomSchedule
+    } = useRooms();
+
+    useEffect(() => {
+        const fetchRooms = async () => {
+            const rooms = await getRooms({
+                page: 1,
+                pageSize: 1000000,
+                afterRoomId: 0,
+                filter: null
+            });
+
+            setRooms(rooms.rooms);
+        };
+
+        fetchRooms();
+
+        return () => {};
+    }, [getRooms]);
+
+    useEffect(() => {
+        if (!areBothFieldsFilled) {
+            return;
+        }
+        const fetchSchedule = async (roomId, date) => {
+            setScheduleData((await getRoomSchedule(roomId, date)).scheduleModels);
+        }
+
+        fetchSchedule(Number(currentRoomId!), selectedDate.toISOString().slice(0, 10))
+    }, [currentRoomId, selectedDate, scheduleData]);
+
 
     const getTableContent = () => {
         if (!areBothFieldsFilled) {
@@ -70,34 +91,19 @@ export const Schedule: FC = () => {
 
         return (
             <Table headers={headers}>
-                <TableRow>
-                    <TableColumn className={'num'} content={1} sticky/>
-                    <TableColumn content={'08:30-10:00'} className={'width150'}/>
-                    <TableColumn content={'Теоретическая механика (Смешанная форма) (подгруппа 2)'} className={'minWidth250'}/>
-                    <TableColumn content={'Ламоткин А.Е.'} className={'width200'}/>
-                    <TableColumn content={'Модеус_КГ_2024 ИСА _2_2025'} className={'width250'}/>
-                </TableRow>
-                <TableRow>
-                    <TableColumn className={'num'} content={1} sticky/>
-                    <TableColumn content={'12:00-13:30'} className={'width150'}/>
-                    <TableColumn content={'История России'} className={'minWidth250'}/>
-                    <TableColumn content={'Лахтионова Е.С.'} className={'width200'}/>
-                    <TableColumn content={'СТ-150018'} className={'width250'}/>
-                </TableRow>
-                <TableRow>
-                    <TableColumn className={'num'} content={1} sticky/>
-                    <TableColumn content={'14:15-15:45'} className={'width150'}/>
-                    <TableColumn content={'История России'} className={'minWidth250'}/>
-                    <TableColumn content={'Лахтионова Е.С.'} className={'width200'}/>
-                    <TableColumn content={'СТ-150016'} className={'width250'}/>
-                </TableRow>
-                <TableRow>
-                    <TableColumn className={'num'} content={1} sticky/>
-                    <TableColumn content={'16:00-17:30'} className={'width150'}/>
-                    <TableColumn content={'Моделирование и оптимизация систем водного хозяйства'} className={'minWidth250'}/>
-                    <TableColumn content={'Браяловский Г.Б.'} className={'width200'}/>
-                    <TableColumn content={'Модеус_КГ_2025 ИСА_1_2025'} className={'width250'}/>
-                </TableRow>
+                {
+                    scheduleData.map((data, index) => {
+                        return (
+                            <TableRow>
+                                <TableColumn className={'num'} content={index + 1} sticky/>
+                                <TableColumn content={`${data.from.slice(0, 5)}-${data.to.slice(0, 5)}`} className={'width150'}/>
+                                <TableColumn content={data.title} className={'minWidth250'}/>
+                                <TableColumn content={data.teacher} className={'width200'}/>
+                                <TableColumn content={data.groupTitle} className={'width250'}/>
+                            </TableRow>
+                        )
+                    })
+                }
             </Table>
         )
     }
@@ -107,7 +113,10 @@ export const Schedule: FC = () => {
             <ActionBar display={"left"}>
                 <SearchSelect
                     onChange={handleSelectChange}
-                    options={options}
+                    options={[
+                        ...rooms?.map((room, index) => {
+                            return { label: room.name, value: index + 1 }
+                        })]}
 
                     value={selectedValue}
                     placeholder="Выберите аудиторию"

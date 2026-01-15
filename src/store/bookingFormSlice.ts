@@ -1,8 +1,9 @@
 import {createSlice, PayloadAction} from '@reduxjs/toolkit';
-import {BookingTimeModel, RoomEventCoordinatorType} from '../types/apiTypes.ts';
+import {BookingTimeModel, LkEmployeeDto, RoomEventCoordinatorType} from '../types/apiTypes.ts';
 import {Nullable} from '../types/types.ts';
 import {
-    changeCoordinatorDepartmentIdHandler, changeCoordinatorIdHandler,
+    changeCoordinatorDepartmentHandler,
+    changeCoordinatorHandler,
     changeEmailHandler, changeEventCoordinatorTypeHandler, changeEventHostFullNameHandler, changeEventNameHandler,
     changeFullNameHandler,
     changeParticipantsCountHandler,
@@ -19,8 +20,8 @@ interface BookingFormState {
     techEmployeeRequired: Nullable<boolean>;
     eventHostFullName: Nullable<string>;
     eventCoordinatorType: Nullable<RoomEventCoordinatorType>;
-    coordinatorDepartmentId: Nullable<string>;
-    coordinatorId: Nullable<string>;
+    coordinatorDepartment: Nullable<{ id: string; title: string; }>;
+    coordinator: Nullable<{ id: string; title: string; }>;
     eventName: Nullable<string>;
     bookingSchedule: BookingTimeModel[];
 }
@@ -34,8 +35,8 @@ const initialState: BookingFormState = {
     techEmployeeRequired: null,
     eventHostFullName: null,
     eventCoordinatorType: null,
-    coordinatorDepartmentId: null,
-    coordinatorId: null,
+    coordinatorDepartment: null,
+    coordinator: null,
     eventName: null,
     bookingSchedule: [],
 };
@@ -95,15 +96,15 @@ const bookingFormSlice = createSlice({
                 },
             )
             .addCase(
-                changeCoordinatorDepartmentIdHandler,
-                (state: BookingFormState, action: PayloadAction<Nullable<string>>) => {
-                    state.coordinatorDepartmentId = action.payload;
+                changeCoordinatorDepartmentHandler,
+                (state: BookingFormState, action: PayloadAction<Nullable<{ id: string; title: string; }>>) => {
+                    state.coordinatorDepartment = action.payload;
                 },
             )
             .addCase(
-                changeCoordinatorIdHandler,
-                (state: BookingFormState, action: PayloadAction<Nullable<string>>) => {
-                    state.coordinatorId = action.payload;
+                changeCoordinatorHandler,
+                (state: BookingFormState, action: PayloadAction<Nullable<{ id: string; title: string; }>>) => {
+                    state.coordinator = action.payload;
                 },
             )
             .addCase(

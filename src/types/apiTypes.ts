@@ -268,6 +268,7 @@ export interface RoomModel {
     allowBooking: boolean;
     equipments: EquipmentModel[];
     operatorDepartmentId: number | string | null;
+    operatorDepartment: OperatorDepartmentModel | null;
 }
 
 export interface RoomsFilterModel {
@@ -325,6 +326,11 @@ export interface RoomScheduleModel {
     title: string;
     teacher: string;
     groupTitle: string;
+}
+
+export interface RoomScheduleResponseModel {
+    scheduleModels: RoomScheduleModel[];
+    count: number;
 }
 
 // Institute Responsible

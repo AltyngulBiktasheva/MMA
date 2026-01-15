@@ -36,3 +36,9 @@ export const equipmentStatus: SelectValue[] = [
     { value: 2, label: 'Неисправно' },
     { value: 3, label: 'Сообщение об ошибке' },
 ];
+
+export const bookingFrequency: SelectValue[] = [
+    { value: 0, label: 'Не выбрано' },
+    { value: 1, label: 'Ежедневно' },
+    { value: 2, label: 'Еженедельно' },
+];

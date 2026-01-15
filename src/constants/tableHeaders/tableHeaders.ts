@@ -27,7 +27,7 @@ export const AUDIENCE_REGISTRY_TABLE_HEADERS: TableHeaderType[] = [
         className: 'width150',
     },
     {
-        headerName: 'Операторы',
+        headerName: 'Владелец',
         sticky: false,
         className: 'operator',
     },

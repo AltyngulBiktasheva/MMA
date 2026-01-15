@@ -5,7 +5,8 @@ import {Nullable, SelectValue} from "../../../types/types.ts";
 import {useDispatch, useSelector} from 'react-redux';
 import {RootState} from '../../../store';
 import {
-    changeCoordinatorDepartmentIdHandler, changeCoordinatorIdHandler,
+    changeCoordinatorDepartmentHandler,
+    changeCoordinatorHandler,
     changeEventCoordinatorTypeHandler,
 } from '../../../store/actions.ts';
 import {InstituteDepartmentResponseDto, LkEmployeeDto, RoomEventCoordinatorType} from '../../../types/apiTypes.ts';
@@ -26,17 +27,17 @@ type FilterType = {
 export const SecondStep: FC = () => {
     const dispatch = useDispatch();
     const currentEventCoordinatorType = useSelector((state: RootState) => state.bookingForm.eventCoordinatorType);
-    const currentCoordinatorDepartmentId = useSelector((state: RootState) => state.bookingForm.coordinatorDepartmentId);
-    const currentCoordinatorId = useSelector((state: RootState) => state.bookingForm.coordinatorId);
+    const currentCoordinatorDepartment = useSelector((state: RootState) => state.bookingForm.coordinatorDepartment);
+    const currentCoordinator = useSelector((state: RootState) => state.bookingForm.coordinator);
 
     const handleEventCoordinatorTypeUpdate = (item: RoomEventCoordinatorType) => {
         dispatch(changeEventCoordinatorTypeHandler(item));
     };
-    const handleCoordinatorDepartmentIdUpdate = (item: Nullable<string>) => {
-        dispatch(changeCoordinatorDepartmentIdHandler(item));
+    const handleCoordinatorDepartmentUpdate = (item: Nullable<{ id: string; title: string; }>) => {
+        dispatch(changeCoordinatorDepartmentHandler(item));
     };
-    const handleCoordinatorIdUpdate = (item: string) => {
-        dispatch(changeCoordinatorIdHandler(item));
+    const handleCoordinatorUpdate = (item: Nullable<{ id: string; title: string; }>) => {
+        dispatch(changeCoordinatorHandler(item));
     };
 
     const [selectedRadio, setSelectedRadio] = useState<Nullable<SelectedRadioType>>(null);
@@ -62,18 +63,18 @@ export const SecondStep: FC = () => {
 
     const handleInstituteChange = (value: Option) => {
         setInstitute(value);
-        handleCoordinatorDepartmentIdUpdate(value.id);
+        handleCoordinatorDepartmentUpdate({ id: value.id, title: value.title });
     };
 
     const handleInstituteClear = () => {
         setInstitute(null);
-        handleCoordinatorDepartmentIdUpdate(null);
+        handleCoordinatorDepartmentUpdate(null);
     };
 
     const handleCoordinatorChange = (value: SelectValue) => {
         const coordinator = responsible?.find((resp) => resp.fullName === value.label)!;
         setCoordinator(coordinator);
-        handleCoordinatorIdUpdate(coordinator.userId);
+        handleCoordinatorUpdate({ id: coordinator.userId, title: coordinator.fullName });
     };
 
     const {
@@ -100,7 +101,7 @@ export const SecondStep: FC = () => {
     return (
         <>
             <FormField fieldName={''}>
-                <Radio checked={selectedRadio === 'Scientific'}
+                <Radio checked={currentEventCoordinatorType === 'Scientific'}
                        onClick={() => handleRadioClick('Scientific')}>Научные</Radio>
                 <div style={{marginLeft: '26px'}}>
                     <Message>
@@ -113,7 +114,7 @@ export const SecondStep: FC = () => {
             </FormField>
 
             <FormField fieldName={''}>
-                <Radio checked={selectedRadio === 'Student'}
+                <Radio checked={currentEventCoordinatorType === 'Student'}
                        onClick={() => handleRadioClick('Student')}>Студенческие</Radio>
                 <div style={{marginLeft: '26px'}}>
                     <Message>
@@ -124,7 +125,8 @@ export const SecondStep: FC = () => {
             </FormField>
 
             <FormField fieldName={''}>
-                <Radio checked={selectedRadio === 'Other'} onClick={() => handleRadioClick('Other')}>Прочие</Radio>
+                <Radio checked={currentEventCoordinatorType === 'Other'}
+                       onClick={() => handleRadioClick('Other')}>Прочие</Radio>
                 <div style={{marginLeft: '26px'}}>
                     <Message>
                         Мероприятия, проводимые по инициативе работников университета. Согласуется в СЭД руководителем
@@ -133,7 +135,7 @@ export const SecondStep: FC = () => {
                 </div>
             </FormField>
 
-            {selectedRadio === 'Scientific' && (
+            {currentEventCoordinatorType === 'Scientific' && (
                 <>
                     <FormField fieldName={'Выберите институт или подразделение'}>
                         <TreeView
@@ -144,16 +146,17 @@ export const SecondStep: FC = () => {
                             isSearchable
                             onClick={handleInstituteChange}
                             onDelete={handleInstituteClear}
-                            value={institute?.title}/>
+                            value={currentCoordinatorDepartment?.title}/>
 
                     </FormField>
-                    {institute && (
+                    {currentCoordinatorDepartment && (
                         <FormField fieldName={'Выберите ответственного согласующего'}>
                             <SearchSelect
                                 options={[...responsible?.map((responsible, index) => {
                                     return { label: responsible.fullName, value: index + 1 }
                                 })]}
                                 placeholder={'Введите ФИО сотрудника'}
+                                value={{ label: currentCoordinator?.title, value: responsible?.indexOf(responsible?.find((resp) => resp.userId === currentCoordinator?.id && resp.fullName === currentCoordinator?.title)!) + 1 }}
                                 onChange={(e: SelectValue) => {handleCoordinatorChange(e)}}/>
                         </FormField>
                     )}

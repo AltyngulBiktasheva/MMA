@@ -17,11 +17,6 @@ const headers = ADMINISTRATION_OPERATOR_DEPARTMENT_FILTER_HEADERS.map((header) =
     />
 )
 
-const audiencesExample = [
-    'Куйбышева, 48, № 261', 'Куйбышева, 48, № 263', 'Куйбышева, 48, № 265', 'Куйбышева, 48, № 266',
-    'Куйбышева, 48, № 261', 'Куйбышева, 48, № 263', 'Куйбышева, 48, № 265', 'Куйбышева, 48, № 266',
-];
-
 export const AdministrationOperatorDepartmentTable: FC<AdministrationOperatorDepartmentTableProps> = ({operatorDepartments}) => {
     return (
         <Table headers={headers}>

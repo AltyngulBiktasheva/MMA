@@ -36,7 +36,7 @@ import {
     RoomModel,
     JsonPatchDocumentOfPatchRoomModel,
     AutocompleteRoomResponseModel,
-    RoomScheduleModel,
+    RoomScheduleResponseModel,
 
     // Institute Coordinators
     GetInstituteResponsibleModel,
@@ -344,8 +344,8 @@ class AxiosApiClient {
         return response.data;
     }
 
-    async getRoomSchedule(roomId?: number, date?: string): Promise<RoomScheduleModel[]> {
-        const response = await this.axiosInstance.get<RoomScheduleModel[]>('/room-schedule', {
+    async getRoomSchedule(roomId?: number, date?: string): Promise<RoomScheduleResponseModel> {
+        const response = await this.axiosInstance.get<RoomScheduleResponseModel>('/room-schedule', {
             params: { roomId, date },
         });
         return response.data;
@@ -437,8 +437,8 @@ class AxiosApiClient {
         });
     }
 
-    async getOperatorsList(): Promise<Record<string, string>> {
-        const response = await this.axiosInstance.get<Record<string, string>>('/operator-departments/operators');
+    async getOperatorsList(): Promise<LkEmployeeDto[]> {
+        const response = await this.axiosInstance.get<LkEmployeeDto[]>('/operator-departments/operators');
         return response.data;
     }
 }

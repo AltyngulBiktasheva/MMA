@@ -13,16 +13,20 @@ import {
 import {CurrentPage, SelectValue} from "../../../types/types.ts";
 import {equipmentStatus} from '../../../constants/enums.ts';
 
-type FormType = 0 | 1; //0 - one, 1 - many
+type FormType = 1 | 2; //1 - one, 2 - many
 
 const formType: SelectValue[] = [
     {
-        label: 'Одно оборудование',
+        label: 'Не выбрано',
         value: 0
     },
     {
-        label: 'Несколько оборудований',
+        label: 'Одно оборудование',
         value: 1
+    },
+    {
+        label: 'Несколько оборудований',
+        value: 2
     }
 ];
 
@@ -31,23 +35,27 @@ interface EquipmentRegistryCreateFormProps {
 }
 
 export const EquipmentRegistryCreateForm: FC<EquipmentRegistryCreateFormProps> = ({setCurrentPage}) => {
-    const [currentFormType, setCurrentFormType] = useState<FormType>(0);
+    const [currentFormType, setCurrentFormType] = useState<FormType | 0>(0);
     const [currentRoomId, setCurrentRoomId] = useState<number | string>('');
-    const [currentRoomName, setCurrentRoomName] = useState<string>('');
+    const [currentRoomOption, setCurrentRoomOption] = useState<SelectValue>({ value: 0, label: 'Не выбрано' });
     const [currentEquipmentTypeId, setCurrentEquipmentTypeId] = useState<number | string>('');
+    const [currentEquipmentTypeOption, setCurrentEquipmentTypeOption] = useState<SelectValue>({ value: 0, label: 'Не выбрано' });
     const [currentSchemaId, setCurrentSchemaId] = useState<number | string>('');
+    const [currentEquipmentSchemaOption, setCurrentEquipmentSchemaOption] = useState<SelectValue>({ value: 0, label: 'Не выбрано' });
     const [currentInventoryNumber, setCurrentInventoryNumber] = useState<string | null>(null);
     const [currentSerialNumber, setCurrentSerialNumber] = useState<string | null>(null);
     const [currentNetworkEquipmentIp, setCurrentNetworkEquipmentIp] = useState<string | null>(null);
     const [currentComment, setCurrentComment] = useState<string | null>(null);
     const [currentStatus, setCurrentStatus] = useState<EquipmentStatus | null>(null);
+    const [currentStatusOption, setCurrentStatusOption] = useState<SelectValue>({ value: 0, label: 'Не выбрано' });
     const [currentEquipmentCount, setCurrentEquipmentCount] = useState<number | string>('');
 
     const [rooms, setRooms] = useState<RoomModel[]>([]);
     const [equipmentTypes, setEquipmentTypes] = useState<EquipmentTypeModel[]>([]);
     const [equipmentSchemas, setEquipmentSchemas] = useState<EquipmentSchemaModel[]>([]);
 
-    const isOneFormType = currentFormType === 0;
+    const isOneFormType = currentFormType === 1;
+    const isManyFormType = currentFormType === 2;
 
     const {
         getRooms,
@@ -101,6 +109,7 @@ export const EquipmentRegistryCreateForm: FC<EquipmentRegistryCreateFormProps> =
     }, [getRooms, getEquipmentTypes, getEquipmentSchemas]);
 
     const getCurrentFormTypeForSelect = () => {
+        console.log(formType.find((type) => type.value === currentFormType))
         return formType.find((type) => type.value === currentFormType);
     };
 
@@ -109,15 +118,17 @@ export const EquipmentRegistryCreateForm: FC<EquipmentRegistryCreateFormProps> =
     }
 
     const handleRoomChange = (item: SelectValue) => {
-        setCurrentRoomName(item.label);
+        setCurrentRoomOption(item);
         setCurrentRoomId(rooms.find((room) => room.name === item.label)?.id ?? '');
     }
 
     const handleEquipmentTypeChange = (item: SelectValue) => {
+        setCurrentEquipmentTypeOption(item);
         setCurrentEquipmentTypeId(equipmentTypes.find((equipmentType) => equipmentType.name === item.label)?.id ?? '');
     }
 
     const handleEquipmentSchemaChange = (item: SelectValue) => {
+        setCurrentEquipmentSchemaOption(item);
         setCurrentSchemaId(equipmentSchemas.find((equipmentSchema) => equipmentSchema.name === item.label)?.id ?? '');
     }
 
@@ -138,6 +149,7 @@ export const EquipmentRegistryCreateForm: FC<EquipmentRegistryCreateFormProps> =
     }
 
     const handleStatusChange = (item: SelectValue) => {
+        setCurrentStatusOption(item);
         switch (item.label) {
             case 'Не выбрано':
                 setCurrentStatus('Unspecified');
@@ -184,7 +196,7 @@ export const EquipmentRegistryCreateForm: FC<EquipmentRegistryCreateFormProps> =
                 <Select options={[
                     ...rooms?.map((room, index) => {
                         return { label: room.name, value: index + 1 }
-                    })]} placeholder={'Выберите название аудитории'} onChange={handleRoomChange} minWidth={'calc((100% - 32px) / 2)'}/>
+                    })]} placeholder={'Выберите название аудитории'} value={currentRoomOption} onChange={handleRoomChange} minWidth={'calc((100% - 32px) / 2)'}/>
             </FormField>
 
             <FormFieldsGroup>
@@ -192,14 +204,14 @@ export const EquipmentRegistryCreateForm: FC<EquipmentRegistryCreateFormProps> =
                     <Select options={[
                         ...equipmentTypes?.map((equipmentType, index) => {
                             return { label: equipmentType.name, value: index + 1 }
-                        })]} placeholder={'Выберите тип оборудования'} onChange={handleEquipmentTypeChange} minWidth={'calc((100% - 32px) / 2)'}/>
+                        })]} placeholder={'Выберите тип оборудования'} value={currentEquipmentTypeOption} onChange={handleEquipmentTypeChange} minWidth={'calc((100% - 32px) / 2)'}/>
                 </FormField>
 
                 <FormField fieldName={'Модель оборудования (обязательно)'}>
                     <Select options={[
                         ...equipmentSchemas?.filter((equipmentSchema) => equipmentSchema.type.id == currentEquipmentTypeId).map((equipmentSchema, index) => {
                             return { label: equipmentSchema.name, value: index + 1 }
-                        })]} placeholder={'Выберите модель оборудования'} onChange={handleEquipmentSchemaChange} minWidth={'calc((100% - 32px) / 2)'}/>
+                        })]} placeholder={'Выберите модель оборудования'} value={currentEquipmentSchemaOption} onChange={handleEquipmentSchemaChange} minWidth={'calc((100% - 32px) / 2)'}/>
                 </FormField>
             </FormFieldsGroup>
 
@@ -235,11 +247,11 @@ export const EquipmentRegistryCreateForm: FC<EquipmentRegistryCreateFormProps> =
 
             {isOneFormType && (
                 <FormField fieldName={'Статус'}>
-                    <Select options={equipmentStatus} placeholder={'Выберите статус оборудования'} onChange={handleStatusChange} minWidth={'calc((100% - 32px) / 2)'}/>
+                    <Select options={equipmentStatus} placeholder={'Выберите статус оборудования'} value={currentStatusOption} onChange={handleStatusChange} minWidth={'calc((100% - 32px) / 2)'}/>
                 </FormField>
             )}
 
-            {!isOneFormType && (
+            {isManyFormType && (
                 <FormField fieldName={'Количество'}>
                     <InputNumber placeholder={'Введите количество оборудования'} onChange={handleEquipmentCountChange}/>
                 </FormField>
