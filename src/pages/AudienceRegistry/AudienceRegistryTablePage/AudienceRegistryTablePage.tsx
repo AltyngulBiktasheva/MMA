@@ -6,8 +6,8 @@ import {PaginationBar} from "../../../components/PaginationBar/PaginationBar";
 import {FC, useEffect, useState} from "react";
 import '../AudienceRegistry.css';
 import {AudienceRegistryTable} from "./AudienceRegistryTable";
-import {CurrentPage} from "../../../types/types";
-import {RoomsResponseModel} from '../../../types/apiTypes.ts';
+import {CurrentPage, Nullable} from "../../../types/types";
+import {RoomsFilterModel, RoomsResponseModel} from '../../../types/apiTypes.ts';
 import {useRooms} from '../../../hooks/hooks.ts';
 
 interface AudienceRegistryTablePageProps {
@@ -16,6 +16,7 @@ interface AudienceRegistryTablePageProps {
 
 export const AudienceRegistryTablePage: FC<AudienceRegistryTablePageProps> = ({setCurrentPage}) => {
     const [isFilterOpened, setIsFilterOpened] = useState(false);
+    const [filters, setFilters] = useState<Nullable<RoomsFilterModel>>(null);
 
     const [currentPage, setCurrentPageNumber] = useState(1);
     const [currentBatchSize, setCurrentBatchSize] = useState(20);
@@ -42,7 +43,7 @@ export const AudienceRegistryTablePage: FC<AudienceRegistryTablePageProps> = ({s
                 page: currentPage,
                 pageSize: currentBatchSize,
                 afterRoomId: afterRoomId,
-                filter: null
+                filter: filters
             });
 
             setRooms(rooms);
@@ -54,7 +55,7 @@ export const AudienceRegistryTablePage: FC<AudienceRegistryTablePageProps> = ({s
         fetchRooms();
 
         return () => {};
-    }, [currentPage, currentBatchSize, afterRoomId, getRooms]);
+    }, [currentPage, currentBatchSize, afterRoomId, getRooms, filters]);
 
     return (
         <div className={'audienceRegistryWrap'}>
@@ -62,7 +63,7 @@ export const AudienceRegistryTablePage: FC<AudienceRegistryTablePageProps> = ({s
                 onAddClick={handleAddAudience}
                 onExportClick={() => {}}
                 onFilterClick={handleFilterClick}
-                filterForm={<AudienceRegistryFilterForm/>}
+                filterForm={<AudienceRegistryFilterForm setFilters={setFilters}/>}
                 isShowFilterForm={isFilterOpened}
             />
             <AudienceRegistryTable rooms={rooms}/>

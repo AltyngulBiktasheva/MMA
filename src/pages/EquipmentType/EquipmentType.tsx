@@ -4,18 +4,11 @@ import {EquipmentTypeTablePage} from "./EquipmentTypeTablePage/EquipmentTypeTabl
 import {EquipmentTypeCreateFormPage} from "./EquipmentTypeCreateFormPage/EquipmentTypeCreateFormPage";
 
 export const EquipmentType: FC = () => {
-    const {currentPage, setCurrentPage} = useCurrentPage();
+    const getTablePage = () => <EquipmentTypeTablePage setCurrentPage={setCurrentPage}/>;
 
-    const getEquipmentTypePage = () => {
-        switch (currentPage) {
-            case "tablePage":
-                return <EquipmentTypeTablePage setCurrentPage={setCurrentPage}/>
-            case "createFormPage":
-                return <EquipmentTypeCreateFormPage setCurrentPage={setCurrentPage}/>
-            default:
-                return null;
-        }
-    }
+    const getCreateFormPage = () => <EquipmentTypeCreateFormPage setCurrentPage={setCurrentPage}/>;
 
-    return getEquipmentTypePage();
+    const {currentPage, setCurrentPage, getCurrentPage} = useCurrentPage(getTablePage, getCreateFormPage);
+
+    return getCurrentPage(currentPage);
 }

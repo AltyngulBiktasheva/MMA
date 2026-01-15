@@ -6,18 +6,11 @@ import {
 } from "./ResponsiblePersonsCreateFormPage/ResponsiblePersonsCreateFormPage.tsx";
 
 export const ResponsiblePersons: FC = () => {
-    const {currentPage, setCurrentPage} = useCurrentPage();
+    const getTablePage = () => <ResponsiblePersonsTablePage setCurrentPage={setCurrentPage}/>;
 
-    const getResponsiblePersonsPage = () => {
-        switch (currentPage) {
-            case "tablePage":
-                return <ResponsiblePersonsTablePage setCurrentPage={setCurrentPage}/>
-            case "createFormPage":
-                return <ResponsiblePersonsCreateFormPage setCurrentPage={setCurrentPage}/>
-            default:
-                return null;
-        }
-    }
+    const getCreateFormPage = () => <ResponsiblePersonsCreateFormPage setCurrentPage={setCurrentPage}/>;
 
-    return getResponsiblePersonsPage();
+    const {currentPage, setCurrentPage, getCurrentPage} = useCurrentPage(getTablePage, getCreateFormPage);
+
+    return getCurrentPage(currentPage);
 }

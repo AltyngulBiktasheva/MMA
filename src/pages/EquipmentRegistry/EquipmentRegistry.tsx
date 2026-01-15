@@ -4,18 +4,11 @@ import {EquipmentRegistryTablePage} from "./EquipmentRegistryTablePage/Equipment
 import {useCurrentPage} from "../utils";
 
 export const EquipmentRegistry: FC = () => {
-    const {currentPage, setCurrentPage} = useCurrentPage();
+    const getTablePage = () => <EquipmentRegistryTablePage setCurrentPage={setCurrentPage}/>;
 
-    const getEquipmentRegistryPage = () => {
-        switch (currentPage) {
-            case "tablePage":
-                return <EquipmentRegistryTablePage setCurrentPage={setCurrentPage}/>
-            case "createFormPage":
-                return <EquipmentRegistryCreateFormPage setCurrentPage={setCurrentPage}/>
-            default:
-                return null;
-        }
-    }
+    const getCreateFormPage = () => <EquipmentRegistryCreateFormPage setCurrentPage={setCurrentPage}/>;
 
-    return getEquipmentRegistryPage();
+    const {currentPage, setCurrentPage, getCurrentPage} = useCurrentPage(getTablePage, getCreateFormPage);
+
+    return getCurrentPage(currentPage);
 }

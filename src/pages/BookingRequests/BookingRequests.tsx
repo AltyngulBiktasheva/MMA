@@ -4,13 +4,9 @@ import {BookingRequestsTablePage} from "./BookingRequestsTablePage/BookingReques
 import {BookingRequestsCreateFormPage} from "./BookingRequestsCreateFormPage/BookingRequestsCreateFormPage.tsx";
 
 export const BookingRequests: FC = () => {
-    const getTablePage = () => {
-        return <BookingRequestsTablePage setCurrentPage={setCurrentPage}/>;
-    };
+    const getTablePage = () => <BookingRequestsTablePage setCurrentPage={setCurrentPage}/>;
 
-    const getCreateFormPage = () => {
-        return <BookingRequestsCreateFormPage setCurrentPage={setCurrentPage}/>;
-    };
+    const getCreateFormPage = () => <BookingRequestsCreateFormPage setCurrentPage={setCurrentPage}/>;
 
     const {currentPage, setCurrentPage, getCurrentPage} = useCurrentPage(getTablePage, getCreateFormPage);
 

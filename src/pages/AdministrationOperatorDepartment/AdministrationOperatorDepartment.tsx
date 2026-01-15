@@ -4,14 +4,11 @@ import {AdministrationOperatorDepartmentTablePage} from "./AdministrationOperato
 import {AdministrationOperatorDepartmentFormPage} from "./AdministrationOperatorDepartmentFormPage/AdministrationOperatorDepartmentFormPage";
 
 export const AdministrationOperatorDepartment: FC = () => {
-    const {currentPage, setCurrentPage} = useCurrentPage();
+    const getTablePage = () => <AdministrationOperatorDepartmentTablePage setCurrentPage={setCurrentPage}/>;
 
-    const getAudienceRegistryPage = () => {
-        switch (currentPage) {
-            case 'tablePage': return <AdministrationOperatorDepartmentTablePage setCurrentPage={setCurrentPage}/>;
-            case "createFormPage": return <AdministrationOperatorDepartmentFormPage setCurrentPage={setCurrentPage}/>
-        }
-    }
+    const getCreateFormPage = () => <AdministrationOperatorDepartmentFormPage setCurrentPage={setCurrentPage}/>;
 
-    return getAudienceRegistryPage();
+    const {currentPage, setCurrentPage, getCurrentPage} = useCurrentPage(getTablePage, getCreateFormPage);
+
+    return getCurrentPage(currentPage);
 }

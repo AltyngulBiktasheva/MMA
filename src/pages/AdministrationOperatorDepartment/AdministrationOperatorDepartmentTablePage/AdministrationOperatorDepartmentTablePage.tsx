@@ -1,5 +1,5 @@
 import {FC, useEffect, useState} from "react";
-import {CurrentPage} from "../../../types/types";
+import {CurrentPage, Nullable} from "../../../types/types";
 import {ActionBar} from "../../../components/ActionBar/ActionBar";
 import {PaginationBar} from "../../../components/PaginationBar/PaginationBar";
 import {AdministrationOperatorDepartmentTable} from "./AdministrationOperatorDepartmentTable";
@@ -8,11 +8,7 @@ import {
     OperatorDepartmentTablePageFilterForm
 } from "../../../pageComponents/OperatorDepartmentTablePageFilterForm/OperatorDepartmentTablePageFilterForm.tsx";
 import {useOperatorDepartments} from '../../../hooks/hooks.ts';
-import {
-    EquipmentSchemasFilterModel,
-    OperatorDepartmentsFilterModel,
-    OperatorDepartmentsResponseModel
-} from '../../../types/apiTypes.ts';
+import {OperatorDepartmentsFilterModel, OperatorDepartmentsResponseModel} from '../../../types/apiTypes.ts';
 
 interface AdministrationOperatorDepartmentTablePageProps {
     setCurrentPage: (page: CurrentPage) => void;
@@ -20,13 +16,14 @@ interface AdministrationOperatorDepartmentTablePageProps {
 
 export const AdministrationOperatorDepartmentTablePage: FC<AdministrationOperatorDepartmentTablePageProps> = ({setCurrentPage}) => {
     const [isFilterShown, setIsFilterShown] = useState(false);
+    const [filters, setFilters] = useState<Nullable<OperatorDepartmentsFilterModel>>(null);
 
     const [currentPage, setCurrentPageNumber] = useState(1);
     const [currentBatchSize, setCurrentBatchSize] = useState(20);
-    const [afterOperatorDepartmentId, setAfterOperatorDepartmentId] = useState<number | string>(0);
-    const [currentFilter, setCurrentFilter] = useState<OperatorDepartmentsFilterModel | null>(null);
     const [operatorDepartments, setOperatorDepartments] = useState<OperatorDepartmentsResponseModel | null>(null);
+    const [afterOperatorDepartmentId, setAfterOperatorDepartmentId] = useState<number | string>(0);
 
+    // Количество страниц нужно получать из бэка или высчитывать на фронте
     const totalCount = 59;
 
     const handleOnFilterClick = () => {
@@ -47,7 +44,7 @@ export const AdministrationOperatorDepartmentTablePage: FC<AdministrationOperato
                 page: currentPage,
                 pageSize: currentBatchSize,
                 afterOperatorDepartmentId: afterOperatorDepartmentId,
-                filter: currentFilter,
+                filter: filters
             });
 
             // Если id string и не число, то не заработает
@@ -62,11 +59,7 @@ export const AdministrationOperatorDepartmentTablePage: FC<AdministrationOperato
         fetchOperatorDepartments();
 
         return () => {};
-    }, [currentPage, currentBatchSize, afterOperatorDepartmentId, currentFilter, getOperatorDepartments]);
-
-    const handleFiltersChange = (item: EquipmentSchemasFilterModel) => {
-        setCurrentFilter(item);
-    }
+    }, [currentPage, currentBatchSize, afterOperatorDepartmentId, getOperatorDepartments, filters]);
 
     return (
         <div className={'audienceRegistryWrap'}>
@@ -75,7 +68,7 @@ export const AdministrationOperatorDepartmentTablePage: FC<AdministrationOperato
                 onExportClick={() => {}}
                 onFilterClick={handleOnFilterClick}
                 isShowFilterForm={isFilterShown}
-                filterForm={<OperatorDepartmentTablePageFilterForm onFilterFormSave={handleFiltersChange}/>}
+                filterForm={<OperatorDepartmentTablePageFilterForm setFilters={setFilters}/>}
             />
             <AdministrationOperatorDepartmentTable operatorDepartments={operatorDepartments}/>
             <PaginationBar
