@@ -2,7 +2,7 @@ export type CurrentPage = 'tablePage' | "createFormPage";
 
 export type SelectValue = {
     label: string;
-    value: number;
+    value: string | number;
 }
 
 export type Option = {

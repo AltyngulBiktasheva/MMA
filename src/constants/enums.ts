@@ -1,44 +1,45 @@
 import {SelectValue} from '../types/types.ts';
 
 export const roomType: SelectValue[] = [
-    { value: 0, label: 'Не выбрано' },
-    { value: 1, label: 'Мультимедийная' },
-    { value: 2, label: 'Компьютерный класс' },
-    { value: 3, label: 'Специализированная' },
-    { value: 4, label: 'Смешанная' },
+    { value: 'Unspecified', label: 'Не выбрано' },
+    { value: 'Multimedia', label: 'Мультимедийная' },
+    { value: 'Computer', label: 'Компьютерный класс' },
+    { value: 'Special', label: 'Специализированная' },
+    { value: 'Mixed', label: 'Смешанная' },
 ];
 export const roomLayout: SelectValue[] = [
-    { value: 0, label: 'Не выбрано' },
-    { value: 1, label: 'Плоская' },
-    { value: 2, label: 'Амфитеатр' },
+    { value: 'Unspecified', label: 'Не выбрано' },
+    { value: 'Flat', label: 'Плоская' },
+    { value: 'Amphitheater', label: 'Амфитеатр' },
 ];
 export const roomNetType: SelectValue[] = [
-    { value: 0, label: 'Не выбрано' },
-    { value: 1, label: 'Проводная' },
-    { value: 2, label: 'Беспроводная' },
-    { value: 3, label: 'Проводная и беспроводная' },
+    { value: 'Unspecified', label: 'Не выбрано' },
+    { value: 'None', label: 'Отсутствует' },
+    { value: 'Wired', label: 'Проводная' },
+    { value: 'Wireless', label: 'Беспроводная' },
+    { value: 'WiredAndWireless', label: 'Проводная и беспроводная' },
 ];
 export const hasConditioning: SelectValue[] = [
-    { value: 0, label: 'Не выбрано' },
-    { value: 1, label: 'Есть кондиционер' },
-    { value: 2, label: 'Нет кондиционера' },
+    { value: 'Unspecified', label: 'Не выбрано' },
+    { value: 'True', label: 'Есть кондиционер' },
+    { value: 'False', label: 'Нет кондиционера' },
 ];
 export const roomStatus: SelectValue[] = [
-    { value: 0, label: 'Не выбрано' },
-    { value: 1, label: 'Готова' },
-    { value: 2, label: 'Частично готова' },
-    { value: 3, label: 'Ничего не работает' },
+    { value: 'Unspecified', label: 'Не выбрано' },
+    { value: 'Ready', label: 'Готова' },
+    { value: 'PartiallyReady', label: 'Частично готова' },
+    { value: 'Malfunction', label: 'Ничего не работает' },
 ];
 
 export const equipmentStatus: SelectValue[] = [
-    { value: 0, label: 'Не выбрано' },
-    { value: 1, label: 'Исправно' },
-    { value: 2, label: 'Неисправно' },
-    { value: 3, label: 'Сообщение об ошибке' },
+    { value: 'Unspecified', label: 'Не выбрано' },
+    { value: 'Ok', label: 'Исправно' },
+    { value: 'Malfunction', label: 'Неисправно' },
+    { value: 'Error', label: 'Сообщение об ошибке' },
 ];
 
 export const bookingFrequency: SelectValue[] = [
-    { value: 0, label: 'Не выбрано' },
-    { value: 1, label: 'Ежедневно' },
-    { value: 2, label: 'Еженедельно' },
+    { value: 'Undefined', label: 'Не выбрано' },
+    { value: 'Everyday', label: 'Ежедневно' },
+    { value: 'Weekly', label: 'Еженедельно' },
 ];

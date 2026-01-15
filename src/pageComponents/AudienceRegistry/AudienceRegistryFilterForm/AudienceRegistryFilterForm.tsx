@@ -1,192 +1,109 @@
 import {FilterForm} from "../../../components/FilterForm/FilterForm.tsx";
 import {FilterFormGroup} from "../../../components/FilterForm/FilterFormGroup/FilterFormGroup.tsx";
 import {FC, useState} from "react";
-import {Button, Select, SearchSelect, InputNumber, Calendar} from "urfu-ui-kit-react";
+import {Button, Select, Multiselect, InputNumber, Calendar, InputText} from "urfu-ui-kit-react";
 import {Nullable, SelectValue} from "../../../types/types.ts";
+import {RoomsFilterModel} from "../../../types/apiTypes.ts";
+import {hasConditioning, roomLayout, roomNetType, roomStatus, roomType} from "../../../constants/enums.ts";
+import {mapFiltersToRoomsFilterModel} from "./utils.ts";
 
-const audienceType = [
-    {
-        value: 0,
-        label: 'Не выбрано'
-    },
-    {
-        value: 1,
-        label: 'AudienceType1'
-    },
-    {
-        value: 2,
-        label: 'AudienceType2'
-    },
-    {
-        value: 3,
-        label: 'AudienceType3'
-    }
-];
-const audiencePlanning = [
-    {
-        value: 0,
-        label: 'Не выбрано'
-    },
-    {
-        value: 1,
-        label: 'AudiencePlanning1'
-    },
-    {
-        value: 2,
-        label: 'AudiencePlanning2'
-    },
-    {
-        value: 3,
-        label: 'AudiencePlanning3'
-    }
-];
-const network = [
-    {
-        value: 0,
-        label: 'Не выбрано'
-    },
-    {
-        value: 1,
-        label: 'Проводная'
-    },
-    {
-        value: 2,
-        label: 'Беспроводная'
-    },
-    {
-        value: 3,
-        label: 'Проводная и беспроводная'
-    },
-];
-const conditioner = [
-    {
-        value: 0,
-        label: 'Не выбрано'
-    },
-    {
-        value: 1,
-        label: 'Есть кондиционер'
-    },
-    {
-        value: 2,
-        label: 'Нет кондиционера'
-    }
-];
-const owner = [
-    {
-        value: 0,
-        label: 'Не выбрано'
-    },
-    {
-        value: 1,
-        label: 'Owner1'
-    },
-    {
-        value: 2,
-        label: 'Owner2'
-    }
-];
-const readyState = [
-    {
-        value: 0,
-        label: 'Не выбрано'
-    },
-    {
-        value: 1,
-        label: 'Готов'
-    },
-    {
-        value: 2,
-        label: 'Не готов'
-    }
-];
-const operationDepartment = [
-    {
-        value: 0,
-        label: 'Не выбран'
-    },
-    {
-        value: 1,
-        label: 'Операторская 1',
-    },
-    {
-        value: 2,
-        label: 'Операторская 2',
-    },
-];
-
-type FilterFormType = {
-    audienceType: Nullable<SelectValue>;
-    audiencePlanning: Nullable<SelectValue>;
-    network: Nullable<SelectValue>;
-    conditioner: Nullable<SelectValue>;
-    owner: Nullable<SelectValue>;
-    readyState: Nullable<SelectValue>;
-    operationDepartment: Nullable<SelectValue>;
-    capacity: Nullable<number>;
-    capacityWithPC: Nullable<number>;
-    readinessPeriod: Nullable<string>;
+export type FilterType = {
+    name: Nullable<string>;
+    description: Nullable<string>;
+    roomTypes: Nullable<SelectValue[]>;
+    roomLayout: Nullable<SelectValue[]>;
+    seats: Nullable<number>;
+    computerSeats: Nullable<number>;
+    netTypes: Nullable<SelectValue[]>;
+    conditioning: Nullable<SelectValue>;
+    operatorDepartments: Nullable<number[]>;
+    operator: Nullable<string>;
+    owner: Nullable<string>;
+    roomStatuses: Nullable<SelectValue[]>;
+    // Дата в формате YYYY-MM-DDT
+    fixDeadline: Nullable<string>;
 }
 
-type FilterFormKey = keyof FilterFormType;
+type FilterFormKey = keyof FilterType;
 
-export const AudienceRegistryFilterForm: FC = () => {
-    const [selectedFilters, setSelectedFilters] = useState<FilterFormType>({
-        audienceType: null,
-        audiencePlanning: null,
-        network: null,
-        conditioner: null,
-        owner: null,
-        readyState: null,
-        operationDepartment: null,
-        capacity: null,
-        capacityWithPC: null,
-        readinessPeriod: null,
-    });
+const defaultFilterForm: FilterType = {
+    name: null,
+    description: null,
+    roomTypes: null,
+    roomLayout: null,
+    seats: null,
+    computerSeats: null,
+    netTypes: null,
+    conditioning: null,
+    operatorDepartments: null,
+    operator: null,
+    owner: null,
+    roomStatuses: null,
+    fixDeadline: null,
+}
 
-    const handleFilterValueChange = (newValue: SelectValue | number | string, key: FilterFormKey) => {
-        setSelectedFilters((prevState) => ({...prevState, [key]: newValue}));
+interface AudienceRegistryFilterFormProps {
+    setFilters: (filters: Nullable<RoomsFilterModel>) => void;
+}
+
+export const AudienceRegistryFilterForm: FC<AudienceRegistryFilterFormProps> = ({setFilters}) => {
+    const [selectedFilters, setSelectedFilters] = useState<FilterType>(defaultFilterForm);
+
+    const handleFiltersChange = (key: FilterFormKey, value: Nullable<string | number | SelectValue | SelectValue[]>) => {
+        setSelectedFilters((prevState) => ({...prevState, [key]: value}));
+    }
+
+    const handleFiltersSave = () => {
+        console.log(selectedFilters)
+        const preparedFilters = mapFiltersToRoomsFilterModel(selectedFilters);
+        console.log(preparedFilters);
+        setFilters(preparedFilters);
+    };
+
+    const handleFiltersClear = () => {
+        setSelectedFilters(defaultFilterForm);
+        setFilters(null);
     }
 
     const getPlaceholder = (key: FilterFormKey) => {
-        if (selectedFilters[key] && (key === 'capacity' || key === 'capacityWithPC' || key === 'readinessPeriod')) {
-            return selectedFilters[key];
-        }
-
-        if (selectedFilters[key]) {
-            const selectValue = selectedFilters[key] as SelectValue;
-            return selectValue.label;
-        }
-
         switch (key) {
-            case 'audienceType': {
+            case 'name': {
+                return 'Название аудитории'
+            }
+            case 'description': {
+                return 'Описание аудитории'
+            }
+            case 'roomTypes': {
                 return 'Тип аудитории'
             }
-            case "audiencePlanning": {
-                return 'Планировка'
+            case 'roomLayout': {
+                return 'Планировка аудитории'
             }
-            case "network": {
+            case 'netTypes': {
                 return 'Сеть'
             }
-            case "conditioner": {
+            case 'conditioning': {
                 return 'Кондиционер'
             }
             case "owner": {
                 return 'Владелец'
             }
-            case "capacity": {
+            case 'seats': {
                 return 'Вместимость'
             }
-            case "capacityWithPC": {
+            case 'computerSeats': {
                 return 'Вместимость с ПК'
             }
-            case "readyState": {
+            case 'roomStatuses': {
                 return 'Степень готовности'
             }
-            case "operationDepartment": {
+            case 'operatorDepartments': {
                 return 'Операторские'
             }
-            case "readinessPeriod": {
+            case 'operator': {
+                return 'Операторы'
+            }
+            case 'fixDeadline': {
                 return 'Крайний срок готовности'
             }
             default: {
@@ -194,26 +111,96 @@ export const AudienceRegistryFilterForm: FC = () => {
             }
         }
     }
-    
+
     return (
         <FilterForm>
-            <FilterFormGroup>
-                <Select options={audienceType} placeholder={getPlaceholder('audienceType')} className={'filterInputs'} onChange={(e: SelectValue) => {console.log(e);handleFilterValueChange(e, "audienceType")}}/>
-                <Select options={audiencePlanning} placeholder={getPlaceholder("audiencePlanning")} className={'filterInputs'} onChange={(e: SelectValue) => handleFilterValueChange(e, "audiencePlanning")}/>
-                <Select options={network} placeholder={getPlaceholder("network")} className={'filterInputs'} onChange={(e: SelectValue) => handleFilterValueChange(e, "network")}/>
-                <Select options={conditioner} placeholder={getPlaceholder('conditioner')} className={'filterInputs'} onChange={(e: SelectValue) => handleFilterValueChange(e, "conditioner")}/>
-                <Select options={owner} placeholder={getPlaceholder('owner')} className={'filterInputs'}  onChange={(e: SelectValue) => handleFilterValueChange(e, "owner")}/>
-                <InputNumber id={'1'} placeholder={getPlaceholder('capacity')} className={'filterInputs'} onChange={(e: SelectValue) => handleFilterValueChange(e, "capacity")}/>
-                <InputNumber id={'2'} placeholder={getPlaceholder('capacityWithPC')} className={'filterInputs'} onChange={(e: SelectValue) => handleFilterValueChange(e, "capacityWithPC")}/>
-                <Select options={readyState} placeholder={getPlaceholder('readyState')} className={'filterInputs'} onChange={(e: SelectValue) => handleFilterValueChange(e, "readyState")}/>
-                <SearchSelect options={operationDepartment} placeholder={getPlaceholder("operationDepartment")} className={'filterInputs'} onChange={(e: SelectValue) => handleFilterValueChange(e, "operationDepartment")}/>
-                <Calendar placeholder={getPlaceholder('readinessPeriod')} className={'filterInputs'} onChange={(e: SelectValue) => handleFilterValueChange(e, "readinessPeriod")} styleInputContainer={{zIndex: '1000'}} minWidth={'calc((100% - 16px * 2) / 3)'}/>
+            <FilterFormGroup ignoreJustifyContent>
+                <InputText
+                    value={selectedFilters?.name || ''}
+                    placeholder={getPlaceholder('name')}
+                    className={'filterInputs'}
+                    onChange={(e: any) => handleFiltersChange('name', e.target.value)}
+                />
+                <InputText
+                    value={selectedFilters?.description || ''}
+                    placeholder={getPlaceholder('description')}
+                    className={'filterInputs'}
+                    onChange={(e: any) => handleFiltersChange('description', e.target.value)}
+                />
+                <Multiselect
+                    values={selectedFilters?.roomTypes || []}
+                    options={roomType}
+                    placeholder={getPlaceholder('roomTypes')}
+                    className={'filterInputs'}
+                    setValues={(e: SelectValue) => handleFiltersChange('roomTypes', e)}/>
+                <Multiselect
+                    values={selectedFilters?.roomLayout || []}
+                    options={roomLayout}
+                    placeholder={getPlaceholder('roomLayout')}
+                    className={'filterInputs'}
+                    setValues={(e: SelectValue) => handleFiltersChange('roomLayout', e)}/>
+                <Multiselect
+                    values={selectedFilters?.netTypes || []}
+                    options={roomNetType}
+                    placeholder={getPlaceholder("netTypes")}
+                    className={'filterInputs'}
+                    setValues={(e: SelectValue) => handleFiltersChange('netTypes', e)}/>
+                <Select
+                    value={selectedFilters?.conditioning || null}
+                    options={hasConditioning}
+                    placeholder={getPlaceholder('conditioning')}
+                    className={'filterInputs'}
+                    onChange={(e: SelectValue) => handleFiltersChange('conditioning', e)}/>
+                <Select
+                    value={selectedFilters?.owner || null}
+                    options={[]}
+                    placeholder={getPlaceholder('owner')}
+                    className={'filterInputs'}
+                    onChange={(e: SelectValue) => handleFiltersChange('owner', e)}/>
+                <InputNumber
+                    id={'1'}
+                    value={selectedFilters?.seats || null}
+                    placeholder={getPlaceholder('seats')}
+                    className={'filterInputs'}
+                    onChange={(e: any) => handleFiltersChange('seats', e.target.value)}/>
+                <InputNumber
+                    id={'2'}
+                    value={selectedFilters?.computerSeats || null}
+                    placeholder={getPlaceholder('computerSeats')}
+                    className={'filterInputs'}
+                    onChange={(e: any) => handleFiltersChange('computerSeats', e.target.value)}/>
+                <Multiselect
+                    values={selectedFilters?.roomStatuses || []}
+                    options={roomStatus}
+                    placeholder={getPlaceholder('roomStatuses')}
+                    className={'filterInputs'}
+                    setValues={(e: SelectValue) => handleFiltersChange('roomStatuses', e)}/>
+                <Multiselect
+                    values={selectedFilters?.operatorDepartments || []}
+                    options={[]}
+                    placeholder={getPlaceholder('operatorDepartments')}
+                    isSearchable
+                    className={'filterInputs'}
+                    setValues={(e: SelectValue) => handleFiltersChange('operatorDepartments', e)}/>
+                <InputText
+                    value={selectedFilters?.operator || ''}
+                    placeholder={getPlaceholder('operator')}
+                    className={'filterInputs'}
+                    onChange={(e: any) => handleFiltersChange('operator', e.target.value)}
+                />
+                <Calendar
+                    selected={selectedFilters.fixDeadline || null}
+                    placeholder={getPlaceholder('fixDeadline')}
+                    className={'filterInputs'}
+                    onChange={(e: string) => {console.log(e);handleFiltersChange('fixDeadline', e)}}
+                    styleInputContainer={{zIndex: '2'}}
+                    minWidth={'calc((100% - 16px * 2) / 3)'}/>
             </FilterFormGroup>
 
             <FilterFormGroup gap={'24px'} ignoreJustifyContent>
-                <Button size={'small'} variant="outline">Сохранить</Button>
-                <Button size={'small'} variant="danger-outline">Сбросить</Button>
+                <Button size={'small'} variant="outline" onClick={handleFiltersSave}>Сохранить</Button>
+                <Button size={'small'} variant="danger-outline" onClick={handleFiltersClear}>Сбросить</Button>
             </FilterFormGroup>
         </FilterForm>
     )
-}
+};
