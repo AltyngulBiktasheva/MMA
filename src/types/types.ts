@@ -5,4 +5,10 @@ export type SelectValue = {
     value: number;
 }
 
+export type Option = {
+    id: string;
+    parentId: Nullable<string>;
+    title: string;
+}
+
 export type Nullable<T> = T | null;

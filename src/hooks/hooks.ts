@@ -7,6 +7,8 @@ import {
     BookingRequestModel,
     JsonPatchDocumentOfPatchBookingRequestModel,
     AutocompleteEventHostResponseModel,
+    GetFreeRoomsRequest,
+    FreeRoomInfo,
 
     // Equipment Types
     GetEquipmentTypesModel,
@@ -215,12 +217,28 @@ export function useBookingRequests() {
         }
     }, []);
 
+    const getAvailableForBookingRooms = useCallback(async (model: GetFreeRoomsRequest): Promise<FreeRoomInfo[]> => {
+        setLoading(true);
+        setError(null);
+        try {
+            const response = await axiosApiClient.getAvailableForBookingRooms(model);
+            setLoading(false);
+            return response;
+        } catch (err: any) {
+            const errorMessage = err.response?.data?.message || err.message || 'Unknown error';
+            setError(errorMessage);
+            setLoading(false);
+            throw err;
+        }
+    }, []);
+
     return {
         getBookingRequests,
         createBookingRequest,
         getBookingRequest,
         updateBookingRequest,
         autocompleteEventHost,
+        getAvailableForBookingRooms,
         loading,
         error,
     };

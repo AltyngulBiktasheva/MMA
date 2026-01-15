@@ -110,6 +110,17 @@ export interface CreateBookingRequestModel {
     bookingScheduleStatus: BookingScheduleStatus | null;
 }
 
+export interface GetFreeRoomsRequest {
+    date: string;
+    beginTime: string;
+    endTime: string;
+}
+
+export interface FreeRoomInfo {
+    id: number;
+    title: string;
+}
+
 // Equipment Types
 export interface EquipmentParameterDescriptorModel {
     name: string;

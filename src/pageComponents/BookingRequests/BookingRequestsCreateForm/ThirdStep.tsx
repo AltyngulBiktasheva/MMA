@@ -1,4 +1,4 @@
-import {FC, useState} from "react";
+import {FC, useEffect, useState} from "react";
 import {Button, Modal, InputText, Calendar, Select, InputNumber} from 'urfu-ui-kit-react';
 import {FormField} from "../../../components/Form/FormField/FormField.tsx";
 import {Table} from "../../../components/Table/Table.tsx";
@@ -9,6 +9,8 @@ import {Form} from "../../../components/Form/Form.tsx";
 import {FormFieldsGroup} from "../../../components/Form/FormFieldsGroup/FormFieldsGroup.tsx";
 import {SelectValue} from '../../../types/types.ts';
 import {bookingFrequency, roomNetType, roomStatus, roomType} from '../../../constants/enums.ts';
+import {useBookingRequests} from '../../../hooks/hooks.ts';
+import {FreeRoomInfo} from '../../../types/apiTypes.ts';
 
 const TABLE_HEADERS: TableHeaderType[] = [
     {
@@ -106,7 +108,8 @@ type Audience = {
 }
 
 export const ThirdStep: FC = () => {
-    const [audiences, setAudiences] = useState<Audience[]>([]);
+    const [availableRooms, setAvailableRooms] = useState<FreeRoomInfo[]>([]);
+    const [selectedRooms, setSelectedRooms] = useState<FreeRoomInfo[]>([]);
 
     const [modalShown, setModalShown] = useState(false);
 
@@ -128,8 +131,8 @@ export const ThirdStep: FC = () => {
         setModalShown(false);
     }
 
-    const handleDeleteAudinece = (name: string) => {
-        setAudiences((prevState) => prevState.filter((audience) => audience.name !== name));
+    const handleDeleteRoom = (name: string) => {
+        setAvailableRooms((prevState) => prevState.filter((room) => room.title !== name));
     };
 
     const handleDateChange = (date: any) => {
@@ -160,6 +163,39 @@ export const ThirdStep: FC = () => {
         setCurrentStatusOption(item);
     }
 
+    function validateTime(timeStr: string): boolean {
+        const timeRegex = /^([01]\d|2[0-3]):([0-5]\d)$/;
+
+        if (!timeRegex.test(timeStr)) {
+            return false;
+        }
+
+        const [hours, minutes] = timeStr.split(':').map(Number);
+
+        return !(hours < 0 || hours > 23 || minutes < 0 || minutes > 59);
+    }
+
+    const {
+        getAvailableForBookingRooms,
+    } = useBookingRequests();
+
+    useEffect(() => {
+        const fetchAvailableRooms = async () => {
+            const availableRooms = await getAvailableForBookingRooms({
+                date: currentDate.toISOString().slice(0, 10),
+                beginTime: currentBeginTime!,
+                endTime: currentEndTime!
+            });
+
+            setAvailableRooms(availableRooms);
+        };
+
+        if (currentDate && currentBeginTime && currentEndTime &&
+            validateTime(currentBeginTime) && validateTime(currentEndTime)) {
+            fetchAvailableRooms();
+        }
+    }, [currentDate, currentBeginTime, currentEndTime]);
+
     return (
         <>
             <FormField fieldName={''}>
@@ -167,18 +203,18 @@ export const ThirdStep: FC = () => {
             </FormField>
 
             <Table headers={headers}>
-                {audiences.length !== 0
-                    && audiences.map((audience, index) => (
+                {selectedRooms.length !== 0
+                    && selectedRooms.map((room, index) => (
                         <TableRow>
                             <TableColumn content={index + 1} className={'num'} sticky/>
-                            <TableColumn content={audience.name} className={'width150'} sticky/>
-                            <TableColumn content={audience.date} className={'width120'} sticky/>
-                            <TableColumn content={audience.type} className={'width120'} sticky/>
-                            <TableColumn content={audience.capacity} className={'width100'} sticky/>
-                            <TableColumn content={audience.capacityPC} className={'width100'} sticky/>
-                            <TableColumn content={audience.operatorRoom} className={'width150'} sticky/>
-                            <TableColumn content={audience.readiness} className={'width120'} sticky/>
-                            <TableColumn className={'cross'} onClick={() => handleDeleteAudinece(audience.name)} sticky>
+                            <TableColumn content={room.title} className={'width150'} sticky/>
+                            <TableColumn content={room.title} className={'width120'} sticky/>
+                            <TableColumn content={room.title} className={'width120'} sticky/>
+                            <TableColumn content={room.title} className={'width100'} sticky/>
+                            <TableColumn content={room.title} className={'width100'} sticky/>
+                            <TableColumn content={room.title} className={'width150'} sticky/>
+                            <TableColumn content={room.title} className={'width120'} sticky/>
+                            <TableColumn className={'cross'} onClick={() => handleDeleteRoom(room.title)} sticky>
                                 <i className="u-icon icon-cross clr-red-60"></i>
                             </TableColumn>
                         </TableRow>
@@ -225,7 +261,16 @@ export const ThirdStep: FC = () => {
                     </FormFieldsGroup>
 
                     <Table headers={modalHeaders}>
-                        {null}
+                        {availableRooms.length !== 0
+                            && availableRooms.slice(0, 3).map((room, index) => (
+                                <TableRow>
+                                    <TableColumn content={index + 1} className={'num'} sticky/>
+                                    <TableColumn content={room.title} className={'width150'} sticky/>
+                                    <TableColumn content={room.title} className={'width120'} sticky/>
+                                    <TableColumn content={room.title} className={'width120'} sticky/>
+                                </TableRow>
+                            ))
+                        }
                     </Table>
                 </Form>
             </Modal>

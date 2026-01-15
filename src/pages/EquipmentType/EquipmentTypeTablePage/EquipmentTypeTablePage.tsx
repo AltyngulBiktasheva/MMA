@@ -5,7 +5,7 @@ import {PaginationBar} from "../../../components/PaginationBar/PaginationBar";
 import {CurrentPage} from "../../../types/types";
 import {EquipmentTypeTable} from "./EquipmentTypeTable";
 import {useEquipmentTypes} from '../../../hooks/hooks.ts';
-import {EquipmentTypesResponseModel} from '../../../types/apiTypes.ts';
+import {EquipmentTypesFilterModel, EquipmentTypesResponseModel} from '../../../types/apiTypes.ts';
 
 interface EquipmentTypeTablePageProps {
     setCurrentPage: (page: CurrentPage) => void;
@@ -14,8 +14,9 @@ interface EquipmentTypeTablePageProps {
 export const EquipmentTypeTablePage: FC<EquipmentTypeTablePageProps> = ({setCurrentPage}) => {
     const [currentPage, setCurrentPageNumber] = useState(1);
     const [currentBatchSize, setCurrentBatchSize] = useState(20);
-    const [equipmentTypes, setEquipmentTypes] = useState<EquipmentTypesResponseModel | null>(null);
     const [afterEquipmentTypeId, setAfterEquipmentTypeId] = useState<number | string>(0);
+    const [currentFilter, setCurrentFilter] = useState<EquipmentTypesFilterModel | null>(null);
+    const [equipmentTypes, setEquipmentTypes] = useState<EquipmentTypesResponseModel | null>(null);
 
     const totalCount = 59;
 
@@ -23,8 +24,8 @@ export const EquipmentTypeTablePage: FC<EquipmentTypeTablePageProps> = ({setCurr
         setCurrentPage('createFormPage');
     }
 
-    const handleSearchValueChange = () => {
-
+    const handleSearchValueChange = (item: string) => {
+        setCurrentFilter({ name: { value: item, sortDirection: 'None' } });
     }
 
     const {
@@ -33,11 +34,14 @@ export const EquipmentTypeTablePage: FC<EquipmentTypeTablePageProps> = ({setCurr
 
     useEffect(() => {
         const fetchEquipmentTypes = async () => {
+            if (currentFilter?.name?.value.length < 3) {
+                return;
+            }
             const equipmentTypes = await getEquipmentTypes({
                 page: currentPage,
                 pageSize: currentBatchSize,
                 afterEquipmentTypeId: afterEquipmentTypeId,
-                filter: null
+                filter: currentFilter,
             });
 
             setEquipmentTypes(equipmentTypes);
@@ -47,18 +51,12 @@ export const EquipmentTypeTablePage: FC<EquipmentTypeTablePageProps> = ({setCurr
         };
 
         fetchEquipmentTypes();
-
-        return () => {};
-    }, [currentPage, currentBatchSize, afterEquipmentTypeId, getEquipmentTypes]);
-
-    useEffect(() => {
-        console.log(equipmentTypes);
-    }, [equipmentTypes]);
+    }, [currentPage, currentBatchSize, afterEquipmentTypeId, currentFilter, getEquipmentTypes]);
 
     return (
         <div className={'audienceRegistryWrap'}>
             <ActionBar onAddClick={handleAddEquipmentType} onExportClick={() => {}} display={'left'}>
-                <Search onChange={handleSearchValueChange} placeholder={'Введите название типа'} className={'width300'}/>
+                <Search onChange={(e: any) => handleSearchValueChange(e.target.value)} placeholder={'Введите название типа'} value={currentFilter?.name?.value} className={'width300'}/>
             </ActionBar>
             <EquipmentTypeTable equipmentTypes={equipmentTypes}/>
             <PaginationBar

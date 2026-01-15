@@ -8,7 +8,11 @@ import {
     OperatorDepartmentTablePageFilterForm
 } from "../../../pageComponents/OperatorDepartmentTablePageFilterForm/OperatorDepartmentTablePageFilterForm.tsx";
 import {useOperatorDepartments} from '../../../hooks/hooks.ts';
-import {OperatorDepartmentsResponseModel} from '../../../types/apiTypes.ts';
+import {
+    EquipmentSchemasFilterModel,
+    OperatorDepartmentsFilterModel,
+    OperatorDepartmentsResponseModel
+} from '../../../types/apiTypes.ts';
 
 interface AdministrationOperatorDepartmentTablePageProps {
     setCurrentPage: (page: CurrentPage) => void;
@@ -19,8 +23,9 @@ export const AdministrationOperatorDepartmentTablePage: FC<AdministrationOperato
 
     const [currentPage, setCurrentPageNumber] = useState(1);
     const [currentBatchSize, setCurrentBatchSize] = useState(20);
-    const [operatorDepartments, setOperatorDepartments] = useState<OperatorDepartmentsResponseModel | null>(null);
     const [afterOperatorDepartmentId, setAfterOperatorDepartmentId] = useState<number | string>(0);
+    const [currentFilter, setCurrentFilter] = useState<OperatorDepartmentsFilterModel | null>(null);
+    const [operatorDepartments, setOperatorDepartments] = useState<OperatorDepartmentsResponseModel | null>(null);
 
     const totalCount = 59;
 
@@ -42,7 +47,7 @@ export const AdministrationOperatorDepartmentTablePage: FC<AdministrationOperato
                 page: currentPage,
                 pageSize: currentBatchSize,
                 afterOperatorDepartmentId: afterOperatorDepartmentId,
-                filter: null
+                filter: currentFilter,
             });
 
             // Если id string и не число, то не заработает
@@ -57,7 +62,11 @@ export const AdministrationOperatorDepartmentTablePage: FC<AdministrationOperato
         fetchOperatorDepartments();
 
         return () => {};
-    }, [currentPage, currentBatchSize, afterOperatorDepartmentId, getOperatorDepartments]);
+    }, [currentPage, currentBatchSize, afterOperatorDepartmentId, currentFilter, getOperatorDepartments]);
+
+    const handleFiltersChange = (item: EquipmentSchemasFilterModel) => {
+        setCurrentFilter(item);
+    }
 
     return (
         <div className={'audienceRegistryWrap'}>
@@ -66,7 +75,7 @@ export const AdministrationOperatorDepartmentTablePage: FC<AdministrationOperato
                 onExportClick={() => {}}
                 onFilterClick={handleOnFilterClick}
                 isShowFilterForm={isFilterShown}
-                filterForm={<OperatorDepartmentTablePageFilterForm/>}
+                filterForm={<OperatorDepartmentTablePageFilterForm onFilterFormSave={handleFiltersChange}/>}
             />
             <AdministrationOperatorDepartmentTable operatorDepartments={operatorDepartments}/>
             <PaginationBar

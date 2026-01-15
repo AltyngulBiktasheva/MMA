@@ -14,21 +14,6 @@ import {useAttachments, useRooms} from '../../../hooks/hooks.ts';
 import {CurrentPage, SelectValue} from "../../../types/types.ts";
 import {hasConditioning, roomLayout, roomNetType, roomStatus, roomType} from '../../../constants/enums.ts';
 
-const owner = [
-    {
-        value: 0,
-        label: 'Не выбрано'
-    },
-    {
-        value: 1,
-        label: 'Owner1'
-    },
-    {
-        value: 2,
-        label: 'Owner2'
-    }
-];
-
 interface AudienceRegistryCreateFormProps {
     setCurrentPage: (page: CurrentPage) => void;
 }
@@ -55,28 +40,9 @@ export const AudienceRegistryCreateForm: FC<AudienceRegistryCreateFormProps> = (
     const [currentPdfRoomSchemeFile, setCurrentPdfRoomSchemeFile] = useState<FileDescriptorModel | null>(null);
     const [currentPhotoFile, setCurrentPhotoFile] = useState<FileDescriptorModel | null>(null);
 
-    // const [owners, setOwners] = useState<Owner[]>([]);
-
-    // const {
-    //     getOwners,
-    // } = useOwners();
-
     const {
         uploadAttachment,
     } = useAttachments();
-
-    useEffect(() => {
-        // const fetchOwners = async () => {
-        //     const owners = await getOwners({});
-        //     setOwners(owners);
-        // };
-        //
-        // fetchOwners();
-
-        return () => {};
-    }, [
-        // getOwners
-    ]);
 
     const getCurrentFormTypeForSelect = () => {
         // return formType.find((type) => type.label === currentFormType);
@@ -124,14 +90,6 @@ export const AudienceRegistryCreateForm: FC<AudienceRegistryCreateFormProps> = (
                 setCurrentRoomLayout('Amphitheater');
                 break;
         }
-    }
-
-    const handleSeatsChange = (item: number | string | null) => {
-        setCurrentSeats(item);
-    }
-
-    const handleComputerSeatsChange = (item: number | string | null) => {
-        setCurrentComputerSeats(item);
     }
 
     const handlePdfRoomSchemeFileChange = () => {
@@ -211,6 +169,13 @@ export const AudienceRegistryCreateForm: FC<AudienceRegistryCreateFormProps> = (
     } = useRooms();
 
     const handleSaveButtonClick = async () => {
+        setCurrentSeats(document.getElementById('seats').value);
+        setCurrentComputerSeats(document.getElementById('computerSeats').value);
+
+        if (currentSeats === '' || currentComputerSeats === '') {
+            return;
+        }
+
         await createRoom({
             name: currentName,
             description: currentDescription,
@@ -226,7 +191,7 @@ export const AudienceRegistryCreateForm: FC<AudienceRegistryCreateFormProps> = (
             roomStatus: currentRoomStatus,
             comment: currentComment,
             fixDeadline: currentFixDeadline?.toISOString(),
-            allowBooking: currentAllowBooking,
+            allowBooking: !currentAllowBooking,
         });
     }
 
@@ -252,11 +217,11 @@ export const AudienceRegistryCreateForm: FC<AudienceRegistryCreateFormProps> = (
 
             <FormFieldsGroup>
                 <FormField fieldName={'Вместимость'}>
-                    <InputNumber id={'seats'} placeholder={'Укажите количество мест'} onChange={(e: any) => handleSeatsChange(e.target.value)} minWidth={'calc((100% - 32px) / 2)'}/>
+                    <InputNumber id={'seats'} placeholder={'Укажите количество мест'} min={0} minWidth={'calc((100% - 32px) / 2)'}/>
                 </FormField>
 
                 <FormField fieldName={'Вместимость с ПК'}>
-                    <InputNumber id={'computerSeats'} placeholder={'Укажите количество мест с ПК'} onChange={(e: any) => handleComputerSeatsChange(e.target.value)} minWidth={'calc((100% - 32px) / 2)'}/>
+                    <InputNumber id={'computerSeats'} placeholder={'Укажите количество мест с ПК'} min={0} minWidth={'calc((100% - 32px) / 2)'}/>
                 </FormField>
             </FormFieldsGroup>
 
@@ -284,7 +249,7 @@ export const AudienceRegistryCreateForm: FC<AudienceRegistryCreateFormProps> = (
                 </FormField>
 
                 <FormField fieldName={'Крайний срок исправлений'}>
-                    <Calendar placeholder={'Выберите крайний срок исправлений'} onChange={handleFixDeadlineChange} minWidth={'calc((100% - 32px) / 2)'}/>
+                    <Calendar placeholder={'Выберите крайний срок исправлений'} onChange={handleFixDeadlineChange} selected={currentFixDeadline}minWidth={'calc((100% - 32px) / 2)'}/>
                 </FormField>
             </FormFieldsGroup>
 

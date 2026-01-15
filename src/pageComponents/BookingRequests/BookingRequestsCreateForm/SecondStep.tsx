@@ -1,7 +1,7 @@
 import {FC, useEffect, useState} from "react";
 import {Radio, Message, TreeView, SearchSelect} from 'urfu-ui-kit-react';
 import {FormField} from "../../../components/Form/FormField/FormField.tsx";
-import {Nullable, SelectValue} from "../../../types/types.ts";
+import {Nullable, Option, SelectValue} from "../../../types/types.ts";
 import {useDispatch, useSelector} from 'react-redux';
 import {RootState} from '../../../store';
 import {
@@ -11,12 +11,6 @@ import {
 } from '../../../store/actions.ts';
 import {InstituteDepartmentResponseDto, LkEmployeeDto, RoomEventCoordinatorType} from '../../../types/apiTypes.ts';
 import {useInstituteCoordinators} from '../../../hooks/hooks.ts';
-
-type Option = {
-    id: string;
-    parentId: Nullable<string>;
-    title: string;
-}
 
 type SelectedRadioType = 'Scientific' | 'Student' | 'Other';
 

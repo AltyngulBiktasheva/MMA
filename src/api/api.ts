@@ -7,6 +7,8 @@ import {
     BookingRequestModel,
     JsonPatchDocumentOfPatchBookingRequestModel,
     AutocompleteEventHostResponseModel,
+    GetFreeRoomsRequest,
+    FreeRoomInfo,
 
     // Equipment Types
     GetEquipmentTypesModel,
@@ -158,6 +160,11 @@ class AxiosApiClient {
         const response = await this.axiosInstance.get<AutocompleteEventHostResponseModel[]>('/booking-requests/autocomplete', {
             params: { name },
         });
+        return response.data;
+    }
+
+    async getAvailableForBookingRooms(model: GetFreeRoomsRequest): Promise<FreeRoomInfo[]> {
+        const response = await this.axiosInstance.post('/booking-requests/available', model);
         return response.data;
     }
 

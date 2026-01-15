@@ -34,12 +34,16 @@ export const Form: FC<FormProps> = ({formHeader, children, path, step, setStep, 
         setCurrentPage && setCurrentPage('tablePage');
     }
 
+    const handleExitClick = () => {
+        setCurrentPage && setCurrentPage('tablePage');
+    }
+
     const getButtons = () => {
         if (!step || !lastStep || !setStep) {
             return (
                 <div className={'formButtons'}>
                     <Button size={'small'} onClick={handleSaveClick}>Сохранить</Button>
-                    <Button size={'small'} variant={'danger-outline'}>Сбросить</Button>
+                    <Button size={'small'} onClick={handleExitClick} variant={'danger-outline'}>Сбросить</Button>
                 </div>
             );
         }

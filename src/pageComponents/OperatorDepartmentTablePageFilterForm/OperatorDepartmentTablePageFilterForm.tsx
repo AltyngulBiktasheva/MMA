@@ -1,80 +1,55 @@
 import {FC, useState} from "react";
-import {Button, Multiselect} from "urfu-ui-kit-react";
+import {Button, Search} from "urfu-ui-kit-react";
 import {FilterForm} from "../../components/FilterForm/FilterForm.tsx";
 import {FilterFormGroup} from "../../components/FilterForm/FilterFormGroup/FilterFormGroup.tsx";
-import {SelectValue} from "../../types/types.ts";
+import {Nullable} from "../../types/types.ts";
+import {OperatorDepartmentsFilterModel} from '../../types/apiTypes.ts';
 
-const someOptions = [
-    {
-        label: 'Первый вариант',
-        value: 1
-    },
-    {
-        label: 'Второй вариант',
-        value: 2
-    },
-    {
-        label: 'Третий вариант',
-        value: 3
-    },
-    {
-        label: 'Четвертый вариант',
-        value: 4
-    },
-    {
-        label: 'Пятый вариант',
-        value: 5
-    }
-];
-
-type FilterValues = {
-    operatorDepartments: SelectValue[];
-    audiences: SelectValue[];
-    operators: SelectValue[];
+interface OperatorDepartmentTablePageFilterFormProps {
+    onFilterFormSave: (filters: OperatorDepartmentsFilterModel) => void;
 }
 
-type FilterKeys = keyof FilterValues;
+export const OperatorDepartmentTablePageFilterForm: FC<OperatorDepartmentTablePageFilterFormProps> = ({onFilterFormSave}) => {
+    const [currentOperatorDepartment, setCurrentOperatorDepartment] = useState<Nullable<string>>(null);
+    const [currentRoomName, setCurrentRoomName] = useState<Nullable<string>>(null);
+    const [currentOperator, setCurrentOperator] = useState<Nullable<string>>(null);
 
-export const OperatorDepartmentTablePageFilterForm: FC = () => {
-    const [selectedFilters, setSelectedFilters] = useState<FilterValues>({
-        operatorDepartments: [],
-        audiences: [],
-        operators: [],
-    });
+    const handleFilterFormSave = () => {
+        onFilterFormSave({
+            name: currentOperatorDepartment === null ? null : { value: currentOperatorDepartment, sortDirection: 'None' },
+            roomName: currentRoomName === null ? null :  { value: currentRoomName, sortDirection: 'None' },
+            operator: currentOperator === null ? null : { value: currentOperator, sortDirection: 'None' },
+        });
+    }
+    const handleFilterFormExit = () => {
+        setCurrentOperatorDepartment(null);
+        setCurrentRoomName(null);
+        setCurrentOperator(null);
+        document.querySelectorAll('.u-input').forEach((x) => x.value = '');
+        handleFilterFormSave();
+    }
 
-    const getPlaceholder = (key: FilterKeys) => {
-        switch (key) {
-            case "operatorDepartments": {
-                return 'Операторские'
-            }
-            case "audiences": {
-                return 'Аудитории'
-            }
-            case "operators": {
-                return 'Операторы'
-            }
-            default: {
-                return 'Выберите значения'
-            }
-        }
-    };
-
-    const handleOnFiltersChange = (value: SelectValue, key: FilterKeys) => {
-        console.log(value);
-        setSelectedFilters((prevState) => ({...prevState, [key]: value}));
+    const handleOperatorDepartmentChange = (item: string) => {
+        setCurrentOperatorDepartment(item);
+    }
+    const handleRoomNameChange = (item: string) => {
+        setCurrentRoomName(item);
+    }
+    const handleOperatorChange = (item: string) => {
+        setCurrentOperator(item);
     }
 
     return (
         <FilterForm>
             <FilterFormGroup>
-                <Multiselect options={someOptions} values={selectedFilters.operatorDepartments} setValues={(e: SelectValue) => {handleOnFiltersChange(e, 'operatorDepartments')}} className={'filterInputs'} placeholder={getPlaceholder('operatorDepartments')} isSearchable/>
-                <Multiselect options={someOptions} values={selectedFilters.audiences} setValues={(e: SelectValue) => handleOnFiltersChange(e, 'audiences')} className={'filterInputs'} placeholder={getPlaceholder('audiences')} isSearchable/>
-                <Multiselect options={someOptions} values={selectedFilters.operators} setValues={(e: SelectValue) => handleOnFiltersChange(e, 'operators')} className={'filterInputs'} placeholder={getPlaceholder('operators')} isSearchable/>
+                <Search className={'filterInputs'} placeholder={'Операторские'} value={currentOperatorDepartment} onChange={(e: any) => handleOperatorDepartmentChange(e.target.value)}/>
+                <Search className={'filterInputs'} placeholder={'Аудитории'} value={currentRoomName} onChange={(e: any) => handleRoomNameChange(e.target.value)}/>
+                <Search className={'filterInputs'} placeholder={'Операторы'} value={currentOperator} onChange={(e: any) => handleOperatorChange(e.target.value)}/>
             </FilterFormGroup>
 
             <FilterFormGroup gap={'24px'} ignoreJustifyContent>
-                <Button size={"small"} variant={"outline"} onClick={() => {}}>Сохранить</Button>
-                <Button size={"small"} variant={"danger-outline"} onClick={() => {}}>Сбросить</Button>
+                <Button size={"small"} variant={"outline"} onClick={handleFilterFormSave}>Сохранить</Button>
+                <Button size={"small"} variant={"danger-outline"} onClick={handleFilterFormExit}>Сбросить</Button>
             </FilterFormGroup>
         </FilterForm>
     )

@@ -7,7 +7,10 @@ import {
     EquipmentModelFilterForm
 } from "../../../pageComponents/EquipmentModel/EquipmentModelFilterForm/EquipmentModelFilterForm.tsx";
 import {useEquipmentSchemas} from '../../../hooks/hooks.ts';
-import {EquipmentSchemasResponseModel} from '../../../types/apiTypes.ts';
+import {
+    EquipmentSchemasFilterModel,
+    EquipmentSchemasResponseModel,
+} from '../../../types/apiTypes.ts';
 
 interface EquipmentModelTablePageProps {
     setCurrentPage: (page: CurrentPage) => void;
@@ -18,8 +21,9 @@ export const EquipmentModelTablePage: FC<EquipmentModelTablePageProps> = ({setCu
 
     const [currentPage, setCurrentPageNumber] = useState(1);
     const [currentBatchSize, setCurrentBatchSize] = useState(20);
-    const [equipmentSchemas, setEquipmentSchemas] = useState<EquipmentSchemasResponseModel | null>(null);
     const [afterEquipmentSchemaId, setAfterEquipmentSchemaId] = useState<number | string>(0);
+    const [currentFilter, setCurrentFilter] = useState<EquipmentSchemasFilterModel | null>(null);
+    const [equipmentSchemas, setEquipmentSchemas] = useState<EquipmentSchemasResponseModel | null>(null);
 
     const totalCount = 59;
 
@@ -41,7 +45,7 @@ export const EquipmentModelTablePage: FC<EquipmentModelTablePageProps> = ({setCu
                 page: currentPage,
                 pageSize: currentBatchSize,
                 afterEquipmentSchemaId: afterEquipmentSchemaId,
-                filter: null
+                filter: currentFilter,
             });
 
             setEquipmentSchemas(equipmentSchemas);
@@ -53,11 +57,11 @@ export const EquipmentModelTablePage: FC<EquipmentModelTablePageProps> = ({setCu
         fetchEquipmentSchemas();
 
         return () => {};
-    }, [currentPage, currentBatchSize, afterEquipmentSchemaId, getEquipmentSchemas]);
+    }, [currentPage, currentBatchSize, afterEquipmentSchemaId, currentFilter, getEquipmentSchemas]);
 
-    useEffect(() => {
-        console.log(equipmentSchemas);
-    }, [equipmentSchemas]);
+    const handleFiltersChange = (item: EquipmentSchemasFilterModel) => {
+        setCurrentFilter(item);
+    }
 
     return (
         <div className={'audienceRegistryWrap'}>
@@ -66,7 +70,7 @@ export const EquipmentModelTablePage: FC<EquipmentModelTablePageProps> = ({setCu
                 onExportClick={() => {}}
                 onFilterClick={handleFilterShow}
                 isShowFilterForm={isFilterShown}
-                filterForm={<EquipmentModelFilterForm />}
+                filterForm={<EquipmentModelFilterForm onFilterFormSave={handleFiltersChange}/>}
             />
             <EquipmentModelTable equipmentSchemas={equipmentSchemas}/>
             <PaginationBar

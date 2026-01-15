@@ -6,8 +6,14 @@ import {
 } from "../../../pageComponents/EquipmentRegistry/EquipmentRegistryFilterForm/EquipmentRegistryFilterForm";
 import {EquipmentRegistryTable} from "./EquipmentRegistryTable";
 import {CurrentPage} from "../../../types/types";
-import {useEquipments} from '../../../hooks/hooks.ts';
-import {EquipmentsResponseModel} from '../../../types/apiTypes.ts';
+import {useEquipments, useEquipmentSchemas, useEquipmentTypes, useRooms} from '../../../hooks/hooks.ts';
+import {
+    EquipmentSchemaModel,
+    EquipmentsFilterModel,
+    EquipmentsResponseModel,
+    EquipmentTypeModel,
+    RoomModel
+} from '../../../types/apiTypes.ts';
 
 interface EquipmentRegistryTablePageProps {
     setCurrentPage: (page: CurrentPage) => void;
@@ -18,8 +24,13 @@ export const EquipmentRegistryTablePage: FC<EquipmentRegistryTablePageProps> = (
 
     const [currentPage, setCurrentPageNumber] = useState(1);
     const [currentBatchSize, setCurrentBatchSize] = useState(20);
-    const [equipments, setEquipments] = useState<EquipmentsResponseModel | null>(null);
     const [afterEquipmentId, setAfterEquipmentId] = useState<number | string>(0);
+    const [currentFilter, setCurrentFilter] = useState<EquipmentsFilterModel | null>(null);
+    const [equipments, setEquipments] = useState<EquipmentsResponseModel | null>(null);
+
+    const [rooms, setRooms] = useState<RoomModel[]>([]);
+    const [equipmentTypes, setEquipmentTypes] = useState<EquipmentTypeModel[]>([]);
+    const [equipmentSchemas, setEquipmentSchemas] = useState<EquipmentSchemaModel[]>([]);
 
     const totalCount = 59;
 
@@ -41,7 +52,7 @@ export const EquipmentRegistryTablePage: FC<EquipmentRegistryTablePageProps> = (
                 page: currentPage,
                 pageSize: currentBatchSize,
                 afterEquipmentId: afterEquipmentId,
-                filter: null
+                filter: currentFilter,
             });
 
             // Если equipment count будет не цифрой, то будет ошибка
@@ -56,7 +67,62 @@ export const EquipmentRegistryTablePage: FC<EquipmentRegistryTablePageProps> = (
         fetchEquipments();
 
         return () => {};
-    }, [currentPage, currentBatchSize, afterEquipmentId, getEquipments]);
+    }, [currentPage, currentBatchSize, afterEquipmentId, currentFilter, getEquipments]);
+
+    const {
+        getRooms,
+    } = useRooms();
+
+    const {
+        getEquipmentTypes,
+    } = useEquipmentTypes();
+
+    const {
+        getEquipmentSchemas,
+    } = useEquipmentSchemas();
+
+    useEffect(() => {
+        const fetchRooms = async () => {
+            const rooms = await getRooms({
+                page: 1,
+                pageSize: 1000000,
+                afterRoomId: 0,
+                filter: null
+            });
+
+            setRooms(rooms.rooms);
+        };
+        const fetchEquipmentTypes = async () => {
+            const equipmentTypes = await getEquipmentTypes({
+                page: 1,
+                pageSize: 1000000,
+                afterEquipmentTypeId: 0,
+                filter: null
+            });
+
+            setEquipmentTypes(equipmentTypes.equipmentTypes);
+        };
+        const fetchEquipmentSchemas = async () => {
+            const equipmentSchemas = await getEquipmentSchemas({
+                page: 1,
+                pageSize: 1000000,
+                afterEquipmentSchemaId: 0,
+                filter: null
+            });
+
+            setEquipmentSchemas(equipmentSchemas.equipmentSchemas);
+        };
+
+        fetchRooms();
+        fetchEquipmentTypes();
+        fetchEquipmentSchemas();
+
+        return () => {};
+    }, [getRooms, getEquipmentTypes, getEquipmentSchemas]);
+
+    const handleFiltersChange = (item: EquipmentsFilterModel) => {
+        setCurrentFilter(item);
+    }
 
     return (
         <div className={'audienceRegistryWrap'}>
@@ -64,7 +130,12 @@ export const EquipmentRegistryTablePage: FC<EquipmentRegistryTablePageProps> = (
                 onAddClick={handleAddEquipment}
                 onExportClick={() => {}}
                 onFilterClick={handleFilterClick}
-                filterForm={<EquipmentRegistryFilterForm/>}
+                filterForm={<EquipmentRegistryFilterForm
+                    onFilterFormSave={handleFiltersChange}
+                    rooms={rooms}
+                    equipmentTypes={equipmentTypes}
+                    equipmentSchemas={equipmentSchemas}
+                />}
                 isShowFilterForm={isFilterOpened}
             />
             <EquipmentRegistryTable equipments={equipments}/>

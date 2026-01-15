@@ -2,7 +2,7 @@ import {FC, useEffect, useState} from "react";
 import {TreeView, Button, SearchSelect} from "urfu-ui-kit-react";
 import {Form} from "../../components/Form/Form.tsx";
 import {FormField} from "../../components/Form/FormField/FormField.tsx";
-import {CurrentPage, Nullable, SelectValue} from "../../types/types.ts";
+import {CurrentPage, Nullable, Option, SelectValue} from "../../types/types.ts";
 import {Table} from "../../components/Table/Table.tsx";
 import {RESPONSIBLE_PERSONS_CREATE_PAGE_TABLE_HEADERS} from "../../constants/tableHeaders/tableHeaders.ts";
 import {TableHeader} from "../../components/Table/TableHeader/TableHeader.tsx";
@@ -10,12 +10,6 @@ import {TableRow} from "../../components/Table/TableRow/TableRow.tsx";
 import {TableColumn} from "../../components/Table/TableColumn/TableColumn.tsx";
 import {useInstituteCoordinators} from '../../hooks/hooks.ts';
 import {InstituteDepartmentResponseDto, LkEmployeeDto} from '../../types/apiTypes.ts';
-
-type Option = {
-    id: string;
-    parentId: string | null;
-    title: string;
-}
 
 const headers = RESPONSIBLE_PERSONS_CREATE_PAGE_TABLE_HEADERS.map((header) => (
     <TableHeader
@@ -65,7 +59,7 @@ export const ResponsiblePersonsCreateForm: FC<ResponsiblePersonsCreateFormProps>
             <TableColumn content={index + 1} className={'num'}/>
             <TableColumn className={'minWidth250'}>
                 <SearchSelect options={[
-                    ...responsible?.filter((responsible) => !selectedFilters.employee.find((curr) => curr.userId === responsible.userId))
+                    ...responsible?.filter((responsible) => !selectedFilters.employee.find((curr) => curr.userId === responsible.userId || curr.instituteId === option?.id))
                         .map((responsible, index) => {
                         return { label: responsible.fullName, value: index + 1 }
                     })]} placeholder={'Введите ФИО сотрудника'} onChange={(e: SelectValue) => {handleOnFiltersChange(e, 'employee')}}/>
