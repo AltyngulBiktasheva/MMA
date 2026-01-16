@@ -11,8 +11,14 @@ interface OperatorDepartmentTablePageFilterFormProps {
     setFilters: (filters: Nullable<OperatorDepartmentsFilterModel>) => void;
 }
 
+const defaultFilters: OperatorDepartmentsFilterModel = {
+    name: null,
+    roomName: null,
+    operator: null,
+};
+
 export const OperatorDepartmentTablePageFilterForm: FC<OperatorDepartmentTablePageFilterFormProps> = ({setFilters}) => {
-    const [currentFilters, setCurrentFilters] = useState<Nullable<OperatorDepartmentsFilterModel>>(null);
+    const [currentFilters, setCurrentFilters] = useState<OperatorDepartmentsFilterModel>(defaultFilters);
     const getPlaceholder = (key: FilterKeys) => {
         switch (key) {
             case "name": {
@@ -32,20 +38,22 @@ export const OperatorDepartmentTablePageFilterForm: FC<OperatorDepartmentTablePa
 
     const handleOnFiltersChange = (value: string, key: FilterKeys) => {
         console.log(value);
-        if (!currentFilters) {
-            setCurrentFilters({...{name: null, roomName: null, operator: null}, [key]: {value: value, sortDirection: 'None'}});
-            return;
-        }
-
-        setCurrentFilters({...currentFilters, [key]: {...currentFilters[key], value: value}});
+        const preparedValue = currentFilters[key] ? {...currentFilters[key], value: value} : {value: value, sortDirection: 'None'};
+        setCurrentFilters((prevState) => (
+            {
+                ...prevState,
+                [key]: preparedValue
+            })
+        );
     };
 
     const handleFilterSave = () => {
+        console.log(currentFilters);
         setFilters(currentFilters);
     }
 
     const handleFilterClear = () => {
-        setCurrentFilters(null);
+        setCurrentFilters(defaultFilters);
         setFilters(null);
     }
 
@@ -53,19 +61,19 @@ export const OperatorDepartmentTablePageFilterForm: FC<OperatorDepartmentTablePa
         <FilterForm>
             <FilterFormGroup>
                 <InputText
-                    value={currentFilters?.name?.value || ''}
+                    value={currentFilters.name?.value || ''}
                     onChange={(e: any) => {handleOnFiltersChange(e.target.value, 'name')}}
                     className={'filterInputs'}
                     placeholder={getPlaceholder('name')}
                     isSearchable/>
                 <InputText
-                    value={currentFilters?.roomName?.value || ''}
+                    value={currentFilters.roomName?.value || ''}
                     onChange={(e: any) => handleOnFiltersChange(e.target.value, 'roomName')}
                     className={'filterInputs'}
                     placeholder={getPlaceholder('roomName')}
                     isSearchable/>
                 <InputText
-                    value={currentFilters?.operator?.value || ''}
+                    value={currentFilters.operator?.value || ''}
                     onChange={(e: any) => handleOnFiltersChange(e.target.value, 'operator')}
                     className={'filterInputs'}
                     placeholder={getPlaceholder('operator')}
