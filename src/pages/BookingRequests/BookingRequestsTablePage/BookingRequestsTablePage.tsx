@@ -1,12 +1,12 @@
 import {FC, useEffect, useState} from "react";
 import {BookingRequestsTable} from "./BookingRequestsTable.tsx";
-import {CurrentPage} from "../../../types/types.ts";
+import {CurrentPage, Nullable} from "../../../types/types.ts";
 import {ActionBar} from "../../../components/ActionBar/ActionBar.tsx";
 import {PaginationBar} from "../../../components/PaginationBar/PaginationBar.tsx";
 import {
     BookingRequestsFilterForm
 } from "../../../pageComponents/BookingRequests/BookingRequestsFilterForm/BookingRequestsFilterForm.tsx";
-import {BookingRequestsResponseModel} from '../../../types/apiTypes.ts';
+import {BookingRequestsFilterModel, BookingRequestsResponseModel} from '../../../types/apiTypes.ts';
 import {useBookingRequests} from '../../../hooks/hooks.ts';
 
 interface BookingRequestsTablePageProps {
@@ -15,6 +15,7 @@ interface BookingRequestsTablePageProps {
 
 export const BookingRequestsTablePage: FC<BookingRequestsTablePageProps> = ({setCurrentPage}) => {
     const [isFilterOpened, setIsFilterOpened] = useState(false);
+    const [filters, setFilters] = useState<Nullable<BookingRequestsFilterModel>>(null);
 
     const [currentPage, setCurrentPageNumber] = useState(1);
     const [currentBatchSize, setCurrentBatchSize] = useState(20);
@@ -41,7 +42,7 @@ export const BookingRequestsTablePage: FC<BookingRequestsTablePageProps> = ({set
                 page: currentPage,
                 pageSize: currentBatchSize,
                 afterBookingRequestId: afterBookingRequestId,
-                filter: null
+                filter: null,
             });
 
             setBookingRequests(bookingRequests);
@@ -53,7 +54,7 @@ export const BookingRequestsTablePage: FC<BookingRequestsTablePageProps> = ({set
         fetchBookingRequests();
 
         return () => {};
-    }, [currentPage, currentBatchSize, afterBookingRequestId, getBookingRequests]);
+    }, [currentPage, currentBatchSize, afterBookingRequestId, getBookingRequests, filters]);
 
     return (
         <div className={'audienceRegistryWrap'}>
@@ -61,7 +62,7 @@ export const BookingRequestsTablePage: FC<BookingRequestsTablePageProps> = ({set
                 onAddClick={handleAddAudience}
                 onFilterClick={handleFilterClick}
                 onExportClick={() => {}}
-                filterForm={<BookingRequestsFilterForm />}
+                filterForm={<BookingRequestsFilterForm setFilters={setFilters}/>}
                 isShowFilterForm={isFilterOpened}
             />
             <BookingRequestsTable bookingRequest={bookingRequests}/>

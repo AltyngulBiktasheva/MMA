@@ -1,63 +1,19 @@
+import {FilterType} from "../pageComponents/AudienceRegistry/AudienceRegistryFilterForm/AudienceRegistryFilterForm.tsx";
+import {Nullable} from "../types/types.ts";
 import {
-    FilterParameterModel,
-    FilterMultiParameterModel,
+    RoomLayoutModel,
+    RoomNetTypeModel,
     RoomsFilterModel,
-    RoomTypeModel, RoomLayoutModel, RoomNetTypeModel, RoomStatusModel
-} from '../../../types/apiTypes';
-import {Nullable, SelectValue} from '../../../types/types';
-import {FilterType} from "./AudienceRegistryFilterForm.tsx";
-
-const formatDateToApiFormat = (dateString: string | null): string | null => {
-    if (!dateString) return null;
-
-    try {
-        const date = new Date(dateString);
-
-        if (isNaN(date.getTime())) {
-            console.warn('Invalid date format:', dateString);
-            return null;
-        }
-
-        const year = date.getFullYear();
-        const month = String(date.getMonth() + 1).padStart(2, '0');
-        const day = String(date.getDate()).padStart(2, '0');
-
-        return `${year}-${month}-${day}`;
-    } catch (error) {
-        console.error('Error formatting date:', error);
-        return null;
-    }
-};
-
-const mapSingleSelectToBoolean = (value: SelectValue | null): Nullable<boolean> => {
-    if (!value || value.value === 'Unspecified') return null;
-    return value.value === 'True';
-};
-
-const mapSelectValuesToArray = (values: SelectValue[] | null): Nullable<(string | number)[]> => {
-    if (!values || values.length === 0) return null;
-
-    const result = values.map(v => v.value).filter(v => v !== 'Unspecified');
-    return result.length > 0 ? result : null;
-};
-
-const mapToSingleFilter = <T>(value: T | null): Nullable<FilterParameterModel<T>> => {
-    if (value === null || value === undefined || value === '') return null;
-
-    return {
-        value: value as T,
-        sortDirection: 'None'
-    };
-};
-
-const mapToMultiFilter = <T>(values: T[] | null): Nullable<FilterMultiParameterModel<T>> => {
-    if (!values || values.length === 0) return null;
-
-    return {
-        values: values as T[],
-        sortDirection: 'None'
-    };
-};
+    RoomStatusModel,
+    RoomTypeModel
+} from "../types/apiTypes.ts";
+import {
+    formatDateToApiFormat,
+    mapSelectValuesToArray,
+    mapSingleSelectToBoolean,
+    mapToMultiFilter,
+    mapToSingleFilter
+} from "./mappers.ts";
 
 export const mapFiltersToRoomsFilterModel = (filters: FilterType): Nullable<RoomsFilterModel> => {
     const roomTypesMapped = mapSelectValuesToArray(filters.roomTypes) as RoomTypeModel[] | null;

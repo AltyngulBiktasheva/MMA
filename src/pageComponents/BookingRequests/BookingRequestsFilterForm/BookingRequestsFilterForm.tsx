@@ -1,168 +1,56 @@
 import {FilterForm} from "../../../components/FilterForm/FilterForm.tsx";
 import {FilterFormGroup} from "../../../components/FilterForm/FilterFormGroup/FilterFormGroup.tsx";
 import {FC, useState} from "react";
-import {Button, Select, SearchSelect, Calendar} from "urfu-ui-kit-react";
+import {Button, InputText, Multiselect, Calendar} from "urfu-ui-kit-react";
 import {Nullable, SelectValue} from "../../../types/types.ts";
+import {BookingRequestsFilterModel} from "../../../types/apiTypes.ts";
+import {bookingScheduleStatus, bookingStatus} from "../../../constants/enums.ts";
+import {mapFiltersToBookingRequestsFilterModel} from "../../../mappers/bookingRegistryMapper.ts";
 
-// Опции для фильтра "Наименование мероприятия"
-const eventNames = [
-    {
-        value: 0,
-        label: 'Не выбрано'
-    },
-    {
-        value: 1,
-        label: 'Конференция по веб-разработке'
-    },
-    {
-        value: 2,
-        label: 'Воркшоп по UI/UX дизайну'
-    },
-    {
-        value: 3,
-        label: 'Лекция по машинному обучению'
-    },
-    {
-        value: 4,
-        label: 'Хакатон по блокчейну'
-    },
-    {
-        value: 5,
-        label: 'Семинар по DevOps'
-    }
-];
-
-// Опции для фильтра "Аудитории"
-const audiences = [
-    {
-        value: 0,
-        label: 'Не выбрано'
-    },
-    {
-        value: 1,
-        label: 'Аудитория 101'
-    },
-    {
-        value: 2,
-        label: 'Аудитория 205'
-    },
-    {
-        value: 3,
-        label: 'Конференц-зал A'
-    },
-    {
-        value: 4,
-        label: 'Лаборатория 301'
-    },
-    {
-        value: 5,
-        label: 'Актовый зал'
-    }
-];
-
-// Опции для фильтра "Статус"
-const statuses = [
-    {
-        value: 0,
-        label: 'Не выбрано'
-    },
-    {
-        value: 1,
-        label: 'Запланировано'
-    },
-    {
-        value: 2,
-        label: 'В процессе'
-    },
-    {
-        value: 3,
-        label: 'Завершено'
-    },
-    {
-        value: 4,
-        label: 'Отменено'
-    },
-    {
-        value: 5,
-        label: 'Перенесено'
-    }
-];
-
-// Опции для фильтра "Статус в расписании"
-const scheduleStatuses = [
-    {
-        value: 0,
-        label: 'Не выбрано'
-    },
-    {
-        value: 1,
-        label: 'Подтверждено'
-    },
-    {
-        value: 2,
-        label: 'Ожидание'
-    },
-    {
-        value: 3,
-        label: 'Отклонено'
-    },
-    {
-        value: 4,
-        label: 'В обработке'
-    },
-    {
-        value: 5,
-        label: 'Требует уточнений'
-    }
-];
-
-type FilterFormType = {
-    eventName: Nullable<SelectValue>;
-    audience: Nullable<SelectValue>;
-    status: Nullable<SelectValue>;
-    scheduleStatus: Nullable<SelectValue>;
-    creationDate: Nullable<string>;
+export type FilterFormType = {
+    eventName: Nullable<string>;
+    rooms: Nullable<SelectValue[]>;
+    status: Nullable<SelectValue[]>;
+    bookingScheduleStatus: Nullable<SelectValue[]>;
+    createdAt: Nullable<string>;
 }
 
 type FilterFormKey = keyof FilterFormType;
 
-export const BookingRequestsFilterForm: FC = () => {
-    const [selectedFilters, setSelectedFilters] = useState<FilterFormType>({
-        eventName: null,
-        audience: null,
-        status: null,
-        scheduleStatus: null,
-        creationDate: null,
-    });
+const defaultFilters: FilterFormType = {
+    eventName: null,
+    rooms: null,
+    status: null,
+    bookingScheduleStatus: null,
+    createdAt: null,
+};
 
-    const handleFilterValueChange = (newValue: SelectValue | string, key: FilterFormKey) => {
+interface BookingRequestsFilterFormProps {
+    setFilters: (filters: Nullable<BookingRequestsFilterModel>) => void;
+}
+
+export const BookingRequestsFilterForm: FC<BookingRequestsFilterFormProps> = ({setFilters}) => {
+    const [selectedFilters, setSelectedFilters] = useState<FilterFormType>(defaultFilters);
+
+    const handleFilterValueChange = (newValue: Nullable<SelectValue | SelectValue[] | string>, key: FilterFormKey) => {
         setSelectedFilters((prevState) => ({...prevState, [key]: newValue}));
     }
 
     const getPlaceholder = (key: FilterFormKey) => {
-        if (selectedFilters[key] && key === 'creationDate') {
-            return selectedFilters[key];
-        }
-
-        if (selectedFilters[key]) {
-            const selectValue = selectedFilters[key] as SelectValue;
-            return selectValue.label;
-        }
-
         switch (key) {
             case 'eventName': {
                 return 'Наименование мероприятия'
             }
-            case "audience": {
+            case "rooms": {
                 return 'Аудитория'
             }
             case "status": {
                 return 'Статус'
             }
-            case "scheduleStatus": {
+            case "bookingScheduleStatus": {
                 return 'Статус в расписании'
             }
-            case "creationDate": {
+            case "createdAt": {
                 return 'Дата создания'
             }
             default: {
@@ -172,61 +60,53 @@ export const BookingRequestsFilterForm: FC = () => {
     }
 
     const handleResetFilters = () => {
-        setSelectedFilters({
-            eventName: null,
-            audience: null,
-            status: null,
-            scheduleStatus: null,
-            creationDate: null,
-        });
+        setSelectedFilters(defaultFilters);
+        setFilters(null);
     }
 
     const handleSaveFilters = () => {
         console.log('Сохраненные фильтры:', selectedFilters);
-        // Здесь можно добавить логику сохранения фильтров
+        const preparedFilters = mapFiltersToBookingRequestsFilterModel(selectedFilters);
+        console.log(preparedFilters);
+        setFilters(preparedFilters);
     }
 
     return (
         <FilterForm>
             <FilterFormGroup ignoreJustifyContent>
-                {/* 1) SearchSelect для наименования мероприятия */}
-                <SearchSelect
-                    options={eventNames}
+                <InputText
+                    value={selectedFilters.eventName || ''}
                     placeholder={getPlaceholder('eventName')}
                     className={'filterInputs'}
-                    onChange={(e: SelectValue) => handleFilterValueChange(e, "eventName")}
+                    onChange={(e: any) => handleFilterValueChange(e.target.value, 'eventName')}
                 />
-
-                {/* 2) Select для аудитории */}
-                <Select
-                    options={audiences}
-                    placeholder={getPlaceholder('audience')}
+                <Multiselect
+                    values={selectedFilters.rooms || []}
+                    options={[]}
+                    placeholder={getPlaceholder('rooms')}
                     className={'filterInputs'}
-                    onChange={(e: SelectValue) => handleFilterValueChange(e, "audience")}
+                    setValues={(e: SelectValue) => handleFilterValueChange(e, "rooms")}
                 />
-
-                {/* 3) Select для статуса */}
-                <Select
-                    options={statuses}
+                <Multiselect
+                    values={selectedFilters.status || []}
+                    options={bookingStatus}
                     placeholder={getPlaceholder('status')}
                     className={'filterInputs'}
-                    onChange={(e: SelectValue) => handleFilterValueChange(e, "status")}
+                    setValues={(e: SelectValue) => handleFilterValueChange(e, "status")}
                 />
-
-                {/* 4) Select для статуса в расписании */}
-                <Select
-                    options={scheduleStatuses}
-                    placeholder={getPlaceholder('scheduleStatus')}
+                <Multiselect
+                    values={selectedFilters.bookingScheduleStatus || []}
+                    options={bookingScheduleStatus}
+                    placeholder={getPlaceholder('bookingScheduleStatus')}
                     className={'filterInputs'}
-                    onChange={(e: SelectValue) => handleFilterValueChange(e, "scheduleStatus")}
+                    setValues={(e: SelectValue) => handleFilterValueChange(e, "bookingScheduleStatus")}
                 />
-
-                {/* 5) Calendar для даты создания */}
                 <Calendar
-                    placeholder={getPlaceholder('creationDate')}
+                    selected={selectedFilters.createdAt || null}
+                    placeholder={getPlaceholder('createdAt')}
                     className={'filterInputs'}
-                    onChange={(e: SelectValue) => handleFilterValueChange(e, "creationDate")}
-                    styleInputContainer={{zIndex: '1000'}}
+                    onChange={(e: string) => handleFilterValueChange(e, "createdAt")}
+                    styleInputContainer={{zIndex: '2'}}
                     minWidth={'calc((100% - 16px * 2) / 3)'}
                 />
             </FilterFormGroup>

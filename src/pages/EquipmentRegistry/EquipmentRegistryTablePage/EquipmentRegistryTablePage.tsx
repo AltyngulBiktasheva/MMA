@@ -120,10 +120,6 @@ export const EquipmentRegistryTablePage: FC<EquipmentRegistryTablePageProps> = (
         return () => {};
     }, [getRooms, getEquipmentTypes, getEquipmentSchemas]);
 
-    const handleFiltersChange = (item: EquipmentsFilterModel) => {
-        setCurrentFilter(item);
-    }
-
     return (
         <div className={'audienceRegistryWrap'}>
             <ActionBar
@@ -131,7 +127,7 @@ export const EquipmentRegistryTablePage: FC<EquipmentRegistryTablePageProps> = (
                 onExportClick={() => {}}
                 onFilterClick={handleFilterClick}
                 filterForm={<EquipmentRegistryFilterForm
-                    onFilterFormSave={handleFiltersChange}
+                    setFilters={setCurrentFilter}
                     rooms={rooms}
                     equipmentTypes={equipmentTypes}
                     equipmentSchemas={equipmentSchemas}

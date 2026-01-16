@@ -3,8 +3,24 @@ export type SortDirectionModel = 'None' | 'Ascending' | 'Descending';
 
 export type BookingFrequency = 'Undefined' | 'Everyday' | 'Weekly';
 
-export type BookingScheduleStatus = number;
-export type BookingStatus = number;
+export type BookingScheduleStatus =
+    | 'NotSent'
+    | 'Booked'
+    | 'BookingApproved'
+    | 'BookingCancelled'
+    | 'BookingCancelError';
+
+export type BookingStatus =
+    | 'New'
+    | 'Initiated'
+    | 'SentForApprovalInEdms'
+    | 'RejectedInEdms'
+    | 'ApprovedInEdms'
+    | 'SentForModeration'
+    | 'RejectedByModerator'
+    | 'ApprovedByModerator'
+    | 'EventFinished'
+    | 'Error';
 
 export type EquipmentStatus = 'Unspecified' | 'Ok' | 'Malfunction' | 'Error';
 
@@ -424,7 +440,8 @@ export interface CreateOperatorDepartmentModel {
 }
 
 // JSON Patch Documents
-export interface IContractResolver {}
+export interface IContractResolver {
+}
 
 export interface Operation<T = any> {
     value: T;
@@ -496,9 +513,11 @@ export interface ScientificRoomEventCoordinatorModel extends IRoomEventCoordinat
     coordinatorId: string;
 }
 
-export interface StudentRoomEventCoordinatorModel extends IRoomEventCoordinatorModel {}
+export interface StudentRoomEventCoordinatorModel extends IRoomEventCoordinatorModel {
+}
 
-export interface OtherRoomEventCoordinatorModel extends IRoomEventCoordinatorModel {}
+export interface OtherRoomEventCoordinatorModel extends IRoomEventCoordinatorModel {
+}
 
 // ============ Stream type для файлов ============
 

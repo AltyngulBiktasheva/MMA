@@ -1,7 +1,7 @@
 import {FC, useEffect, useState} from "react";
 import {ActionBar} from "../../../components/ActionBar/ActionBar";
 import {PaginationBar} from "../../../components/PaginationBar/PaginationBar";
-import {CurrentPage} from "../../../types/types";
+import {CurrentPage, Nullable} from "../../../types/types";
 import {EquipmentModelTable} from "./EquipmentModelTable";
 import {
     EquipmentModelFilterForm
@@ -22,8 +22,8 @@ export const EquipmentModelTablePage: FC<EquipmentModelTablePageProps> = ({setCu
     const [currentPage, setCurrentPageNumber] = useState(1);
     const [currentBatchSize, setCurrentBatchSize] = useState(20);
     const [afterEquipmentSchemaId, setAfterEquipmentSchemaId] = useState<number | string>(0);
-    const [currentFilter, setCurrentFilter] = useState<EquipmentSchemasFilterModel | null>(null);
-    const [equipmentSchemas, setEquipmentSchemas] = useState<EquipmentSchemasResponseModel | null>(null);
+    const [currentFilter, setCurrentFilter] = useState<Nullable<EquipmentSchemasFilterModel>>(null);
+    const [equipmentSchemas, setEquipmentSchemas] = useState<Nullable<EquipmentSchemasResponseModel>>(null);
 
     const totalCount = 59;
 
@@ -59,10 +59,6 @@ export const EquipmentModelTablePage: FC<EquipmentModelTablePageProps> = ({setCu
         return () => {};
     }, [currentPage, currentBatchSize, afterEquipmentSchemaId, currentFilter, getEquipmentSchemas]);
 
-    const handleFiltersChange = (item: EquipmentSchemasFilterModel) => {
-        setCurrentFilter(item);
-    }
-
     return (
         <div className={'audienceRegistryWrap'}>
             <ActionBar
@@ -70,7 +66,7 @@ export const EquipmentModelTablePage: FC<EquipmentModelTablePageProps> = ({setCu
                 onExportClick={() => {}}
                 onFilterClick={handleFilterShow}
                 isShowFilterForm={isFilterShown}
-                filterForm={<EquipmentModelFilterForm onFilterFormSave={handleFiltersChange}/>}
+                filterForm={<EquipmentModelFilterForm setFilters={setCurrentFilter}/>}
             />
             <EquipmentModelTable equipmentSchemas={equipmentSchemas}/>
             <PaginationBar

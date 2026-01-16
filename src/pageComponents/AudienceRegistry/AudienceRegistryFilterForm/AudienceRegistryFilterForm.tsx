@@ -5,7 +5,7 @@ import {Button, Select, Multiselect, InputNumber, Calendar, InputText} from "urf
 import {Nullable, SelectValue} from "../../../types/types.ts";
 import {RoomsFilterModel} from "../../../types/apiTypes.ts";
 import {hasConditioning, roomLayout, roomNetType, roomStatus, roomType} from "../../../constants/enums.ts";
-import {mapFiltersToRoomsFilterModel} from "./utils.ts";
+import {mapFiltersToRoomsFilterModel} from "../../../mappers/audienceRegistryMapper.ts";
 
 export type FilterType = {
     name: Nullable<string>;

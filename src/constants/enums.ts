@@ -1,5 +1,25 @@
 import {SelectValue} from '../types/types.ts';
 
+export const bookingStatus: SelectValue[] = [
+    { value: 'New', label: 'Новая' },
+    { value: 'SentForApprovalInEdms', label: 'На согласовании в СЭД' },
+    { value: 'RejectedInEdms', label: 'Отклонено в СЭД' },
+    { value: 'ApprovedInEdms', label: 'Согласовано в СЭД' },
+    { value: 'SentForModeration', label: 'На модерации' },
+    { value: 'RejectedByModerator', label: 'Отклонена' },
+    { value: 'ApprovedByModerator', label: 'Подтверждена' },
+    { value: 'EventFinished', label: 'Мероприятие завершено' },
+    { value: 'Error', label: 'Ошибка' },
+];
+
+export const bookingScheduleStatus: SelectValue[] = [
+    { value: 'NotSent', label: 'Не отправлено' },
+    { value: 'Booked', label: 'Забронировано' },
+    { value: 'BookingApproved', label: 'Бронь подтверждена' },
+    { value: 'BookingCancelled', label: 'Бронь снята' },
+    { value: 'BookingCancelError', label: 'Ошибка снятия брони' },
+]
+
 export const roomType: SelectValue[] = [
     { value: 'Unspecified', label: 'Не выбрано' },
     { value: 'Multimedia', label: 'Мультимедийная' },
