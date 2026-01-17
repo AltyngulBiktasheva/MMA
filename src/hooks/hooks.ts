@@ -128,7 +128,22 @@ export function useBooking() {
         }
     }, []);
 
+    const saveBooking = useCallback(async (bookingRequestId: number): Promise<void> => {
+        setLoading(true);
+        setError(null);
+        try {
+            await axiosApiClient.saveBooking(bookingRequestId);
+            setLoading(false);
+        } catch (err: any) {
+            const errorMessage = err.response?.data?.message || err.message || 'Unknown error';
+            setError(errorMessage);
+            setLoading(false);
+            throw err;
+        }
+    }, []);
+
     return {
+        saveBooking,
         initiateBooking,
         loading,
         error,

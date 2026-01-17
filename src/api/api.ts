@@ -119,6 +119,12 @@ class AxiosApiClient {
         await this.axiosInstance.post(`/booking/initiate/${bookingRequestId}`);
     }
 
+    async saveBooking(bookingRequestId: number): Promise<void> {
+        // В сваггере есть дублирование параметра bookingRequestId
+        // Использую только path parameter
+        await this.axiosInstance.post(`/booking/save/${bookingRequestId}`);
+    }
+
     // ============ Booking Requests ============
 
     async getBookingRequests(model: GetBookingRequestsModel): Promise<BookingRequestsResponseModel> {
@@ -379,18 +385,18 @@ class AxiosApiClient {
         await this.axiosInstance.post('/institute-coordinator', model);
     }
 
-    async getInstituteCoordinator(instituteResponsibleId: number): Promise<InstituteCoordinatorModel> {
+    async getInstituteCoordinator(instituteCoordinatorId: number): Promise<InstituteCoordinatorModel> {
         const response = await this.axiosInstance.get<InstituteCoordinatorModel>(
-            `/institute-coordinator/${instituteResponsibleId}`
+            `/institute-coordinator/${instituteCoordinatorId}`
         );
         return response.data;
     }
 
     async updateInstituteCoordinator(
-        instituteResponsibleId: number,
+        instituteCoordinatorId: number,
         patchDocument: JsonPatchDocumentOfPatchInstituteResponsibleModel
     ): Promise<void> {
-        await this.axiosInstance.patch(`/institute-coordinator/${instituteResponsibleId}`, patchDocument, {
+        await this.axiosInstance.patch(`/institute-coordinator/${instituteCoordinatorId}`, patchDocument, {
             headers: {
                 'Content-Type': 'application/json-patch+json',
             },
@@ -398,7 +404,7 @@ class AxiosApiClient {
     }
 
     async getResponsibleList(): Promise<LkEmployeeDto[]> {
-        const response = await this.axiosInstance.get<LkEmployeeDto[]>('/institute-coordinator/responsible');
+        const response = await this.axiosInstance.get<LkEmployeeDto[]>('/institute-coordinator/coordinators');
         return response.data;
     }
 
