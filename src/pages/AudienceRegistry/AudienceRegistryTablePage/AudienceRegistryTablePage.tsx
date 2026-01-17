@@ -42,7 +42,7 @@ export const AudienceRegistryTablePage: FC<AudienceRegistryTablePageProps> = ({s
             const rooms = await getRooms({
                 page: currentPage,
                 pageSize: currentBatchSize,
-                afterRoomId: afterRoomId,
+                afterId: afterRoomId,
                 filter: filters
             });
 

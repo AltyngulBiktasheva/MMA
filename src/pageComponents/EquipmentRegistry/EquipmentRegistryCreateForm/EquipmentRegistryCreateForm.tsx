@@ -74,7 +74,7 @@ export const EquipmentRegistryCreateForm: FC<EquipmentRegistryCreateFormProps> =
             const rooms = await getRooms({
                 page: 1,
                 pageSize: 1000000,
-                afterRoomId: 0,
+                afterId: 0,
                 filter: null
             });
 

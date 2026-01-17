@@ -18,7 +18,7 @@ export const EquipmentTypeTablePage: FC<EquipmentTypeTablePageProps> = ({setCurr
     const [currentFilter, setCurrentFilter] = useState<EquipmentTypesFilterModel | null>(null);
     const [equipmentTypes, setEquipmentTypes] = useState<EquipmentTypesResponseModel | null>(null);
 
-    const totalCount = 59;
+    const [totalPageCount, setTotalPageCount] = useState<number>(0);
 
     const handleAddEquipmentType = () => {
         setCurrentPage('createFormPage');
@@ -34,9 +34,6 @@ export const EquipmentTypeTablePage: FC<EquipmentTypeTablePageProps> = ({setCurr
 
     useEffect(() => {
         const fetchEquipmentTypes = async () => {
-            if (currentFilter?.name?.value.length < 3) {
-                return;
-            }
             const equipmentTypes = await getEquipmentTypes({
                 page: currentPage,
                 pageSize: currentBatchSize,
@@ -44,7 +41,10 @@ export const EquipmentTypeTablePage: FC<EquipmentTypeTablePageProps> = ({setCurr
                 filter: currentFilter,
             });
 
+            console.log(equipmentTypes, currentFilter);
+
             setEquipmentTypes(equipmentTypes);
+            setTotalPageCount(Math.ceil(equipmentTypes.equipmentTypes.length / currentBatchSize));
             setAfterEquipmentTypeId(equipmentTypes.equipmentTypes.reduce((prev, current) => {
                 return (prev && prev.id > current.id) ? prev : current
             }).id)
@@ -64,7 +64,7 @@ export const EquipmentTypeTablePage: FC<EquipmentTypeTablePageProps> = ({setCurr
                 setCurrentPage={setCurrentPageNumber}
                 currentBatchSize={currentBatchSize}
                 setCurrentBatchSize={setCurrentBatchSize}
-                totalCount={totalCount}
+                totalCount={totalPageCount}
             />
         </div>
     )

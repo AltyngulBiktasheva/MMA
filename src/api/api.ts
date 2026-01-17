@@ -321,7 +321,7 @@ class AxiosApiClient {
         await this.axiosInstance.post('/rooms', model);
     }
 
-    async getRoom(roomId: number): Promise<RoomModel> {
+    async getRoom(roomId: number | string): Promise<RoomModel> {
         const response = await this.axiosInstance.get<RoomModel>(`/rooms/${roomId}`);
         return response.data;
     }

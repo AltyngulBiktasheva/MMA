@@ -12,6 +12,7 @@ interface ActionBarProps {
     isShowFilterForm?: boolean;
     display?: DisplayType;
     filterForm?: ReactNode;
+    moderatorInstructionEnabled?: boolean;
 }
 
 export const ActionBar: FC<ActionBarProps> = ({
@@ -21,6 +22,7 @@ export const ActionBar: FC<ActionBarProps> = ({
     filterForm,
     isShowFilterForm = false,
     display,
+    moderatorInstructionEnabled,
     children
 }) => {
     const style = {
@@ -33,6 +35,7 @@ export const ActionBar: FC<ActionBarProps> = ({
                 <div style={{display: "flex", gap: "16px"}}>
                     {onAddClick && <Button onClick={onAddClick}>Добавить</Button>}
                     {onExportClick && <Button variant={'outline'} onClick={onExportClick}>Экспортировать</Button>}
+                    {moderatorInstructionEnabled && <Button onClick={() => {}} variant={'outline'}>Инструкция для модераторов</Button>}
                 </div>
             )}
             {onFilterClick && <Button onClick={onFilterClick} variant="text-danger" className={'clr-orange'} icon={"filter"}>Показать фильтры</Button>}

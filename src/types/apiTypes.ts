@@ -318,7 +318,7 @@ export interface RoomsFilterModel {
 export interface GetRoomsModel {
     page: number | string;
     pageSize: number | string;
-    afterRoomId?: number | string;
+    afterId?: number | string;
     filter?: RoomsFilterModel | null;
 }
 

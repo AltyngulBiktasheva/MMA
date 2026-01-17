@@ -558,7 +558,7 @@ export function useRooms() {
         }
     }, []);
 
-    const getRoom = useCallback(async (roomId: number): Promise<RoomModel> => {
+    const getRoom = useCallback(async (roomId: number | string): Promise<RoomModel> => {
         setLoading(true);
         setError(null);
         try {

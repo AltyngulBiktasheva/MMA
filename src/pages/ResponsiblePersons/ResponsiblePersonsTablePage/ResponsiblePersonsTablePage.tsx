@@ -66,9 +66,6 @@ export const ResponsiblePersonsTablePage: FC<ResponsiblePersonsTablePageProps> =
 
     useEffect(() => {
         const fetchInstituteCoordinators = async () => {
-            if (currentFilter?.responsible?.value.length < 3) {
-                return;
-            }
             const instituteCoordinators = await getInstituteCoordinators({
                 page: currentPage,
                 pageSize: currentBatchSize,

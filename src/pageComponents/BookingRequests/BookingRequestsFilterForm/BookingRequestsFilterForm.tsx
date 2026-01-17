@@ -1,11 +1,13 @@
 import {FilterForm} from "../../../components/FilterForm/FilterForm.tsx";
 import {FilterFormGroup} from "../../../components/FilterForm/FilterFormGroup/FilterFormGroup.tsx";
-import {FC, useState} from "react";
+import {FC, useEffect, useState} from "react";
 import {Button, InputText, Multiselect, Calendar} from "urfu-ui-kit-react";
 import {Nullable, SelectValue} from "../../../types/types.ts";
 import {BookingRequestsFilterModel} from "../../../types/apiTypes.ts";
 import {bookingScheduleStatus, bookingStatus} from "../../../constants/enums.ts";
 import {mapFiltersToBookingRequestsFilterModel} from "../../../mappers/bookingRegistryMapper.ts";
+import {useRooms} from "../../../hooks/hooks.ts";
+import {mapToSelectValue} from "../../EquipmentRegistry/EquipmentRegistryFilterForm/utils.ts";
 
 export type FilterFormType = {
     eventName: Nullable<string>;
@@ -31,6 +33,26 @@ interface BookingRequestsFilterFormProps {
 
 export const BookingRequestsFilterForm: FC<BookingRequestsFilterFormProps> = ({setFilters}) => {
     const [selectedFilters, setSelectedFilters] = useState<FilterFormType>(defaultFilters);
+    const [rooms, setRooms] = useState<SelectValue[]>([]);
+
+    const {getRooms} = useRooms();
+
+    useEffect(() => {
+        const fetchRooms = async () => {
+            const allRooms = await getRooms({
+                page: 1,
+                pageSize: 20,
+                filter: null,
+                afterId: -1,
+            });
+
+            const preparedRooms = mapToSelectValue(allRooms.rooms);
+
+            if (preparedRooms.length > 0) setRooms(preparedRooms);
+        };
+
+        fetchRooms();
+    }, [getRooms]);
 
     const handleFilterValueChange = (newValue: Nullable<SelectValue | SelectValue[] | string>, key: FilterFormKey) => {
         setSelectedFilters((prevState) => ({...prevState, [key]: newValue}));
@@ -82,7 +104,7 @@ export const BookingRequestsFilterForm: FC<BookingRequestsFilterFormProps> = ({s
                 />
                 <Multiselect
                     values={selectedFilters.rooms || []}
-                    options={[]}
+                    options={rooms}
                     placeholder={getPlaceholder('rooms')}
                     className={'filterInputs'}
                     setValues={(e: SelectValue) => handleFilterValueChange(e, "rooms")}
