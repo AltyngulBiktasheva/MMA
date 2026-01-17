@@ -1,4 +1,4 @@
-import {FC, useEffect, useState} from "react";
+import {FC, useState} from "react";
 import {Button, Checkbox, InputNumber, Calendar, Select, InputText, Textarea} from "urfu-ui-kit-react";
 import {Form} from "../../../components/Form/Form.tsx";
 import {FormField} from "../../../components/Form/FormField/FormField.tsx";
@@ -11,258 +11,320 @@ import {
     RoomTypeModel
 } from '../../../types/apiTypes.ts';
 import {useAttachments, useRooms} from '../../../hooks/hooks.ts';
-import {CurrentPage, SelectValue} from "../../../types/types.ts";
+import {CurrentPage, Nullable, SelectValue} from "../../../types/types.ts";
 import {hasConditioning, roomLayout, roomNetType, roomStatus, roomType} from '../../../constants/enums.ts';
+
+type FormType = {
+    name: string;
+    description: Nullable<string>;
+    roomType: Nullable<SelectValue>;
+    roomLayout: Nullable<SelectValue>;
+    seats: Nullable<number>;
+    computerSeats: Nullable<number>;
+    netType: Nullable<SelectValue>;
+    hasConditioning: Nullable<SelectValue>;
+    owner: Nullable<string>;
+    roomStatus: Nullable<SelectValue>;
+    comment: Nullable<string>;
+    fixDeadline: Nullable<string>;
+    allowBooking: boolean;
+    pdfRoomSchemeFile: Nullable<FileDescriptorModel>;
+    photoFile: Nullable<FileDescriptorModel>;
+}
+
+type FormKey = keyof FormType;
+
+const defaultForm: FormType = {
+    name: '',
+    description: null,
+    roomType: null,
+    roomLayout: null,
+    seats: null,
+    computerSeats: null,
+    netType: null,
+    hasConditioning: null,
+    owner: null,
+    roomStatus: null,
+    comment: null,
+    fixDeadline: null,
+    allowBooking: false,
+    pdfRoomSchemeFile: null,
+    photoFile: null,
+}
 
 interface AudienceRegistryCreateFormProps {
     setCurrentPage: (page: CurrentPage) => void;
 }
 
 export const AudienceRegistryCreateForm: FC<AudienceRegistryCreateFormProps> = ({setCurrentPage}) => {
-    const [currentName, setCurrentName] = useState<string>('');
-    const [currentDescription, setCurrentDescription] = useState<string | null>(null);
-    const [currentRoomType, setCurrentRoomType] = useState<RoomTypeModel>('Unspecified');
-    const [currentRoomTypeOption, setCurrentRoomTypeOption] = useState<SelectValue>({ value: 0, label: 'Не выбрано' });
-    const [currentRoomLayout, setCurrentRoomLayout] = useState<RoomLayoutModel>('Unspecified');
-    const [currentRoomLayoutOption, setCurrentRoomLayoutOption] = useState<SelectValue>({ value: 0, label: 'Не выбрано' });
-    const [currentSeats, setCurrentSeats] = useState<number | string | null>(null);
-    const [currentComputerSeats, setCurrentComputerSeats] = useState<number | string | null>(null);
-    const [currentRoomNetType, setCurrentRoomNetType] = useState<RoomNetTypeModel>('Unspecified');
-    const [currentRoomNetTypeOption, setCurrentRoomNetTypeOption] = useState<SelectValue>({ value: 0, label: 'Не выбрано' });
-    const [currentHasConditioning, setCurrentHasConditioning] = useState<boolean>(false);
-    const [currentHasConditioningOption, setCurrentHasConditioningOption] = useState<SelectValue>({ value: 0, label: 'Не выбрано' });
-    const [currentOwner, setCurrentOwner] = useState<string | null>(null);
-    const [currentRoomStatus, setCurrentRoomStatus] = useState<RoomStatusModel>('Unspecified');
-    const [currentRoomStatusOption, setCurrentRoomStatusOption] = useState<SelectValue>({ value: 0, label: 'Не выбрано' });
-    const [currentComment, setCurrentComment] = useState<string | null>(null);
-    const [currentFixDeadline, setCurrentFixDeadline] = useState<Date | null>(null);
-    const [currentAllowBooking, setCurrentAllowBooking] = useState<boolean>(false);
-    const [currentPdfRoomSchemeFile, setCurrentPdfRoomSchemeFile] = useState<FileDescriptorModel | null>(null);
-    const [currentPhotoFile, setCurrentPhotoFile] = useState<FileDescriptorModel | null>(null);
+    const [formState, setFormState] = useState<FormType>(defaultForm);
 
-    const {
-        uploadAttachment,
-    } = useAttachments();
+    const { createRoom } = useRooms();
+    const { uploadAttachment } = useAttachments();
 
-    const getCurrentFormTypeForSelect = () => {
-        // return formType.find((type) => type.label === currentFormType);
-    };
-
-    const handleNameChange = (item: string) => {
-        setCurrentName(item);
+    const handleFormChange = (key: FormKey, value: Nullable<string | number | boolean | SelectValue | SelectValue[] | FileDescriptorModel>) => {
+        setFormState((prevState) => ({...prevState, [key]: value}));
     }
 
-    const handleDescriptionChange = (item: string) => {
-        setCurrentDescription(item);
-    }
-
-    const handleRoomTypeChange = (item: SelectValue) => {
-        setCurrentRoomTypeOption(item);
-        switch (item.label) {
-            case 'Не выбрано':
-                setCurrentRoomType('Unspecified');
-                break;
-            case 'Мультимедийная':
-                setCurrentRoomType('Multimedia');
-                break;
-            case 'Компьютерный класс':
-                setCurrentRoomType('Computer');
-                break;
-            case 'Специализированная':
-                setCurrentRoomType('Special');
-                break;
-            case 'Смешанная':
-                setCurrentRoomType('Mixed');
-                break;
-        }
-    }
-
-    const handleRoomLayoutChange = (item: SelectValue) => {
-        setCurrentRoomLayoutOption(item);
-        switch (item.label) {
-            case 'Не выбрано':
-                setCurrentRoomLayout('Unspecified');
-                break;
-            case 'Плоская':
-                setCurrentRoomLayout('Flat');
-                break;
-            case 'Амфитеатр':
-                setCurrentRoomLayout('Amphitheater');
-                break;
-        }
-    }
-
-    const handlePdfRoomSchemeFileChange = () => {
-        // setCurrentPdfRoomSchemeFile();
-    }
-
-    const handlePhotoFileChange = () => {
-        // setCurrentPhotoFile();
-    }
-
-    const handleRoomNetTypeChange = (item: SelectValue) => {
-        setCurrentRoomNetTypeOption(item);
-        switch (item.label) {
-            case 'Не выбрано':
-                setCurrentRoomNetType('Unspecified');
-                break;
-            case 'Проводная':
-                setCurrentRoomNetType('Wired');
-                break;
-            case 'Беспроводная':
-                setCurrentRoomNetType('Wireless');
-                break;
-            case 'Проводная и беспроводная':
-                setCurrentRoomNetType('WiredAndWireless');
-                break;
-        }
-    }
-
-    const handleHasConditioningChange = (item: SelectValue) => {
-        setCurrentHasConditioningOption(item);
-        switch (item.label) {
-            case 'Есть кондиционер':
-                setCurrentHasConditioning(true);
-                break;
-            default:
-                setCurrentHasConditioning(false);
-                break;
-        }
-    }
-
-    const handleOwnerChange = (item: string) => {
-        setCurrentOwner(item);
-    }
-
-    const handleRoomStatusChange = (item: SelectValue) => {
-        setCurrentRoomStatusOption(item);
-        switch (item.label) {
-            case 'Не выбрано':
-                setCurrentRoomStatus('Unspecified');
-                break;
-            case 'Готова':
-                setCurrentRoomStatus('Ready');
-                break;
-            case 'Частично готова':
-                setCurrentRoomStatus('PartiallyReady');
-                break;
-            case 'Ничего не работает':
-                setCurrentRoomStatus('Malfunction');
-                break;
-        }
-    }
-
-    const handleCommentChange = (item: string) => {
-        setCurrentComment(item);
-    }
-
-    const handleFixDeadlineChange = (item: Date) => {
-        setCurrentFixDeadline(item);
-    }
-
-    const handleAllowBookingChange = () => {
-        setCurrentAllowBooking(!currentAllowBooking);
-    }
-
-    const {
-        createRoom,
-    } = useRooms();
-
-    const handleSaveButtonClick = async () => {
-        setCurrentSeats(document.getElementById('seats').value);
-        setCurrentComputerSeats(document.getElementById('computerSeats').value);
-
-        if (currentSeats === '' || currentComputerSeats === '') {
+    const handleFormSave = async () => {
+        // Валидация
+        if (!formState.name) {
+            alert('Пожалуйста, заполните название аудитории');
             return;
         }
 
-        await createRoom({
-            name: currentName,
-            description: currentDescription,
-            type: currentRoomType,
-            layout: currentRoomLayout,
-            seats: currentSeats,
-            computerSeats: currentComputerSeats,
-            pdfRoomSchemeFile: currentPdfRoomSchemeFile,
-            photoFile: currentPhotoFile,
-            netType: currentRoomNetType,
-            hasConditioning: currentHasConditioning,
-            owner: currentOwner,
-            roomStatus: currentRoomStatus,
-            comment: currentComment,
-            fixDeadline: currentFixDeadline?.toISOString(),
-            allowBooking: !currentAllowBooking,
-        });
+        if (formState.seats === null || formState.computerSeats === null) {
+            alert('Пожалуйста, заполните вместимость и вместимость с ПК');
+            return;
+        }
+
+        try {
+            // Преобразуем SelectValue в нужные типы
+            const roomTypeValue = formState.roomType?.value as RoomTypeModel || 'Unspecified';
+            const roomLayoutValue = formState.roomLayout?.value as RoomLayoutModel || 'Unspecified';
+            const netTypeValue = formState.netType?.value as RoomNetTypeModel || 'Unspecified';
+            const roomStatusValue = formState.roomStatus?.value as RoomStatusModel || 'Unspecified';
+            const hasConditioningValue = formState.hasConditioning?.value === 'True';
+
+            await createRoom({
+                name: formState.name,
+                description: formState.description,
+                type: roomTypeValue,
+                layout: roomLayoutValue,
+                seats: formState.seats,
+                computerSeats: formState.computerSeats,
+                pdfRoomSchemeFile: formState.pdfRoomSchemeFile,
+                photoFile: formState.photoFile,
+                netType: netTypeValue,
+                hasConditioning: hasConditioningValue,
+                owner: formState.owner,
+                roomStatus: roomStatusValue,
+                comment: formState.comment,
+                fixDeadline: formState.fixDeadline,
+                allowBooking: !formState.allowBooking,
+            });
+
+            // Сброс формы после успешного сохранения
+            setFormState(defaultForm);
+            setCurrentPage('tablePage');
+
+        } catch (error) {
+            console.error('Ошибка при создании аудитории:', error);
+        }
+    }
+
+    const handleFormClear = () => {
+        setFormState(defaultForm);
+    }
+
+    const handleFileUpload = async (fileType: 'pdfRoomSchemeFile' | 'photoFile') => {
+        // Создаем input для выбора файла
+        const input = document.createElement('input');
+        input.type = 'file';
+        input.accept = fileType === 'pdfRoomSchemeFile' ? '.pdf' : 'image/*';
+
+        input.onchange = async (e: Event) => {
+            const target = e.target as HTMLInputElement;
+            const file = target.files?.[0];
+
+            if (!file) return;
+
+            try {
+                const fileId = crypto.randomUUID();
+                // Загружаем файл через API
+                await uploadAttachment(fileId, file.name, 1, file);
+                handleFormChange(fileType, {
+                    fileName: file.name,
+                    location: {
+                        id: fileId,
+                        bucket: file.webkitRelativePath,
+                    }
+                });
+                alert('Файл успешно загружен');
+            } catch (error) {
+                console.error('Ошибка при загрузке файла:', error);
+                alert('Ошибка при загрузке файла');
+            }
+        };
+
+        input.click();
+    };
+
+    const getPlaceholder = (key: FormKey) => {
+        switch (key) {
+            case 'name': return 'Введите название аудитории';
+            case 'description': return 'Кратко опишите аудиторию';
+            case 'roomType': return 'Выберите тип аудитории';
+            case 'roomLayout': return 'Выберите планировку аудитории';
+            case 'seats': return 'Укажите количество мест';
+            case 'computerSeats': return 'Укажите количество мест с ПК';
+            case 'netType': return 'Выберите вид сети в аудитории';
+            case 'hasConditioning': return 'Есть ли кондиционер в аудитории';
+            case 'owner': return 'Укажите лицо, владеющее аудиторией';
+            case 'roomStatus': return 'Выберите степень готовности аудитории';
+            case 'comment': return 'Добавьте дополнительную информацию';
+            case 'fixDeadline': return 'Выберите крайний срок исправлений';
+            default: return 'Выберите значение';
+        }
     }
 
     return (
-        <Form formHeader={'Создание аудитории'} path={['Реестр аудиторий']} onSave={handleSaveButtonClick} setCurrentPage={setCurrentPage}>
+        <Form
+            formHeader={'Создание аудитории'}
+            path={['Реестр аудиторий']}
+            onSave={handleFormSave}
+            onClear={handleFormClear}
+        >
             <FormField fieldName={'Название аудитории (обязательно)'}>
-                <InputText placeholder={'Введите название аудитории'} value={currentName} onChange={(v: any) => handleNameChange(v.target.value)}/>
+                <InputText
+                    placeholder={getPlaceholder('name')}
+                    value={formState.name}
+                    onChange={(e: any) => handleFormChange('name', e.target.value)}
+                />
             </FormField>
 
             <FormField fieldName={'Краткое описание'}>
-                <InputText placeholder={'Кратко опишите аудиторию'} value={currentDescription} onChange={(v: any) => handleDescriptionChange(v.target.value)}/>
+                <InputText
+                    placeholder={getPlaceholder('description')}
+                    value={formState.description || ''}
+                    onChange={(e: any) => handleFormChange('description', e.target.value)}
+                />
             </FormField>
 
             <FormFieldsGroup>
                 <FormField fieldName={'Тип аудитории'}>
-                    <Select options={roomType} placeholder={'Выберите тип аудитории'} value={currentRoomTypeOption} onChange={handleRoomTypeChange} minWidth={'calc((100% - 32px) / 2)'}/>
+                    <Select
+                        options={roomType}
+                        placeholder={getPlaceholder('roomType')}
+                        value={formState.roomType}
+                        onChange={(e: SelectValue) => handleFormChange('roomType', e)}
+                        minWidth={'calc((100% - 32px) / 2)'}
+                    />
                 </FormField>
 
                 <FormField fieldName={'Планировка'}>
-                    <Select options={roomLayout} placeholder={'Выберите планировку аудитории'} value={currentRoomLayoutOption} onChange={handleRoomLayoutChange} minWidth={'calc((100% - 32px) / 2)'}/>
+                    <Select
+                        options={roomLayout}
+                        placeholder={getPlaceholder('roomLayout')}
+                        value={formState.roomLayout}
+                        onChange={(e: SelectValue) => handleFormChange('roomLayout', e)}
+                        minWidth={'calc((100% - 32px) / 2)'}
+                    />
                 </FormField>
             </FormFieldsGroup>
 
             <FormFieldsGroup>
                 <FormField fieldName={'Вместимость'}>
-                    <InputNumber id={'seats'} placeholder={'Укажите количество мест'} min={0} minWidth={'calc((100% - 32px) / 2)'}/>
+                    <InputNumber
+                        id={'1'}
+                        placeholder={getPlaceholder('seats')}
+                        value={formState.seats}
+                        onChange={(value: number) => handleFormChange('seats', value)}
+                        minWidth={'calc((100% - 32px) / 2)'}
+                    />
                 </FormField>
 
                 <FormField fieldName={'Вместимость с ПК'}>
-                    <InputNumber id={'computerSeats'} placeholder={'Укажите количество мест с ПК'} min={0} minWidth={'calc((100% - 32px) / 2)'}/>
+                    <InputNumber
+                        id={'2'}
+                        placeholder={getPlaceholder('computerSeats')}
+                        value={formState.computerSeats}
+                        onChange={(value: number) => handleFormChange('computerSeats', value)}
+                        minWidth={'calc((100% - 32px) / 2)'}
+                    />
                 </FormField>
             </FormFieldsGroup>
 
             <FormFieldsGroup>
                 <FormField fieldName={'Сеть'}>
-                    <Select options={roomNetType} placeholder={'Выберите вид сети в аудитории'} value={currentRoomNetTypeOption} onChange={handleRoomNetTypeChange} minWidth={'calc((100% - 32px) / 2)'}/>
+                    <Select
+                        options={roomNetType}
+                        placeholder={getPlaceholder('netType')}
+                        value={formState.netType}
+                        onChange={(e: SelectValue) => handleFormChange('netType', e)}
+                        minWidth={'calc((100% - 32px) / 2)'}
+                    />
                 </FormField>
 
                 <FormField fieldName={'Кондиционер'}>
-                    <Select options={hasConditioning} placeholder={'Есть ли кондиционер в аудитории'} value={currentHasConditioningOption} onChange={handleHasConditioningChange} minWidth={'calc((100% - 32px) / 2)'}/>
+                    <Select
+                        options={hasConditioning}
+                        placeholder={getPlaceholder('hasConditioning')}
+                        value={formState.hasConditioning}
+                        onChange={(e: SelectValue) => handleFormChange('hasConditioning', e)}
+                        minWidth={'calc((100% - 32px) / 2)'}
+                    />
                 </FormField>
             </FormFieldsGroup>
 
             <FormField fieldName={'Владелец'}>
-                <InputText placeholder={'Укажите лицо, владеющее аудиторией'} value={currentOwner} onChange={(v: any) => handleOwnerChange(v.target.value)}/>
+                <InputText
+                    placeholder={getPlaceholder('owner')}
+                    value={formState.owner || ''}
+                    onChange={(e: any) => handleFormChange('owner', e.target.value)}
+                />
             </FormField>
 
             <FormField fieldName={'Комментарий'}>
-                <Textarea placeholder={'Добавьте дополнительную информацию'} onChange={(e: any) => handleCommentChange(e.target.value)}/>
+                <Textarea
+                    placeholder={getPlaceholder('comment')}
+                    value={formState.comment || ''}
+                    onChange={(e: any) => handleFormChange('comment', e.target.value)}
+                />
             </FormField>
 
             <FormFieldsGroup>
                 <FormField fieldName={'Степень готовности'}>
-                    <Select options={roomStatus} placeholder={'Выберите степень готовности аудитории'} value={currentRoomStatusOption} onChange={handleRoomStatusChange} minWidth={'calc((100% - 32px) / 2)'}/>
+                    <Select
+                        options={roomStatus}
+                        placeholder={getPlaceholder('roomStatus')}
+                        value={formState.roomStatus}
+                        onChange={(e: SelectValue) => handleFormChange('roomStatus', e)}
+                        minWidth={'calc((100% - 32px) / 2)'}
+                    />
                 </FormField>
 
                 <FormField fieldName={'Крайний срок исправлений'}>
-                    <Calendar placeholder={'Выберите крайний срок исправлений'} onChange={handleFixDeadlineChange} selected={currentFixDeadline}minWidth={'calc((100% - 32px) / 2)'}/>
+                    <Calendar
+                        placeholder={getPlaceholder('fixDeadline')}
+                        onChange={(date: string) => handleFormChange('fixDeadline', date)}
+                        selected={formState.fixDeadline}
+                        minWidth={'calc((100% - 32px) / 2)'}
+                    />
                 </FormField>
             </FormFieldsGroup>
 
             <FormField fieldName={'Исключить из бронирования'} horizontal>
-                <Checkbox checked={currentAllowBooking} onChange={handleAllowBookingChange}/>
+                <Checkbox
+                    checked={formState.allowBooking}
+                    onChange={(e: any) => handleFormChange('allowBooking', e.target.checked)}
+                />
             </FormField>
 
             <FormField fieldName={'Схема размещения мест (pdf)'} horizontal>
-                <Button variant={'outline'} icon={'download'} onClick={() => {}}>Загрузить</Button>
+                <Button
+                    variant={'outline'}
+                    icon={'download'}
+                    onClick={() => handleFileUpload('pdfRoomSchemeFile')}
+                >
+                    Загрузить
+                </Button>
+                {formState.pdfRoomSchemeFile && (
+                    <span style={{marginLeft: '10px'}}>Файл загружен</span>
+                )}
             </FormField>
 
             <FormField fieldName={'Фото'} horizontal>
-                <Button variant={'outline'} icon={'download'} onClick={() => {}}>Загрузить</Button>
+                <Button
+                    variant={'outline'}
+                    icon={'download'}
+                    onClick={() => handleFileUpload('photoFile')}
+                >
+                    Загрузить
+                </Button>
+                {formState.photoFile && (
+                    <span style={{marginLeft: '10px'}}>Файл загружен</span>
+                )}
             </FormField>
         </Form>
     )

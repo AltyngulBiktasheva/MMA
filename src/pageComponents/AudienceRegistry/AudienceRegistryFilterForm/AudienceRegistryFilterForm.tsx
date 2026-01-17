@@ -1,11 +1,13 @@
 import {FilterForm} from "../../../components/FilterForm/FilterForm.tsx";
 import {FilterFormGroup} from "../../../components/FilterForm/FilterFormGroup/FilterFormGroup.tsx";
-import {FC, useState} from "react";
+import {FC, useEffect, useState} from "react";
 import {Button, Select, Multiselect, InputNumber, Calendar, InputText} from "urfu-ui-kit-react";
 import {Nullable, SelectValue} from "../../../types/types.ts";
 import {RoomsFilterModel} from "../../../types/apiTypes.ts";
 import {hasConditioning, roomLayout, roomNetType, roomStatus, roomType} from "../../../constants/enums.ts";
 import {mapFiltersToRoomsFilterModel} from "../../../mappers/audienceRegistryMapper.ts";
+import {useOperatorDepartments} from "../../../hooks/hooks.ts";
+import {mapToSelectValue} from "../../EquipmentRegistry/EquipmentRegistryFilterForm/utils.ts";
 
 export type FilterType = {
     name: Nullable<string>;
@@ -48,6 +50,29 @@ interface AudienceRegistryFilterFormProps {
 
 export const AudienceRegistryFilterForm: FC<AudienceRegistryFilterFormProps> = ({setFilters}) => {
     const [selectedFilters, setSelectedFilters] = useState<FilterType>(defaultFilterForm);
+
+    const [operatorDepartments, setOperatorDepartments] = useState<SelectValue[]>([]);
+    // const [owner, setOwner] = useState<SelectValue[]>([]);
+
+    const {getOperatorDepartments} = useOperatorDepartments();
+
+    useEffect(() => {
+        const fetchOperatorDepartments = async () => {
+            const operatorDepartments = await getOperatorDepartments({
+                page: 1,
+                pageSize: 20,
+                afterOperatorDepartmentId: -1,
+                filter: null,
+            });
+
+            if (+operatorDepartments.count > 0) {
+                const preparedOperatorDepartments = mapToSelectValue(operatorDepartments.operatorDepartments);
+                setOperatorDepartments(preparedOperatorDepartments);
+            }
+        };
+
+        fetchOperatorDepartments();
+    }, [getOperatorDepartments]);
 
     const handleFiltersChange = (key: FilterFormKey, value: Nullable<string | number | SelectValue | SelectValue[]>) => {
         setSelectedFilters((prevState) => ({...prevState, [key]: value}));
@@ -177,7 +202,7 @@ export const AudienceRegistryFilterForm: FC<AudienceRegistryFilterFormProps> = (
                     setValues={(e: SelectValue) => handleFiltersChange('roomStatuses', e)}/>
                 <Multiselect
                     values={selectedFilters?.operatorDepartments || []}
-                    options={[]}
+                    options={operatorDepartments}
                     placeholder={getPlaceholder('operatorDepartments')}
                     isSearchable
                     className={'filterInputs'}

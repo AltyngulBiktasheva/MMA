@@ -14,9 +14,10 @@ interface FormProps {
     lastStep?: number;
     ignoreContainerPadding?: boolean;
     setCurrentPage?: (page: CurrentPage) => void;
+    onClear?: () => void;
 }
 
-export const Form: FC<FormProps> = ({formHeader, children, path, step, setStep, lastStep, onSave, setCurrentPage, ignoreContainerPadding = false }) => {
+export const Form: FC<FormProps> = ({formHeader, children, path, step, setStep, lastStep, onSave, setCurrentPage, onClear, ignoreContainerPadding = false }) => {
     const handleBackClick = () => {
         if (!setStep || !step) return;
 
@@ -36,6 +37,7 @@ export const Form: FC<FormProps> = ({formHeader, children, path, step, setStep, 
 
     const handleExitClick = () => {
         setCurrentPage && setCurrentPage('tablePage');
+        onClear && onClear();
     }
 
     const getButtons = () => {
