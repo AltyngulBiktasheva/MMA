@@ -1,10 +1,13 @@
 import { FC, useEffect, useState } from "react";
-import { CurrentPage } from "../../../types/types";
+import {CurrentPage} from "../../../types/types";
 import { ActionBar } from "../../../components/ActionBar/ActionBar";
 import { PaginationBar } from "../../../components/PaginationBar/PaginationBar";
 import { AudienceRegistryTable } from "./AudienceRegistryTable";
 import '../AudienceRegistry.css';
-import { AudienceRegistryFilterForm } from "../../../pageComponents/AudienceRegistry/AudienceRegistryFilterForm/AudienceRegistryFilterForm";
+import {
+    AudienceRegistryFilterForm,
+    FilterType
+} from "../../../pageComponents/AudienceRegistry/AudienceRegistryFilterForm/AudienceRegistryFilterForm";
 import { useRooms } from '../../../store/hooks';
 import { mapFiltersToRoomsFilterModel } from '../../../mappers/audienceRegistryMapper';
 
@@ -23,8 +26,8 @@ export const AudienceRegistryTablePage: FC<AudienceRegistryTablePageProps> = ({ 
         resetFilters
     } = useRooms();
 
-    const [currentPage, setCurrentPageNumber] = useState(1);
-    const [currentBatchSize, setCurrentBatchSize] = useState(20);
+    const [currentPage, setCurrentPageNumber] = useState(roomsList.pagination.page);
+    const [currentBatchSize, setCurrentBatchSize] = useState(roomsList.pagination.pageSize);
 
     const handleFilterClick = () => {
         setIsFilterOpened(!isFilterOpened);
@@ -34,10 +37,10 @@ export const AudienceRegistryTablePage: FC<AudienceRegistryTablePageProps> = ({ 
         setCurrentPage('createFormPage');
     };
 
-    const handleApplyFilters = (uiFilters: any) => {
+    const handleApplyFilters = (uiFilters: FilterType) => {
         const apiFilters = mapFiltersToRoomsFilterModel(uiFilters);
         setRoomsFilters(apiFilters);
-        setCurrentPageNumber(1); // Сбрасываем на первую страницу
+        setCurrentPageNumber(1);
     };
 
     const handleClearFilters = () => {
@@ -46,13 +49,18 @@ export const AudienceRegistryTablePage: FC<AudienceRegistryTablePageProps> = ({ 
     };
 
     useEffect(() => {
+        console.log(
+            `Request to rooms send
+            filters: `, filters, `
+            pagination (page, batch): `, currentPage, currentBatchSize
+        );
         fetchRooms({
             page: currentPage,
             pageSize: currentBatchSize,
             afterId: roomsList.data?.[roomsList.data.length - 1]?.id || 0,
             filter: filters,
         });
-    }, [currentPage, currentBatchSize, filters, fetchRooms]);
+    }, [currentPage, currentBatchSize, filters]);
 
     return (
         <div className={'audienceRegistryWrap'}>

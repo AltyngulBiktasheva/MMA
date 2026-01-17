@@ -3,10 +3,8 @@ import {FilterFormGroup} from "../../../components/FilterForm/FilterFormGroup/Fi
 import {FC, useEffect, useState} from "react";
 import {Button, Select, Multiselect, InputNumber, Calendar, InputText} from "urfu-ui-kit-react";
 import {Nullable, SelectValue} from "../../../types/types.ts";
-import {RoomsFilterModel} from "../../../types/apiTypes.ts";
 import {hasConditioning, roomLayout, roomNetType, roomStatus, roomType} from "../../../constants/enums.ts";
-import {mapFiltersToRoomsFilterModel} from "../../../mappers/audienceRegistryMapper.ts";
-import {useOperatorDepartments} from "../../../hooks/hooks.ts";
+import {useOperatorDepartments} from "../../../store/hooks.ts";
 import {mapToSelectValue} from "../../EquipmentRegistry/EquipmentRegistryFilterForm/utils.ts";
 
 export type FilterType = {
@@ -45,46 +43,31 @@ const defaultFilterForm: FilterType = {
 }
 
 interface AudienceRegistryFilterFormProps {
-    setFilters: (filters: Nullable<RoomsFilterModel>) => void;
+    setFilters: (filters: FilterType) => void;
     onClear: () => void;
 }
 
 export const AudienceRegistryFilterForm: FC<AudienceRegistryFilterFormProps> = ({setFilters, onClear}) => {
     const [selectedFilters, setSelectedFilters] = useState<FilterType>(defaultFilterForm);
 
+    const {operatorDepartmentsList} = useOperatorDepartments();
     const [operatorDepartments, setOperatorDepartments] = useState<SelectValue[]>([]);
     // const [owner, setOwner] = useState<SelectValue[]>([]);
 
-    const {getOperatorDepartments} = useOperatorDepartments();
-
     useEffect(() => {
-        const fetchOperatorDepartments = async () => {
-            const operatorDepartments = await getOperatorDepartments({
-                page: 1,
-                pageSize: 20,
-                afterOperatorDepartmentId: -1,
-                filter: null,
-            });
+        console.log('operatorDepartmentsList was changed');
 
-            if (+operatorDepartments.count > 0) {
-                const preparedOperatorDepartments = mapToSelectValue(operatorDepartments.operatorDepartments);
-                setOperatorDepartments(preparedOperatorDepartments);
-            }
-        };
-
-        fetchOperatorDepartments();
-    }, [getOperatorDepartments]);
+        if (operatorDepartmentsList.data) {
+            const preparedOperator = mapToSelectValue(operatorDepartmentsList.data);
+            setOperatorDepartments(preparedOperator);
+        } else {
+            setOperatorDepartments([]);
+        }
+    }, [operatorDepartmentsList]);
 
     const handleFiltersChange = (key: FilterFormKey, value: Nullable<string | number | SelectValue | SelectValue[]>) => {
         setSelectedFilters((prevState) => ({...prevState, [key]: value}));
     }
-
-    const handleFiltersSave = () => {
-        console.log(selectedFilters)
-        const preparedFilters = mapFiltersToRoomsFilterModel(selectedFilters);
-        console.log(preparedFilters);
-        setFilters(preparedFilters);
-    };
 
     const handleFiltersClear = () => {
         setSelectedFilters(defaultFilterForm);
@@ -224,7 +207,7 @@ export const AudienceRegistryFilterForm: FC<AudienceRegistryFilterFormProps> = (
             </FilterFormGroup>
 
             <FilterFormGroup gap={'24px'} ignoreJustifyContent>
-                <Button size={'small'} variant="outline" onClick={handleFiltersSave}>Сохранить</Button>
+                <Button size={'small'} variant="outline" onClick={() => setFilters(selectedFilters)}>Сохранить</Button>
                 <Button size={'small'} variant="danger-outline" onClick={handleFiltersClear}>Сбросить</Button>
             </FilterFormGroup>
         </FilterForm>
