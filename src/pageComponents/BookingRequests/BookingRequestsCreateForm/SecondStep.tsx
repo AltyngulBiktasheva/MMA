@@ -3,7 +3,7 @@ import {Radio, Message, TreeView, SearchSelect} from 'urfu-ui-kit-react';
 import {FormField} from "../../../components/Form/FormField/FormField.tsx";
 import {Nullable, Option, SelectValue} from "../../../types/types.ts";
 import {useDispatch, useSelector} from 'react-redux';
-import {RootState} from '../../../store';
+import {RootState} from '../../../store/rootReducer.ts';
 import {
     changeCoordinatorDepartmentHandler,
     changeCoordinatorHandler,

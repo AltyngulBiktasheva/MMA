@@ -3,7 +3,7 @@ import {useDispatch, useSelector} from 'react-redux';
 import {FormField} from "../../../components/Form/FormField/FormField.tsx";
 import {InputText, Textarea, InputNumber, Checkbox} from 'urfu-ui-kit-react';
 import {FormFieldsGroup} from "../../../components/Form/FormFieldsGroup/FormFieldsGroup.tsx";
-import {RootState} from '../../../store';
+import {RootState} from '../../../store/rootReducer.ts';
 import {
     changeEmailHandler, changeEventHostFullNameHandler,
     changeEventNameHandler,

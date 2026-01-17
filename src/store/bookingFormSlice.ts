@@ -1,5 +1,5 @@
 import {createSlice, PayloadAction} from '@reduxjs/toolkit';
-import {BookingTimeModel, LkEmployeeDto, RoomEventCoordinatorType} from '../types/apiTypes.ts';
+import {BookingTimeModel, RoomEventCoordinatorType} from '../types/apiTypes.ts';
 import {Nullable} from '../types/types.ts';
 import {
     changeCoordinatorDepartmentHandler,

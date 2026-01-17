@@ -1,4 +1,4 @@
-import {FC, JSX, useEffect, useState} from "react";
+import {FC, useEffect, useState} from "react";
 import {Form} from "../../../components/Form/Form.tsx";
 import {Select, Textarea, InputText, InputNumber} from "urfu-ui-kit-react";
 import {FormField} from "../../../components/Form/FormField/FormField.tsx";
