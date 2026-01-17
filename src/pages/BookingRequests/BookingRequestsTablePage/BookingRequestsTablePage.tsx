@@ -22,7 +22,7 @@ export const BookingRequestsTablePage: FC<BookingRequestsTablePageProps> = ({set
     const [bookingRequests, setBookingRequests] = useState<BookingRequestsResponseModel | null>(null);
     const [afterBookingRequestId, setAfterBookingRequestId] = useState<number | string>(0);
 
-    const totalCount = 59;
+    const [pageCount, setPageCount] = useState(1);
 
     const handleFilterClick = () => {
         setIsFilterOpened(!isFilterOpened);
@@ -45,10 +45,13 @@ export const BookingRequestsTablePage: FC<BookingRequestsTablePageProps> = ({set
                 filter: null,
             });
 
-            setBookingRequests(bookingRequests);
-            setAfterBookingRequestId(bookingRequests.bookingRequests.reduce((prev, current) => {
-                return (prev && prev.id > current.id) ? prev : current
-            }).id)
+            if (+bookingRequests.count > 0) {
+                setPageCount(Math.ceil(+bookingRequests.count / currentBatchSize));
+                setBookingRequests(bookingRequests);
+                setAfterBookingRequestId(bookingRequests.bookingRequests.reduce((prev, current) => {
+                    return (prev && prev.id > current.id) ? prev : current
+                }).id)
+            }
         };
 
         fetchBookingRequests();
@@ -71,7 +74,7 @@ export const BookingRequestsTablePage: FC<BookingRequestsTablePageProps> = ({set
                 setCurrentPage={setCurrentPageNumber}
                 currentBatchSize={currentBatchSize}
                 setCurrentBatchSize={setCurrentBatchSize}
-                totalCount={totalCount}
+                totalCount={pageCount}
             />
         </div>
     )

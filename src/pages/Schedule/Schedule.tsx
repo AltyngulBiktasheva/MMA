@@ -31,7 +31,7 @@ export const Schedule: FC = () => {
     const [currentPage, setCurrentPageNumber] = useState(1);
     const [currentBatchSize, setCurrentBatchSize] = useState(20);
 
-    const totalCount = 59;
+    const [pageCount, setPageCount] = useState(1);
 
     // Проверяем, заполнены ли оба поля
     const areBothFieldsFilled = selectedValue !== null && selectedDate !== null;
@@ -60,6 +60,7 @@ export const Schedule: FC = () => {
                 filter: null
             });
 
+            setPageCount(Math.ceil(+rooms.count / currentBatchSize));
             setRooms(rooms.rooms);
         };
 
@@ -72,7 +73,7 @@ export const Schedule: FC = () => {
         if (!areBothFieldsFilled) {
             return;
         }
-        const fetchSchedule = async (roomId, date) => {
+        const fetchSchedule = async (roomId: number, date: string) => {
             setScheduleData((await getRoomSchedule(roomId, date)).scheduleModels);
         }
 
@@ -138,7 +139,7 @@ export const Schedule: FC = () => {
                 setCurrentPage={setCurrentPageNumber}
                 currentBatchSize={currentBatchSize}
                 setCurrentBatchSize={setCurrentBatchSize}
-                totalCount={totalCount}
+                totalCount={pageCount}
             />}
         </div>
     )

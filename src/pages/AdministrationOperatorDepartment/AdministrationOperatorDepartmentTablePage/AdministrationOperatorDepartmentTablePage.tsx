@@ -23,8 +23,7 @@ export const AdministrationOperatorDepartmentTablePage: FC<AdministrationOperato
     const [operatorDepartments, setOperatorDepartments] = useState<OperatorDepartmentsResponseModel | null>(null);
     const [afterOperatorDepartmentId, setAfterOperatorDepartmentId] = useState<number | string>(0);
 
-    // Количество страниц нужно получать из бэка или высчитывать на фронте
-    const totalCount = 59;
+    const [pageCount, setPageCount] = useState(1);
 
     const handleOnFilterClick = () => {
         setIsFilterShown((prevState) => !prevState);
@@ -49,6 +48,7 @@ export const AdministrationOperatorDepartmentTablePage: FC<AdministrationOperato
 
             // Если id string и не число, то не заработает
             if (+operatorDepartments.count > 0) {
+                setPageCount(Math.ceil(+operatorDepartments.count / currentBatchSize));
                 setOperatorDepartments(operatorDepartments);
                 setAfterOperatorDepartmentId(operatorDepartments.operatorDepartments.reduce((prev, current) => {
                     return (prev && prev.id > current.id) ? prev : current
@@ -76,7 +76,7 @@ export const AdministrationOperatorDepartmentTablePage: FC<AdministrationOperato
                 setCurrentPage={setCurrentPageNumber}
                 currentBatchSize={currentBatchSize}
                 setCurrentBatchSize={setCurrentBatchSize}
-                totalCount={totalCount}
+                totalCount={pageCount}
             />
         </div>
     )

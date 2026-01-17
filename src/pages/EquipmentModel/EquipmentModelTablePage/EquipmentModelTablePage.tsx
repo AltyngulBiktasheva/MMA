@@ -25,7 +25,7 @@ export const EquipmentModelTablePage: FC<EquipmentModelTablePageProps> = ({setCu
     const [currentFilter, setCurrentFilter] = useState<Nullable<EquipmentSchemasFilterModel>>(null);
     const [equipmentSchemas, setEquipmentSchemas] = useState<Nullable<EquipmentSchemasResponseModel>>(null);
 
-    const totalCount = 59;
+    const [pageCount, setPageCount] = useState(1);
 
     const handleFilterShow = () => {
         setIsFilterShown((prevState) => !prevState);
@@ -48,10 +48,13 @@ export const EquipmentModelTablePage: FC<EquipmentModelTablePageProps> = ({setCu
                 filter: currentFilter,
             });
 
-            setEquipmentSchemas(equipmentSchemas);
-            setAfterEquipmentSchemaId(equipmentSchemas.equipmentSchemas.reduce((prev, current) => {
-                return (prev && prev.id > current.id) ? prev : current
-            }).id)
+            if (+equipmentSchemas.count > 0) {
+                setPageCount(Math.ceil(+equipmentSchemas.count / currentBatchSize));
+                setEquipmentSchemas(equipmentSchemas);
+                setAfterEquipmentSchemaId(equipmentSchemas.equipmentSchemas.reduce((prev, current) => {
+                    return (prev && prev.id > current.id) ? prev : current
+                }).id)
+            }
         };
 
         fetchEquipmentSchemas();
@@ -74,7 +77,7 @@ export const EquipmentModelTablePage: FC<EquipmentModelTablePageProps> = ({setCu
                 setCurrentPage={setCurrentPageNumber}
                 currentBatchSize={currentBatchSize}
                 setCurrentBatchSize={setCurrentBatchSize}
-                totalCount={totalCount}
+                totalCount={pageCount}
             />
         </div>
     )

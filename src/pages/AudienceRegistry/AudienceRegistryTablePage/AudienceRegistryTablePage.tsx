@@ -23,7 +23,7 @@ export const AudienceRegistryTablePage: FC<AudienceRegistryTablePageProps> = ({s
     const [rooms, setRooms] = useState<RoomsResponseModel | null>(null);
     const [afterRoomId, setAfterRoomId] = useState<number | string>(0);
 
-    const totalCount = 59;
+   const [pageCount, setPageCount] = useState(1);
 
     const handleFilterClick = () => {
         setIsFilterOpened(!isFilterOpened);
@@ -46,10 +46,14 @@ export const AudienceRegistryTablePage: FC<AudienceRegistryTablePageProps> = ({s
                 filter: filters
             });
 
-            setRooms(rooms);
-            setAfterRoomId(rooms.rooms.reduce((prev, current) => {
-                return (prev && prev.id > current.id) ? prev : current
-            }).id)
+
+            if (+rooms.count > 0) {
+                setPageCount(Math.ceil(+rooms.count / currentBatchSize));
+                setRooms(rooms);
+                setAfterRoomId(rooms.rooms.reduce((prev, current) => {
+                    return (prev && prev.id > current.id) ? prev : current
+                }).id)
+            }
         };
 
         fetchRooms();
@@ -72,7 +76,7 @@ export const AudienceRegistryTablePage: FC<AudienceRegistryTablePageProps> = ({s
                 setCurrentPage={setCurrentPageNumber}
                 currentBatchSize={currentBatchSize}
                 setCurrentBatchSize={setCurrentBatchSize}
-                totalCount={totalCount}
+                totalCount={pageCount}
             />
         </div>
     )

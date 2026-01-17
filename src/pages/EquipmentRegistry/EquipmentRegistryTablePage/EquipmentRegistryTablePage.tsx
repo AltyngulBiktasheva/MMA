@@ -32,7 +32,7 @@ export const EquipmentRegistryTablePage: FC<EquipmentRegistryTablePageProps> = (
     const [equipmentTypes, setEquipmentTypes] = useState<EquipmentTypeModel[]>([]);
     const [equipmentSchemas, setEquipmentSchemas] = useState<EquipmentSchemaModel[]>([]);
 
-    const totalCount = 59;
+    const [pageCount, setPageCount] = useState(1);
 
     const handleFilterClick = () => {
         setIsFilterOpened(!isFilterOpened);
@@ -57,6 +57,7 @@ export const EquipmentRegistryTablePage: FC<EquipmentRegistryTablePageProps> = (
 
             // Если equipment count будет не цифрой, то будет ошибка
             if (+equipments.count > 0) {
+                setPageCount(Math.ceil(+equipments.count / currentBatchSize));
                 setEquipments(equipments);
                 setAfterEquipmentId(equipments.equipments.reduce((prev, current) => {
                     return (prev && prev.id > current.id) ? prev : current
@@ -140,7 +141,7 @@ export const EquipmentRegistryTablePage: FC<EquipmentRegistryTablePageProps> = (
                 setCurrentPage={setCurrentPageNumber}
                 currentBatchSize={currentBatchSize}
                 setCurrentBatchSize={setCurrentBatchSize}
-                totalCount={totalCount}
+                totalCount={pageCount}
             />
         </div>
     )

@@ -23,7 +23,7 @@ export const ResponsiblePersonsTablePage: FC<ResponsiblePersonsTablePageProps> =
     const [departments, setDepartments] = useState<InstituteDepartmentResponseDto[]>([]);
     const [instituteCoordinators, setInstituteCoordinators] = useState<InstituteResponsibleResponseModel | null>(null);
 
-    const totalCount = 59;
+    const [pageCount, setPageCount] = useState(1);
 
     const handleOptionChange = (value: Option) => {
         setCurrentFilter({
@@ -74,6 +74,7 @@ export const ResponsiblePersonsTablePage: FC<ResponsiblePersonsTablePageProps> =
             });
 
             if (+instituteCoordinators.count > 0) {
+                setPageCount(Math.ceil(+instituteCoordinators.count / currentBatchSize));
                 setInstituteCoordinators(instituteCoordinators);
                 setAfterInstituteCoordinatorId(instituteCoordinators.instituteResponsible.reduce((prev, current) => {
                     return (prev && prev.id > current.id) ? prev : current
@@ -101,7 +102,7 @@ export const ResponsiblePersonsTablePage: FC<ResponsiblePersonsTablePageProps> =
                 setCurrentPage={setCurrentPageNumber}
                 currentBatchSize={currentBatchSize}
                 setCurrentBatchSize={setCurrentBatchSize}
-                totalCount={totalCount}
+                totalCount={pageCount}
             />
         </div>
     )
