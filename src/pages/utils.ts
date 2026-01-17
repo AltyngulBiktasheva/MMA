@@ -1,7 +1,11 @@
-import {ReactNode, useState} from "react";
-import {CurrentPage} from "../types/types";
+import { ReactNode, useState } from "react";
+import { CurrentPage } from "../types/types";
 
-export const useCurrentPage = (tablePage?: () => ReactNode, createFormPage?: () => ReactNode, defaultPage: CurrentPage = 'tablePage') => {
+export const useCurrentPage = (
+    tablePage?: (props: any) => ReactNode,
+    createFormPage?: (props: any) => ReactNode,
+    defaultPage: CurrentPage = 'tablePage'
+) => {
     const [currentPage, setCurrentPage] = useState<CurrentPage>(defaultPage);
 
     const getCurrentPage = (page: CurrentPage) => {
@@ -10,18 +14,18 @@ export const useCurrentPage = (tablePage?: () => ReactNode, createFormPage?: () 
         }
 
         if (!createFormPage) {
-            return tablePage();
+            return tablePage({});
         }
 
         switch (page) {
             case "tablePage":
-                return tablePage();
+                return tablePage({ setCurrentPage });
             case "createFormPage":
-                return createFormPage();
+                return createFormPage({ setCurrentPage });
             default:
                 return null;
         }
-    }
+    };
 
-    return {currentPage, setCurrentPage, getCurrentPage};
-}
+    return { currentPage, setCurrentPage, getCurrentPage };
+};

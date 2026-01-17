@@ -4,10 +4,11 @@ import {Table} from "../../../components/Table/Table";
 import {TableColumn} from "../../../components/Table/TableColumn/TableColumn";
 import {TableHeader} from "../../../components/Table/TableHeader/TableHeader";
 import {AUDIENCE_REGISTRY_TABLE_HEADERS} from "../../../constants/tableHeaders/tableHeaders.ts";
-import {RoomsResponseModel} from '../../../types/apiTypes.ts';
+import {RoomModel, RoomStatusModel, RoomTypeModel} from '../../../types/apiTypes.ts';
+import {Nullable} from "../../../types/types.ts";
 
 type RoomTableProps = {
-    rooms: RoomsResponseModel | null;
+    rooms: Nullable<RoomModel[]>;
 }
 
 const headers = AUDIENCE_REGISTRY_TABLE_HEADERS.map((header) =>
@@ -18,7 +19,7 @@ const headers = AUDIENCE_REGISTRY_TABLE_HEADERS.map((header) =>
 )
 
 export const AudienceRegistryTable: FC<RoomTableProps> = ({rooms}) => {
-    const convertType = (title) => {
+    const convertType = (title: RoomTypeModel) => {
         switch (title) {
             case 'Unspecified':
                 return 'Не выбрано';
@@ -33,7 +34,7 @@ export const AudienceRegistryTable: FC<RoomTableProps> = ({rooms}) => {
         }
     }
 
-    const convertStatus = (title) => {
+    const convertStatus = (title: RoomStatusModel) => {
         switch (title) {
             case 'Unspecified':
                 return 'Не выбрано';
@@ -49,7 +50,7 @@ export const AudienceRegistryTable: FC<RoomTableProps> = ({rooms}) => {
     return (
         <Table headers={headers}>
             {
-                rooms?.rooms.map((room, index) => {
+                rooms?.map((room, index) => {
                     return (
                         <TableRow>
                             <TableColumn className={'num'} content={index + 1} sticky/>

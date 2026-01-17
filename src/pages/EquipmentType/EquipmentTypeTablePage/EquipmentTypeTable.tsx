@@ -1,13 +1,14 @@
 import {EQUIPMENT_TYPE_TABLE_HEADERS} from "../../../constants/tableHeaders/tableHeaders.ts";
-import {FC, JSX} from "react";
+import {FC} from "react";
 import {Table} from "../../../components/Table/Table";
 import {TableHeader} from "../../../components/Table/TableHeader/TableHeader";
 import {TableRow} from "../../../components/Table/TableRow/TableRow";
 import {TableColumn} from "../../../components/Table/TableColumn/TableColumn";
-import {EquipmentTypesResponseModel} from '../../../types/apiTypes.ts';
+import {EquipmentTypeModel} from '../../../types/apiTypes.ts';
+import {Nullable} from "../../../types/types.ts";
 
 type EquipmentTypeTableProps = {
-    equipmentTypes: EquipmentTypesResponseModel | null;
+    equipmentTypes: Nullable<EquipmentTypeModel[]>;
 }
 
 export const EquipmentTypeTable: FC<EquipmentTypeTableProps> = ({equipmentTypes}) => {
@@ -21,7 +22,7 @@ export const EquipmentTypeTable: FC<EquipmentTypeTableProps> = ({equipmentTypes}
     return (
         <Table headers={headers}>
             {
-                equipmentTypes?.equipmentTypes.map((equipmentType, index) => {
+                equipmentTypes?.map((equipmentType, index) => {
                     return (
                         <TableRow>
                             <TableColumn className={'num'} content={index + 1} />

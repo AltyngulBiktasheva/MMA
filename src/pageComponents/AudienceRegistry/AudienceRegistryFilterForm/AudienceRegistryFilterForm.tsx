@@ -46,9 +46,10 @@ const defaultFilterForm: FilterType = {
 
 interface AudienceRegistryFilterFormProps {
     setFilters: (filters: Nullable<RoomsFilterModel>) => void;
+    onClear: () => void;
 }
 
-export const AudienceRegistryFilterForm: FC<AudienceRegistryFilterFormProps> = ({setFilters}) => {
+export const AudienceRegistryFilterForm: FC<AudienceRegistryFilterFormProps> = ({setFilters, onClear}) => {
     const [selectedFilters, setSelectedFilters] = useState<FilterType>(defaultFilterForm);
 
     const [operatorDepartments, setOperatorDepartments] = useState<SelectValue[]>([]);
@@ -87,7 +88,7 @@ export const AudienceRegistryFilterForm: FC<AudienceRegistryFilterFormProps> = (
 
     const handleFiltersClear = () => {
         setSelectedFilters(defaultFilterForm);
-        setFilters(null);
+        onClear();
     }
 
     const getPlaceholder = (key: FilterFormKey) => {

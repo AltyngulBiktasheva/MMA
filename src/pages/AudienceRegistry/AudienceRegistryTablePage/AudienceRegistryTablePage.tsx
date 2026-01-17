@@ -1,65 +1,58 @@
-import {ActionBar} from "../../../components/ActionBar/ActionBar";
-import {
-    AudienceRegistryFilterForm
-} from "../../../pageComponents/AudienceRegistry/AudienceRegistryFilterForm/AudienceRegistryFilterForm";
-import {PaginationBar} from "../../../components/PaginationBar/PaginationBar";
-import {FC, useEffect, useState} from "react";
+import { FC, useEffect, useState } from "react";
+import { CurrentPage } from "../../../types/types";
+import { ActionBar } from "../../../components/ActionBar/ActionBar";
+import { PaginationBar } from "../../../components/PaginationBar/PaginationBar";
+import { AudienceRegistryTable } from "./AudienceRegistryTable";
 import '../AudienceRegistry.css';
-import {AudienceRegistryTable} from "./AudienceRegistryTable";
-import {CurrentPage, Nullable} from "../../../types/types";
-import {RoomsFilterModel, RoomsResponseModel} from '../../../types/apiTypes.ts';
-import {useRooms} from '../../../hooks/hooks.ts';
+import { AudienceRegistryFilterForm } from "../../../pageComponents/AudienceRegistry/AudienceRegistryFilterForm/AudienceRegistryFilterForm";
+import { useRooms } from '../../../store/hooks';
+import { mapFiltersToRoomsFilterModel } from '../../../mappers/audienceRegistryMapper';
 
 interface AudienceRegistryTablePageProps {
     setCurrentPage: (page: CurrentPage) => void;
 }
 
-export const AudienceRegistryTablePage: FC<AudienceRegistryTablePageProps> = ({setCurrentPage}) => {
+export const AudienceRegistryTablePage: FC<AudienceRegistryTablePageProps> = ({ setCurrentPage }) => {
     const [isFilterOpened, setIsFilterOpened] = useState(false);
-    const [filters, setFilters] = useState<Nullable<RoomsFilterModel>>(null);
+
+    const {
+        roomsList,
+        filters,
+        fetchRooms,
+        setRoomsFilters,
+        resetFilters
+    } = useRooms();
 
     const [currentPage, setCurrentPageNumber] = useState(1);
     const [currentBatchSize, setCurrentBatchSize] = useState(20);
-    const [rooms, setRooms] = useState<RoomsResponseModel | null>(null);
-    const [afterRoomId, setAfterRoomId] = useState<number | string>(0);
-
-   const [pageCount, setPageCount] = useState(1);
 
     const handleFilterClick = () => {
         setIsFilterOpened(!isFilterOpened);
-    }
+    };
 
     const handleAddAudience = () => {
         setCurrentPage('createFormPage');
-    }
+    };
 
-    const {
-        getRooms,
-    } = useRooms();
+    const handleApplyFilters = (uiFilters: any) => {
+        const apiFilters = mapFiltersToRoomsFilterModel(uiFilters);
+        setRoomsFilters(apiFilters);
+        setCurrentPageNumber(1); // Сбрасываем на первую страницу
+    };
+
+    const handleClearFilters = () => {
+        resetFilters();
+        setCurrentPageNumber(1);
+    };
 
     useEffect(() => {
-        const fetchRooms = async () => {
-            const rooms = await getRooms({
-                page: currentPage,
-                pageSize: currentBatchSize,
-                afterId: afterRoomId,
-                filter: filters
-            });
-
-
-            if (+rooms.count > 0) {
-                setPageCount(Math.ceil(+rooms.count / currentBatchSize));
-                setRooms(rooms);
-                setAfterRoomId(rooms.rooms.reduce((prev, current) => {
-                    return (prev && prev.id > current.id) ? prev : current
-                }).id)
-            }
-        };
-
-        fetchRooms();
-
-        return () => {};
-    }, [currentPage, currentBatchSize, afterRoomId, getRooms, filters]);
+        fetchRooms({
+            page: currentPage,
+            pageSize: currentBatchSize,
+            afterId: roomsList.data?.[roomsList.data.length - 1]?.id || 0,
+            filter: filters,
+        });
+    }, [currentPage, currentBatchSize, filters, fetchRooms]);
 
     return (
         <div className={'audienceRegistryWrap'}>
@@ -67,17 +60,22 @@ export const AudienceRegistryTablePage: FC<AudienceRegistryTablePageProps> = ({s
                 onAddClick={handleAddAudience}
                 onExportClick={() => {}}
                 onFilterClick={handleFilterClick}
-                filterForm={<AudienceRegistryFilterForm setFilters={setFilters}/>}
+                filterForm={
+                    <AudienceRegistryFilterForm
+                        setFilters={handleApplyFilters}
+                        onClear={handleClearFilters}
+                    />
+                }
                 isShowFilterForm={isFilterOpened}
             />
-            <AudienceRegistryTable rooms={rooms}/>
+            <AudienceRegistryTable rooms={roomsList.data} />
             <PaginationBar
                 currentPage={currentPage}
                 setCurrentPage={setCurrentPageNumber}
                 currentBatchSize={currentBatchSize}
                 setCurrentBatchSize={setCurrentBatchSize}
-                totalCount={pageCount}
+                totalCount={roomsList.pagination.totalCount}
             />
         </div>
-    )
-}
+    );
+};
