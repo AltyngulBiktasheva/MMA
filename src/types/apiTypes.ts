@@ -69,7 +69,7 @@ export interface BookingRequestModel {
     reason: string;
     participantsCount: number | string;
     techEmployeeRequired: boolean;
-    eventHostFullName: string;
+    eventHost: EventHostType;
     roomEventCoordinator: IRoomEventCoordinatorModel;
     createdAt: string; // format: date-time
     eventName: string;
@@ -115,7 +115,7 @@ export interface CreateBookingRequestModel {
     reason: string;
     participantsCount: number | string;
     techEmployeeRequired: boolean;
-    eventHostFullName: string;
+    eventHost: EventHostType;
     roomEventCoordinator: IRoomEventCoordinatorModel;
     createdAt: string; // format: date-time
     eventName: string;
@@ -124,6 +124,11 @@ export interface CreateBookingRequestModel {
     status: BookingStatus;
     moderatorComment: string | null;
     bookingScheduleStatus: BookingScheduleStatus | null;
+}
+
+export type EventHostType = {
+    id: string;
+    name: string;
 }
 
 export interface GetFreeRoomsRequest {
