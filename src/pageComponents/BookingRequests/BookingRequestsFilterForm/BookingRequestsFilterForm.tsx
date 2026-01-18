@@ -6,7 +6,7 @@ import {Nullable, SelectValue} from "../../../types/types.ts";
 import {BookingRequestsFilterModel} from "../../../types/apiTypes.ts";
 import {bookingScheduleStatus, bookingStatus} from "../../../constants/enums.ts";
 import {mapFiltersToBookingRequestsFilterModel} from "../../../mappers/bookingRegistryMapper.ts";
-import {useRooms} from "../../../hooks/hooks.ts";
+import {useRooms} from "../../../store/hooks.ts";
 import {mapToSelectValue} from "../../EquipmentRegistry/EquipmentRegistryFilterForm/utils.ts";
 
 export type FilterFormType = {
@@ -35,23 +35,23 @@ export const BookingRequestsFilterForm: FC<BookingRequestsFilterFormProps> = ({s
     const [selectedFilters, setSelectedFilters] = useState<FilterFormType>(defaultFilters);
     const [rooms, setRooms] = useState<SelectValue[]>([]);
 
-    const {getRooms} = useRooms();
+    const {roomsList, fetchRooms} = useRooms();
 
     useEffect(() => {
-        const fetchRooms = async () => {
-            const allRooms = await getRooms({
-                page: 1,
-                pageSize: 20,
-                filter: null,
-            });
+        fetchRooms({
+            page: 1,
+            pageSize: 100,
+            filter: null,
+        })
+    }, []);
 
-            const preparedRooms = mapToSelectValue(allRooms.rooms);
+    useEffect(() => {
+        if (!roomsList.data) return;
 
-            if (preparedRooms.length > 0) setRooms(preparedRooms);
-        };
+        const preparedRooms = mapToSelectValue(roomsList.data);
 
-        fetchRooms();
-    }, [getRooms]);
+        if (preparedRooms.length > 0) setRooms(preparedRooms);
+    }, [roomsList]);
 
     const handleFilterValueChange = (newValue: Nullable<SelectValue | SelectValue[] | string>, key: FilterFormKey) => {
         setSelectedFilters((prevState) => ({...prevState, [key]: newValue}));

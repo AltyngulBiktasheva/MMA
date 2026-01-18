@@ -53,8 +53,6 @@ export const AdministrationOperatorDepartmentTable: FC<AdministrationOperatorDep
         return foundOperators.map((operator) => operator.email).join('\n');
     }
 
-    console.log(operatorDepartments);
-
     return (
         <Table headers={headers}>
             {

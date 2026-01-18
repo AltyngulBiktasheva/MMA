@@ -1,13 +1,12 @@
 import {FC, useEffect, useState} from "react";
 import {BookingRequestsTable} from "./BookingRequestsTable.tsx";
-import {CurrentPage, Nullable} from "../../../types/types.ts";
+import {CurrentPage} from "../../../types/types.ts";
 import {ActionBar} from "../../../components/ActionBar/ActionBar.tsx";
 import {PaginationBar} from "../../../components/PaginationBar/PaginationBar.tsx";
 import {
     BookingRequestsFilterForm
 } from "../../../pageComponents/BookingRequests/BookingRequestsFilterForm/BookingRequestsFilterForm.tsx";
-import {BookingRequestsFilterModel, BookingRequestsResponseModel} from '../../../types/apiTypes.ts';
-import {useBookingRequests} from '../../../hooks/hooks.ts';
+import {useBookingRequests} from '../../../store/hooks.ts';
 
 interface BookingRequestsTablePageProps {
     setCurrentPage: (page: CurrentPage) => void;
@@ -15,12 +14,9 @@ interface BookingRequestsTablePageProps {
 
 export const BookingRequestsTablePage: FC<BookingRequestsTablePageProps> = ({setCurrentPage}) => {
     const [isFilterOpened, setIsFilterOpened] = useState(false);
-    const [filters, setFilters] = useState<Nullable<BookingRequestsFilterModel>>(null);
 
     const [currentPage, setCurrentPageNumber] = useState(1);
     const [currentBatchSize, setCurrentBatchSize] = useState(20);
-    const [bookingRequests, setBookingRequests] = useState<BookingRequestsResponseModel | null>(null);
-
     const [pageCount, setPageCount] = useState(1);
 
     const handleFilterClick = () => {
@@ -32,27 +28,27 @@ export const BookingRequestsTablePage: FC<BookingRequestsTablePageProps> = ({set
     }
 
     const {
-        getBookingRequests,
+        bookingRequestsList,
+        fetchBookingRequests,
+        filters,
+        setBookingFilters
     } = useBookingRequests();
 
     useEffect(() => {
-        const fetchBookingRequests = async () => {
-            const bookingRequests = await getBookingRequests({
-                page: currentPage,
-                pageSize: currentBatchSize,
-                filter: null,
-            });
+        fetchBookingRequests({
+            page: currentPage,
+            pageSize: currentBatchSize,
+            filter: filters,
+        });
+    }, [filters]);
 
-            if (bookingRequests.bookingRequests.length > 0) {
-                setPageCount(Math.ceil(+bookingRequests.totalCount / currentBatchSize));
-                setBookingRequests(bookingRequests);
-            }
-        };
-
-        fetchBookingRequests();
-
-        return () => {};
-    }, [currentPage, currentBatchSize, getBookingRequests, filters]);
+    useEffect(() => {
+        if (!bookingRequestsList.data) {
+            setPageCount(1);
+        } else {
+            setPageCount(Math.ceil(bookingRequestsList.data.length / currentBatchSize));
+        }
+    }, [bookingRequestsList]);
 
     return (
         <div className={'audienceRegistryWrap'}>
@@ -60,10 +56,10 @@ export const BookingRequestsTablePage: FC<BookingRequestsTablePageProps> = ({set
                 onAddClick={handleAddAudience}
                 onFilterClick={handleFilterClick}
                 onExportClick={() => {}}
-                filterForm={<BookingRequestsFilterForm setFilters={setFilters}/>}
+                filterForm={<BookingRequestsFilterForm setFilters={setBookingFilters}/>}
                 isShowFilterForm={isFilterOpened}
             />
-            <BookingRequestsTable bookingRequest={bookingRequests}/>
+            <BookingRequestsTable bookingRequest={bookingRequestsList.data}/>
             <PaginationBar
                 currentPage={currentPage}
                 setCurrentPage={setCurrentPageNumber}

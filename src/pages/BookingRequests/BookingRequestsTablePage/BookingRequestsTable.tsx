@@ -4,10 +4,12 @@ import {FC} from "react";
 import {Table} from "../../../components/Table/Table.tsx";
 import { TableRow } from "../../../components/Table/TableRow/TableRow.tsx";
 import {TableColumn} from "../../../components/Table/TableColumn/TableColumn.tsx";
-import {BookingRequestsResponseModel, BookingStatus} from '../../../types/apiTypes.ts';
+import {BookingRequestModel, BookingStatus} from '../../../types/apiTypes.ts';
+import {Nullable} from "../../../types/types.ts";
+import {formatCreatedAt, formatDate} from "../../../pageComponents/BookingRequests/utils.ts";
 
 type BookingRequestsTableProps = {
-    bookingRequest: BookingRequestsResponseModel | null;
+    bookingRequest: Nullable<BookingRequestModel[]>;
 }
 
 const headers = BOOKING_REQUESTS_TABLE_HEADERS.map((header) => (
@@ -18,29 +20,6 @@ const headers = BOOKING_REQUESTS_TABLE_HEADERS.map((header) => (
 ));
 
 export const BookingRequestsTable: FC<BookingRequestsTableProps> = ({bookingRequest}) => {
-    const formatCreatedAt = (dateString: string) => {
-        const date = new Date(dateString);
-
-        const day = date.getUTCDate().toString().padStart(2, '0');
-        const month = (date.getUTCMonth() + 1).toString().padStart(2, '0'); // месяцы с 0
-        const year = date.getUTCFullYear();
-
-        const hours = date.getUTCHours().toString().padStart(2, '0');
-        const minutes = date.getUTCMinutes().toString().padStart(2, '0');
-
-        return `${day}.${month}.${year}, ${hours}:${minutes}`;
-    }
-
-    const formatDate = (dateString: string) => {
-        const date = new Date(dateString);
-
-        const day = date.getUTCDate().toString().padStart(2, '0');
-        const month = (date.getUTCMonth() + 1).toString().padStart(2, '0'); // месяцы с 0
-        const year = date.getUTCFullYear();
-
-        return `${day}.${month}.${year}`;
-    }
-
     const convertStatus = (title: BookingStatus) => {
         switch (title) {
             case 'New':
@@ -69,7 +48,7 @@ export const BookingRequestsTable: FC<BookingRequestsTableProps> = ({bookingRequ
     return (
         <Table headers={headers}>
             {
-                bookingRequest?.bookingRequests.map((request, index) => {
+                bookingRequest?.map((request, index) => {
                     return (
                         <TableRow>
                             <TableColumn className={'num'} content={index + 1} sticky/>
