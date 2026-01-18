@@ -31,6 +31,7 @@ export const EquipmentTypeTablePage: FC<EquipmentTypeTablePageProps> = ({ setCur
         setSearchValue(value);
         if (value.trim()) {
             setEquipmentTypesFilters({ name: { value: value.trim(), sortDirection: 'None' } });
+            console.log('HERE');
         } else {
             resetFilters();
         }
@@ -38,13 +39,18 @@ export const EquipmentTypeTablePage: FC<EquipmentTypeTablePageProps> = ({ setCur
     };
 
     useEffect(() => {
+        console.log(
+            `Request to equipment types send
+            filters: `, filters, `
+            pagination (page, batch): `, currentPage, currentBatchSize
+        );
         fetchEquipmentTypes({
             page: currentPage,
             pageSize: currentBatchSize,
-            afterEquipmentTypeId: equipmentTypesList.data?.[equipmentTypesList.data.length - 1]?.id || 0,
+            afterId: -1,
             filter: filters,
         });
-    }, [currentPage, currentBatchSize, filters, fetchEquipmentTypes]);
+    }, [currentPage, currentBatchSize, filters]);
 
     return (
         <div className={'audienceRegistryWrap'}>

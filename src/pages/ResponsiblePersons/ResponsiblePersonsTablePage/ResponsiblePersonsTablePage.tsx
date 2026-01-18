@@ -69,7 +69,7 @@ export const ResponsiblePersonsTablePage: FC<ResponsiblePersonsTablePageProps> =
             const instituteCoordinators = await getInstituteCoordinators({
                 page: currentPage,
                 pageSize: currentBatchSize,
-                afterInstituteResponsibleId: afterInstituteCoordinatorId,
+                afterId: afterInstituteCoordinatorId,
                 filter: currentFilter,
             });
 

@@ -42,7 +42,7 @@ export const AdministrationOperatorDepartmentTablePage: FC<AdministrationOperato
             const operatorDepartments = await getOperatorDepartments({
                 page: currentPage,
                 pageSize: currentBatchSize,
-                afterOperatorDepartmentId: afterOperatorDepartmentId,
+                afterId: afterOperatorDepartmentId,
                 filter: filters
             });
 

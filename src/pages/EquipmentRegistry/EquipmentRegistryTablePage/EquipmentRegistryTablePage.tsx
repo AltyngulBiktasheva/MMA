@@ -51,7 +51,7 @@ export const EquipmentRegistryTablePage: FC<EquipmentRegistryTablePageProps> = (
             const equipments = await getEquipments({
                 page: currentPage,
                 pageSize: currentBatchSize,
-                afterEquipmentId: afterEquipmentId,
+                afterId: afterEquipmentId,
                 filter: currentFilter,
             });
 
@@ -97,7 +97,7 @@ export const EquipmentRegistryTablePage: FC<EquipmentRegistryTablePageProps> = (
             const equipmentTypes = await getEquipmentTypes({
                 page: 1,
                 pageSize: 1000000,
-                afterEquipmentTypeId: 0,
+                afterId: 0,
                 filter: null
             });
 
@@ -107,7 +107,7 @@ export const EquipmentRegistryTablePage: FC<EquipmentRegistryTablePageProps> = (
             const equipmentSchemas = await getEquipmentSchemas({
                 page: 1,
                 pageSize: 1000000,
-                afterEquipmentSchemaId: 0,
+                afterId: 0,
                 filter: null
             });
 

@@ -58,11 +58,14 @@ interface AudienceRegistryCreateFormProps {
 
 export const AudienceRegistryCreateForm: FC<AudienceRegistryCreateFormProps> = ({setCurrentPage}) => {
     const [formState, setFormState] = useState<FormType>(defaultForm);
+    const [pngFile, setPngFile] = useState<Nullable<File>>(null);
+    const [pdfFile, setPdfFile] = useState<Nullable<File>>(null);
 
     const { createRoom } = useRooms();
     const { uploadAttachment } = useAttachments();
 
     const handleFormChange = (key: FormKey, value: Nullable<string | number | boolean | SelectValue | SelectValue[] | FileDescriptorModel>) => {
+        console.log(value);
         setFormState((prevState) => ({...prevState, [key]: value}));
     }
 
@@ -78,6 +81,23 @@ export const AudienceRegistryCreateForm: FC<AudienceRegistryCreateFormProps> = (
             return;
         }
 
+        console.log('HERE')
+        // try {
+        //     const fileId = crypto.randomUUID();
+        //     await uploadAttachment(fileId, file.name, 1, file);
+        //     handleFormChange(fileType, {
+        //         fileName: file.name,
+        //         location: {
+        //             id: fileId,
+        //             bucket: file.webkitRelativePath,
+        //         }
+        //     });
+        //     alert('Файл успешно загружен');
+        // } catch (error) {
+        //     console.error('Ошибка при загрузке файла:', error);
+        //     alert('Ошибка при загрузке файла');
+        // }
+
         try {
             // Преобразуем SelectValue в нужные типы
             const roomTypeValue = formState.roomType?.value as RoomTypeModel || 'Unspecified';
@@ -85,6 +105,8 @@ export const AudienceRegistryCreateForm: FC<AudienceRegistryCreateFormProps> = (
             const netTypeValue = formState.netType?.value as RoomNetTypeModel || 'Unspecified';
             const roomStatusValue = formState.roomStatus?.value as RoomStatusModel || 'Unspecified';
             const hasConditioningValue = formState.hasConditioning?.value === 'True';
+
+            console.log('HEREEEEEEEE')
 
             await createRoom({
                 name: formState.name,
@@ -107,6 +129,24 @@ export const AudienceRegistryCreateForm: FC<AudienceRegistryCreateFormProps> = (
             // Сброс формы после успешного сохранения
             setFormState(defaultForm);
             setCurrentPage('tablePage');
+            console.log('SUCCESS');
+            console.log({
+                name: formState.name,
+                description: formState.description,
+                type: roomTypeValue,
+                layout: roomLayoutValue,
+                seats: formState.seats,
+                computerSeats: formState.computerSeats,
+                pdfRoomSchemeFile: formState.pdfRoomSchemeFile,
+                photoFile: formState.photoFile,
+                netType: netTypeValue,
+                hasConditioning: hasConditioningValue,
+                owner: formState.owner,
+                roomStatus: roomStatusValue,
+                comment: formState.comment,
+                fixDeadline: formState.fixDeadline,
+                allowBooking: !formState.allowBooking,
+            })
 
         } catch (error) {
             console.error('Ошибка при создании аудитории:', error);
@@ -129,21 +169,12 @@ export const AudienceRegistryCreateForm: FC<AudienceRegistryCreateFormProps> = (
 
             if (!file) return;
 
-            try {
-                const fileId = crypto.randomUUID();
-                // Загружаем файл через API
-                await uploadAttachment(fileId, file.name, 1, file);
-                handleFormChange(fileType, {
-                    fileName: file.name,
-                    location: {
-                        id: fileId,
-                        bucket: file.webkitRelativePath,
-                    }
-                });
-                alert('Файл успешно загружен');
-            } catch (error) {
-                console.error('Ошибка при загрузке файла:', error);
-                alert('Ошибка при загрузке файла');
+            if (fileType === 'photoFile') {
+                setPngFile(file);
+            }
+
+            if (fileType === 'pdfRoomSchemeFile') {
+                setPdfFile(file);
             }
         };
 
@@ -174,6 +205,7 @@ export const AudienceRegistryCreateForm: FC<AudienceRegistryCreateFormProps> = (
             path={['Реестр аудиторий']}
             onSave={handleFormSave}
             onClear={handleFormClear}
+            setCurrentPage={setCurrentPage}
         >
             <FormField fieldName={'Название аудитории (обязательно)'}>
                 <InputText
@@ -219,7 +251,7 @@ export const AudienceRegistryCreateForm: FC<AudienceRegistryCreateFormProps> = (
                         id={'1'}
                         placeholder={getPlaceholder('seats')}
                         value={formState.seats}
-                        onChange={(value: number) => handleFormChange('seats', value)}
+                        onChange={(value: any) => handleFormChange('seats', value.target.value)}
                         minWidth={'calc((100% - 32px) / 2)'}
                     />
                 </FormField>
@@ -229,7 +261,7 @@ export const AudienceRegistryCreateForm: FC<AudienceRegistryCreateFormProps> = (
                         id={'2'}
                         placeholder={getPlaceholder('computerSeats')}
                         value={formState.computerSeats}
-                        onChange={(value: number) => handleFormChange('computerSeats', value)}
+                        onChange={(value: any) => handleFormChange('computerSeats', value.target.value)}
                         minWidth={'calc((100% - 32px) / 2)'}
                     />
                 </FormField>

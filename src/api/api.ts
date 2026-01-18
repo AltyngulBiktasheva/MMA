@@ -310,13 +310,10 @@ class AxiosApiClient {
 
     async getRooms(model: GetRoomsModel): Promise<RoomsResponseModel> {
         const response = await this.axiosInstance.get<RoomsResponseModel>('/rooms', {
-            params: { model: JSON.stringify(model) },
+            params: model,
             paramsSerializer: {
                 serialize: (params) => {
-                    if (params.model) {
-                        return `model=${encodeURIComponent(JSON.stringify(params.model))}`;
-                    }
-                    return '';
+                    return `page=${params.page}&pageSize=${params.pageSize}&filter=${encodeURIComponent(JSON.stringify(params.filter))}`;
                 }
             },
         });

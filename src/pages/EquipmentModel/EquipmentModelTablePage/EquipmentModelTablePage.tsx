@@ -44,7 +44,7 @@ export const EquipmentModelTablePage: FC<EquipmentModelTablePageProps> = ({setCu
             const equipmentSchemas = await getEquipmentSchemas({
                 page: currentPage,
                 pageSize: currentBatchSize,
-                afterEquipmentSchemaId: afterEquipmentSchemaId,
+                afterId: afterEquipmentSchemaId,
                 filter: currentFilter,
             });
 

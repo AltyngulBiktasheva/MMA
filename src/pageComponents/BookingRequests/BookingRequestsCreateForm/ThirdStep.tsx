@@ -223,7 +223,7 @@ export const ThirdStep: FC = () => {
             </Table>
 
             <Modal active={modalShown} maxWidth={'fit-content'} onCancel={handleHideModal}>
-                <Form formHeader={'Добавление аудитории'} ignoreContainerPadding>
+                <Form formHeader={'Добавление аудитории'} ignoreContainerPadding setCurrentPage={() => {}}>
                     <FormFieldsGroup>
                         <FormField fieldName={'Дата мероприятия (обязательно)'} className={'width250'}>
                             <Calendar placeholder={'Выберите дату мероприятия'} onChange={handleDateChange} selected={currentDate}/>

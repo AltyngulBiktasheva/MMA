@@ -101,7 +101,7 @@ export interface BookingRequestsFilterModel {
 export interface GetBookingRequestsModel {
     page: number | string;
     pageSize: number | string;
-    afterBookingRequestId?: number | string;
+    afterId?: number | string;
     filter?: BookingRequestsFilterModel | null;
 }
 
@@ -161,7 +161,7 @@ export interface EquipmentTypesFilterModel {
 export interface GetEquipmentTypesModel {
     page: number | string;
     pageSize: number | string;
-    afterEquipmentTypeId?: number | string;
+    afterId?: number | string;
     filter?: EquipmentTypesFilterModel | null;
 }
 
@@ -193,7 +193,7 @@ export interface EquipmentSchemasFilterModel {
 export interface GetEquipmentSchemasModel {
     page: number | string;
     pageSize: number | string;
-    afterEquipmentSchemaId?: number | string;
+    afterId?: number | string;
     filter?: EquipmentSchemasFilterModel | null;
 }
 
@@ -233,7 +233,7 @@ export interface EquipmentsFilterModel {
 export interface GetEquipmentsModel {
     page: number | string;
     pageSize: number | string;
-    afterEquipmentId?: number | string;
+    afterId?: number | string;
     filter?: EquipmentsFilterModel | null;
 }
 
@@ -385,7 +385,7 @@ export interface InstituteResponsibleFilterModel {
 export interface GetInstituteResponsibleModel {
     page: number | string;
     pageSize: number | string;
-    afterInstituteResponsibleId?: number | string;
+    afterId?: number | string;
     filter?: InstituteResponsibleFilterModel | null;
 }
 
@@ -422,7 +422,7 @@ export interface OperatorDepartmentsFilterModel {
 export interface GetOperatorDepartmentsModel {
     page: number | string;
     pageSize: number | string;
-    afterOperatorDepartmentId?: number | string;
+    afterId?: number | string;
     filter?: OperatorDepartmentsFilterModel | null;
 }
 

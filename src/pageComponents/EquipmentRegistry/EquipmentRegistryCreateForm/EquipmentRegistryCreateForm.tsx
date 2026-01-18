@@ -84,7 +84,7 @@ export const EquipmentRegistryCreateForm: FC<EquipmentRegistryCreateFormProps> =
             const equipmentTypes = await getEquipmentTypes({
                 page: 1,
                 pageSize: 1000000,
-                afterEquipmentTypeId: 0,
+                afterId: 0,
                 filter: null
             });
 
@@ -94,7 +94,7 @@ export const EquipmentRegistryCreateForm: FC<EquipmentRegistryCreateFormProps> =
             const equipmentSchemas = await getEquipmentSchemas({
                 page: 1,
                 pageSize: 1000000,
-                afterEquipmentSchemaId: 0,
+                afterId: 0,
                 filter: null
             });
 

@@ -60,6 +60,7 @@ export const AudienceRegistryTablePage: FC<AudienceRegistryTablePageProps> = ({ 
             afterId: roomsList.data?.[roomsList.data.length - 1]?.id || 0,
             filter: filters,
         });
+        console.log(roomsList.pagination)
     }, [currentPage, currentBatchSize, filters]);
 
     return (
