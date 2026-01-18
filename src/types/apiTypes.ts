@@ -101,13 +101,12 @@ export interface BookingRequestsFilterModel {
 export interface GetBookingRequestsModel {
     page: number | string;
     pageSize: number | string;
-    afterBookingRequestId?: number | string;
     filter?: BookingRequestsFilterModel | null;
 }
 
 export interface BookingRequestsResponseModel {
     bookingRequests: BookingRequestModel[];
-    count: number | string;
+    totalCount: number;
 }
 
 export interface CreateBookingRequestModel {
@@ -149,7 +148,7 @@ export interface EquipmentParameterDescriptorModel {
 }
 
 export interface EquipmentTypeModel {
-    id: number | string;
+    id: number;
     name: string;
     parameters: EquipmentParameterDescriptorModel[];
 }
@@ -159,15 +158,14 @@ export interface EquipmentTypesFilterModel {
 }
 
 export interface GetEquipmentTypesModel {
-    page: number | string;
-    pageSize: number | string;
-    afterEquipmentTypeId?: number | string;
+    page: number;
+    pageSize: number;
     filter?: EquipmentTypesFilterModel | null;
 }
 
 export interface EquipmentTypesResponseModel {
     equipmentTypes: EquipmentTypeModel[];
-    count: number | string;
+    totalCount: number;
 }
 
 export interface CreateEquipmentTypeModel {
@@ -193,13 +191,12 @@ export interface EquipmentSchemasFilterModel {
 export interface GetEquipmentSchemasModel {
     page: number | string;
     pageSize: number | string;
-    afterEquipmentSchemaId?: number | string;
     filter?: EquipmentSchemasFilterModel | null;
 }
 
 export interface EquipmentSchemasResponseModel {
     equipmentSchemas: EquipmentSchemaModel[];
-    count: number | string;
+    totalCount: number;
 }
 
 export interface CreateEquipmentSchemaModel {
@@ -233,13 +230,12 @@ export interface EquipmentsFilterModel {
 export interface GetEquipmentsModel {
     page: number | string;
     pageSize: number | string;
-    afterEquipmentId?: number | string;
     filter?: EquipmentsFilterModel | null;
 }
 
 export interface EquipmentsResponseModel {
     equipments: EquipmentModel[];
-    count: number | string;
+    totalCount: number;
 }
 
 export interface CreateEquipmentModel {
@@ -323,14 +319,12 @@ export interface RoomsFilterModel {
 export interface GetRoomsModel {
     page: number | string;
     pageSize: number | string;
-    afterId?: number | string;
     filter?: RoomsFilterModel | null;
 }
 
 export interface RoomsResponseModel {
     rooms: RoomModel[];
-    count: number | string;
-    lastRoomId: number | string | null;
+    totalCount: number;
 }
 
 export interface CreateRoomModel {
@@ -362,10 +356,9 @@ export interface RoomScheduleModel {
 
 export interface RoomScheduleResponseModel {
     scheduleModels: RoomScheduleModel[];
-    count: number;
 }
 
-// Institute Responsible
+// Institute Coordinators
 export interface CoordinatorModel {
     id: string;
     fullName: string;
@@ -373,28 +366,34 @@ export interface CoordinatorModel {
 
 export interface InstituteCoordinatorModel {
     id: number | string;
-    institute: string;
+    instituteId: string;
+    instituteName: string;
     coordinators: CoordinatorModel[];
 }
 
-export interface InstituteResponsibleFilterModel {
-    institute?: FilterParameterModel<string> | null;
-    responsible?: FilterParameterModel<string> | null;
+export interface InstituteCoordinatorEmployeeModel {
+    userId: string;
+    fullName: string;
+    instituteId: string;
 }
 
-export interface GetInstituteResponsibleModel {
+export interface InstituteCoordinatorsFilterModel {
+    instituteId?: FilterParameterModel<string> | null;
+    coordinator?: FilterParameterModel<string> | null;
+}
+
+export interface GetInstituteCoordinatorsModel {
     page: number | string;
     pageSize: number | string;
-    afterInstituteResponsibleId?: number | string;
-    filter?: InstituteResponsibleFilterModel | null;
+    filter?: InstituteCoordinatorsFilterModel | null;
 }
 
-export interface InstituteResponsibleResponseModel {
-    instituteResponsible: InstituteCoordinatorModel[];
-    count: number | string;
+export interface InstituteCoordinatorsResponseModel {
+    instituteCoordinators: InstituteCoordinatorModel[];
+    totalCount: number;
 }
 
-export interface CreateInstituteResponsibleModel {
+export interface CreateInstituteCoordinatorModel {
     instituteId: string;
     coordinators: CoordinatorModel[];
 }
@@ -413,6 +412,12 @@ export interface OperatorDepartmentModel {
     contacts: string;
 }
 
+export interface OperatorModel {
+    userId: string;
+    fullName: string;
+    email: string;
+}
+
 export interface OperatorDepartmentsFilterModel {
     name?: FilterParameterModel<string> | null;
     roomName?: FilterParameterModel<string> | null;
@@ -422,11 +427,10 @@ export interface OperatorDepartmentsFilterModel {
 export interface GetOperatorDepartmentsModel {
     page: number | string;
     pageSize: number | string;
-    afterOperatorDepartmentId?: number | string;
     filter?: OperatorDepartmentsFilterModel | null;
 }
 
-export interface InstituteDepartmentResponseDto {
+export interface InstituteDepartmentResponseModel {
     id: string,
     instituteName: string,
     parentId: string | null;
@@ -434,7 +438,7 @@ export interface InstituteDepartmentResponseDto {
 
 export interface OperatorDepartmentsResponseModel {
     operatorDepartments: OperatorDepartmentModel[];
-    count: number | string;
+    totalCount: number;
 }
 
 export interface CreateOperatorDepartmentModel {
@@ -479,7 +483,7 @@ export interface PatchEquipmentModel {
     [key: string]: any;
 }
 
-export interface PatchInstituteResponsibleModel {
+export interface PatchInstituteCoordinatorModel {
     [key: string]: any;
 }
 
@@ -495,21 +499,9 @@ export type JsonPatchDocumentOfPatchBookingRequestModel = JsonPatchDocument<Patc
 export type JsonPatchDocumentOfPatchEquipmentTypeModel = JsonPatchDocument<PatchEquipmentTypeModel>;
 export type JsonPatchDocumentOfPatchEquipmentSchemaModel = JsonPatchDocument<PatchEquipmentSchemaModel>;
 export type JsonPatchDocumentOfPatchEquipmentModel = JsonPatchDocument<PatchEquipmentModel>;
-export type JsonPatchDocumentOfPatchInstituteResponsibleModel = JsonPatchDocument<PatchInstituteResponsibleModel>;
+export type JsonPatchDocumentOfPatchInstituteCoordinatorModel = JsonPatchDocument<PatchInstituteCoordinatorModel>;
 export type JsonPatchDocumentOfPatchOperatorDepartmentModel = JsonPatchDocument<PatchOperatorDepartmentModel>;
 export type JsonPatchDocumentOfPatchRoomModel = JsonPatchDocument<PatchRoomModel>;
-
-// ============ LkEmployeeDto ============
-
-export interface LkEmployeeDto {
-    personId: string;
-    userId: string;
-    fullName: string;
-    instituteId: string;
-    institute: string;
-    category: string;
-    post: string;
-}
 
 // ============ Конкретные реализации IRoomEventCoordinatorModel ============
 

@@ -9,13 +9,17 @@ import {
     changeCoordinatorHandler,
     changeEventCoordinatorTypeHandler,
 } from '../../../store/actions.ts';
-import {InstituteDepartmentResponseDto, LkEmployeeDto, RoomEventCoordinatorType} from '../../../types/apiTypes.ts';
+import {
+    InstituteCoordinatorEmployeeModel,
+    InstituteDepartmentResponseModel,
+    RoomEventCoordinatorType
+} from '../../../types/apiTypes.ts';
 import {useInstituteCoordinators} from '../../../hooks/hooks.ts';
 
 type SelectedRadioType = 'Scientific' | 'Student' | 'Other';
 
 type FilterType = {
-    employee: LkEmployeeDto[];
+    employee: InstituteCoordinatorEmployeeModel[];
 }
 
 export const SecondStep: FC = () => {
@@ -37,10 +41,10 @@ export const SecondStep: FC = () => {
     const [selectedRadio, setSelectedRadio] = useState<Nullable<SelectedRadioType>>(null);
 
     const [institute, setInstitute] = useState<Nullable<Option>>(null);
-    const [coordinator, setCoordinator] = useState<Nullable<LkEmployeeDto>>(null);
+    const [coordinator, setCoordinator] = useState<Nullable<InstituteCoordinatorEmployeeModel>>(null);
 
-    const [departments, setDepartments] = useState<InstituteDepartmentResponseDto[]>([]);
-    const [responsible, setResponsible] = useState<LkEmployeeDto[]>([]);
+    const [departments, setDepartments] = useState<InstituteDepartmentResponseModel[]>([]);
+    const [instituteCoordinators, setInstituteCoordinators] = useState<InstituteCoordinatorEmployeeModel[]>([]);
 
     const [selectedFilters, setSelectedFilters] = useState<FilterType>({ employee: [] });
     const [currentInstituteId, setCurrentInstituteId] = useState<string | null>(null);
@@ -66,14 +70,14 @@ export const SecondStep: FC = () => {
     };
 
     const handleCoordinatorChange = (value: SelectValue) => {
-        const coordinator = responsible?.find((resp) => resp.fullName === value.label)!;
+        const coordinator = instituteCoordinators?.find((coordinator) => coordinator.fullName === value.label)!;
         setCoordinator(coordinator);
         handleCoordinatorUpdate({ id: coordinator.userId, title: coordinator.fullName });
     };
 
     const {
         getDepartmentsList,
-        getResponsibleList,
+        getCoordinatorsList,
     } = useInstituteCoordinators();
 
     useEffect(() => {
@@ -81,16 +85,16 @@ export const SecondStep: FC = () => {
             const departments = await getDepartmentsList();
             if (departments.length > 0) { setDepartments(departments); }
         };
-        const fetchResponsible = async () => {
-            const responsible = await getResponsibleList();
-            if (responsible.length > 0) { setResponsible(responsible); }
+        const fetchInstituteCoordinators = async () => {
+            const instituteCoordinators = await getCoordinatorsList();
+            if (instituteCoordinators.length > 0) { setInstituteCoordinators(instituteCoordinators); }
         };
 
         fetchDepartments();
-        fetchResponsible();
+        fetchInstituteCoordinators();
 
         return () => {};
-    }, [getDepartmentsList, getResponsibleList]);
+    }, [getDepartmentsList, getCoordinatorsList]);
 
     return (
         <>
@@ -146,11 +150,15 @@ export const SecondStep: FC = () => {
                     {currentCoordinatorDepartment && (
                         <FormField fieldName={'Выберите ответственного согласующего'}>
                             <SearchSelect
-                                options={[...responsible?.map((responsible, index) => {
-                                    return { label: responsible.fullName, value: index + 1 }
+                                options={[...instituteCoordinators?.map((coordinator, index) => {
+                                    return { label: coordinator.fullName, value: index + 1 }
                                 })]}
                                 placeholder={'Введите ФИО сотрудника'}
-                                value={{ label: currentCoordinator?.title, value: responsible?.indexOf(responsible?.find((resp) => resp.userId === currentCoordinator?.id && resp.fullName === currentCoordinator?.title)!) + 1 }}
+                                value={{
+                                    label: currentCoordinator?.title,
+                                    value: instituteCoordinators?.indexOf(instituteCoordinators?.find((coordinator) =>
+                                        coordinator.userId === currentCoordinator?.id && coordinator.fullName === currentCoordinator?.title)!) + 1
+                                }}
                                 onChange={(e: SelectValue) => {handleCoordinatorChange(e)}}/>
                         </FormField>
                     )}

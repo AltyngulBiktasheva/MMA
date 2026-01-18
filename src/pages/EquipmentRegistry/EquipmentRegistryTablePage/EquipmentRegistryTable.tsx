@@ -1,4 +1,4 @@
-import {FC, JSX} from "react";
+import {FC} from "react";
 import {Table} from "../../../components/Table/Table";
 import {EQUIPMENT_REGISTRY_TABLE_HEADERS} from "../../../constants/tableHeaders/tableHeaders.ts";
 import {TableHeader} from "../../../components/Table/TableHeader/TableHeader";
@@ -10,7 +10,7 @@ type EquipmentRegistryTableProps = {
     equipments: EquipmentsResponseModel | null;
 }
 
-export const EquipmentRegistryTable: ({equipments}: EquipmentRegistryTableProps) => JSX.Element = ({ equipments }: EquipmentRegistryTableProps) => {
+export const EquipmentRegistryTable: FC<EquipmentRegistryTableProps> = ({equipments}) => {
     const headers = EQUIPMENT_REGISTRY_TABLE_HEADERS.map((header) =>
         <TableHeader
             key={header.headerName}

@@ -73,8 +73,7 @@ export const EquipmentRegistryCreateForm: FC<EquipmentRegistryCreateFormProps> =
         const fetchRooms = async () => {
             const rooms = await getRooms({
                 page: 1,
-                pageSize: 1000000,
-                afterId: 0,
+                pageSize: 100,
                 filter: null
             });
 
@@ -83,8 +82,7 @@ export const EquipmentRegistryCreateForm: FC<EquipmentRegistryCreateFormProps> =
         const fetchEquipmentTypes = async () => {
             const equipmentTypes = await getEquipmentTypes({
                 page: 1,
-                pageSize: 1000000,
-                afterEquipmentTypeId: 0,
+                pageSize: 100,
                 filter: null
             });
 
@@ -93,8 +91,7 @@ export const EquipmentRegistryCreateForm: FC<EquipmentRegistryCreateFormProps> =
         const fetchEquipmentSchemas = async () => {
             const equipmentSchemas = await getEquipmentSchemas({
                 page: 1,
-                pageSize: 1000000,
-                afterEquipmentSchemaId: 0,
+                pageSize: 100,
                 filter: null
             });
 

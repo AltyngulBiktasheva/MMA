@@ -74,11 +74,11 @@ export const menuItems: MenuItem[] = [
         pageType: 'AdministrationOperatorDepartment'
     },
     {
-        id: 'institute-responsible',
+        id: 'institute-coordinator',
         title: 'Ответственный от институтов',
         isSubsection: true,
         parentId: 'administration',
-        pageType: 'ResponsiblePersons'
+        pageType: 'InstituteCoordinators'
     },
     {
         id: 'description',

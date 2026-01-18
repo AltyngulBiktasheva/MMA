@@ -43,7 +43,6 @@ export const BookingRequestsFilterForm: FC<BookingRequestsFilterFormProps> = ({s
                 page: 1,
                 pageSize: 20,
                 filter: null,
-                afterId: -1,
             });
 
             const preparedRooms = mapToSelectValue(allRooms.rooms);

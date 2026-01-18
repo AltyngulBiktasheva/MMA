@@ -35,8 +35,7 @@ export const EquipmentModelCreateForm: FC<EquipmentModelCreateFormProps> = ({set
         const fetchEquipmentTypes = async () => {
             const equipmentTypes = await getEquipmentTypes({
                 page: 1,
-                pageSize: 1000000,
-                afterEquipmentTypeId: 0,
+                pageSize: 100,
                 filter: null
             });
 

@@ -55,12 +55,11 @@ export const Schedule: FC = () => {
         const fetchRooms = async () => {
             const rooms = await getRooms({
                 page: 1,
-                pageSize: 1000000,
-                afterId: 0,
+                pageSize: 100,
                 filter: null
             });
 
-            setPageCount(Math.ceil(+rooms.count / currentBatchSize));
+            setPageCount(Math.ceil(+rooms.totalCount / currentBatchSize));
             setRooms(rooms.rooms);
         };
 

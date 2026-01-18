@@ -214,7 +214,7 @@ export const SCHEDULE_HEADERS = [
     },
 ]
 
-export const RESPONSIBLE_PERSONS_TABLE_HEADERS: TableHeaderType[] = [
+export const INSTITUTE_COORDINATORS_TABLE_HEADERS: TableHeaderType[] = [
     {
         headerName: '№',
         sticky: false,
@@ -232,7 +232,7 @@ export const RESPONSIBLE_PERSONS_TABLE_HEADERS: TableHeaderType[] = [
     },
 ]
 
-export const RESPONSIBLE_PERSONS_CREATE_PAGE_TABLE_HEADERS: TableHeaderType[] = [
+export const INSTITUTE_COORDINATORS_CREATE_PAGE_TABLE_HEADERS: TableHeaderType[] = [
     {
         headerName: '№',
         sticky: true,
@@ -333,5 +333,76 @@ export const BOOKING_REQUESTS_TABLE_HEADERS: TableHeaderType[] = [
         headerName: 'Комментарий',
         sticky: false,
         className: 'width200',
+    }
+];
+
+export const BOOKING_REQUEST_CREATE_TABLE_HEADERS: TableHeaderType[] = [
+    {
+        headerName: '№',
+        sticky: true,
+        className: 'num',
+    },
+    {
+        headerName: 'Аудитория',
+        sticky: true,
+        className: 'width150',
+    },
+    {
+        headerName: 'Дата и время',
+        sticky: false,
+        className: 'width120',
+    },
+    {
+        headerName: 'Тип',
+        sticky: false,
+        className: 'width120',
+    },
+    {
+        headerName: 'Мест',
+        sticky: false,
+        className: 'width100',
+    },
+    {
+        headerName: 'Мест с ПК',
+        sticky: false,
+        className: 'width100',
+    },
+    {
+        headerName: 'Операторская',
+        sticky: false,
+        className: 'width150',
+    },
+    {
+        headerName: 'Готовность',
+        sticky: false,
+        className: 'width120',
+    },
+    {
+        headerName: '',
+        sticky: false,
+        className: 'cross',
+    },
+];
+
+export const BOOKING_REQUEST_CREATE_MODAL_TABLE_HEADERS: TableHeaderType[] = [
+    {
+        headerName: '№',
+        sticky: true,
+        className: 'num',
+    },
+    {
+        headerName: 'Аудитория',
+        sticky: false,
+        className: 'minWidth250',
+    },
+    {
+        headerName: 'Фото',
+        sticky: false,
+        className: 'width150',
+    },
+    {
+        headerName: 'Операторская',
+        sticky: false,
+        className: 'width250',
     }
 ];

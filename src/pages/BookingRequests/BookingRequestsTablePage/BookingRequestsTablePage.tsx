@@ -20,7 +20,6 @@ export const BookingRequestsTablePage: FC<BookingRequestsTablePageProps> = ({set
     const [currentPage, setCurrentPageNumber] = useState(1);
     const [currentBatchSize, setCurrentBatchSize] = useState(20);
     const [bookingRequests, setBookingRequests] = useState<BookingRequestsResponseModel | null>(null);
-    const [afterBookingRequestId, setAfterBookingRequestId] = useState<number | string>(0);
 
     const [pageCount, setPageCount] = useState(1);
 
@@ -41,23 +40,19 @@ export const BookingRequestsTablePage: FC<BookingRequestsTablePageProps> = ({set
             const bookingRequests = await getBookingRequests({
                 page: currentPage,
                 pageSize: currentBatchSize,
-                afterBookingRequestId: afterBookingRequestId,
                 filter: null,
             });
 
-            if (+bookingRequests.count > 0) {
-                setPageCount(Math.ceil(+bookingRequests.count / currentBatchSize));
+            if (+bookingRequests.bookingRequests.length > 0) {
+                setPageCount(Math.ceil(+bookingRequests.totalCount / currentBatchSize));
                 setBookingRequests(bookingRequests);
-                setAfterBookingRequestId(bookingRequests.bookingRequests.reduce((prev, current) => {
-                    return (prev && prev.id > current.id) ? prev : current
-                }).id)
             }
         };
 
         fetchBookingRequests();
 
         return () => {};
-    }, [currentPage, currentBatchSize, afterBookingRequestId, getBookingRequests, filters]);
+    }, [currentPage, currentBatchSize, getBookingRequests, filters]);
 
     return (
         <div className={'audienceRegistryWrap'}>

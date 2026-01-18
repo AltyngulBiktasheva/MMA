@@ -41,7 +41,6 @@ export const EquipmentTypeTablePage: FC<EquipmentTypeTablePageProps> = ({ setCur
         fetchEquipmentTypes({
             page: currentPage,
             pageSize: currentBatchSize,
-            afterEquipmentTypeId: equipmentTypesList.data?.[equipmentTypesList.data.length - 1]?.id || 0,
             filter: filters,
         });
     }, [currentPage, currentBatchSize, filters, fetchEquipmentTypes]);
