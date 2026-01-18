@@ -37,7 +37,6 @@ export const OperatorDepartmentTablePageFilterForm: FC<OperatorDepartmentTablePa
     };
 
     const handleOnFiltersChange = (value: string, key: FilterKeys) => {
-        console.log(value);
         const preparedValue = currentFilters[key] ? {...currentFilters[key], value: value} : {value: value, sortDirection: 'None'};
         setCurrentFilters((prevState) => (
             {
@@ -48,7 +47,6 @@ export const OperatorDepartmentTablePageFilterForm: FC<OperatorDepartmentTablePa
     };
 
     const handleFilterSave = () => {
-        console.log(currentFilters);
         setFilters(currentFilters);
     }
 

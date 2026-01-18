@@ -31,7 +31,7 @@ export const AdministrationOperatorDepartmentTablePage: FC<AdministrationOperato
         });
 
         fetchOperatorsList();
-    }, []);
+    }, [filters]);
 
     const [isFilterShown, setIsFilterShown] = useState(false);
 
