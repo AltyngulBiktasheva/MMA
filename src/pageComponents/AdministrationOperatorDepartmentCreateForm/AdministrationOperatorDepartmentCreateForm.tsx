@@ -7,22 +7,25 @@ import {TableHeader} from "../../components/Table/TableHeader/TableHeader";
 import {ADMINISTRATION_OPERATOR_DEPARTMENT_FILTER_TABLE_HEADERS} from "../../constants/tableHeaders/tableHeaders.ts";
 import {TableRow} from "../../components/Table/TableRow/TableRow";
 import {TableColumn} from "../../components/Table/TableColumn/TableColumn";
-import {CurrentPage, SelectValue} from "../../types/types.ts";
-import {useOperatorDepartments, useRooms} from '../../hooks/hooks.ts';
-import {RoomModel} from '../../types/apiTypes.ts';
-
-type Operator = {
-    name: string,
-    email: string,
-    id: string;
-}
+import {CurrentPage, Nullable, SelectValue} from "../../types/types.ts";
+import {useOperatorDepartments, useRooms} from '../../store/hooks.ts';
+import {mapToSelectValue} from "../EquipmentRegistry/EquipmentRegistryFilterForm/utils.ts";
 
 type FilterValues = {
-    rooms: SelectValue[];
-    operators: SelectValue[];
+    name: Nullable<string>;
+    rooms: Nullable<SelectValue[]>;
+    operators: Nullable<SelectValue[]>;
+    contacts: Nullable<string>;
 }
 
-type FilterKeys = keyof FilterValues;
+const defaultFilterValues = {
+    name: null,
+    rooms: null,
+    operators: null,
+    contacts: null,
+}
+
+type FormKeys = keyof FilterValues;
 
 const headers = ADMINISTRATION_OPERATOR_DEPARTMENT_FILTER_TABLE_HEADERS.map((header) =>
     <TableHeader
@@ -36,109 +39,98 @@ interface AdministrationOperatorDepartmentCreateFormProps {
 }
 
 export const AdministrationOperatorDepartmentCreateForm: FC<AdministrationOperatorDepartmentCreateFormProps> = ({setCurrentPage}) => {
-    const [rooms, setRooms] = useState<RoomModel[]>([]);
-    const [operators, setOperators] = useState<Operator[]>([]);
+    const [selectedFilters, setSelectedFilters] = useState<FilterValues>(defaultFilterValues);
 
-    const [selectedFilters, setSelectedFilters] = useState<FilterValues>({
-        rooms: [],
-        operators: [],
-    });
-
-    const [currentName, setCurrentName] = useState<string | null>(null);
-    const [currentContacts, setCurrentContacts] = useState<string | null>(null);
+    const [rooms, setRooms] = useState<SelectValue[]>([]);
+    const [operators, setOperators] = useState<SelectValue[]>([]);
 
     const {
-        getRooms,
+        roomsList,
+        fetchRooms,
     } = useRooms();
     const {
-        getOperatorsList
+        operatorsList,
+        createOperatorDepartment,
+        fetchOperatorsList,
     } = useOperatorDepartments();
 
     useEffect(() => {
-        const fetchRooms = async () => {
-            const rooms = await getRooms({
-                page: 1,
-                pageSize: 100,
-                filter: null
-            });
-
-            setRooms(rooms.rooms);
-        };
-
-        fetchRooms();
-    }, [getRooms]);
+        fetchRooms({
+            page: 1,
+            pageSize: 100,
+            filter: null,
+        });
+        fetchOperatorsList();
+    }, []);
 
     useEffect(() => {
-        const fetchOperators = async () => {
-            const operators = await getOperatorsList();
-            setOperators(operators.map((operator) => { return { id: operator.userId, name: operator.fullName, email: operator.email } }));
-        };
+        if (!roomsList.data) return;
+        setRooms(mapToSelectValue(roomsList.data));
+    }, [roomsList]);
 
-        fetchOperators();
-    }, [getOperatorsList]);
+    useEffect(() => {
+        if (!operatorsList.data) return;
 
-    const tableRows = selectedFilters.operators.map((op, index) => {
-        const foundOperator = operators.find((operator) => op.label === operator.name)!;
+        const preparedOperators = operatorsList.data.map((operator) => ({
+            name: operator.fullName,
+            id: operator.userId,
+        }));
+
+        setOperators(mapToSelectValue(preparedOperators));
+    }, [operatorsList]);
+
+    const tableRows = selectedFilters.operators?.map((op, index) => {
+        if (!operatorsList.data) return;
+
+        const foundOperator = operatorsList.data.find((operator) => op.label === operator.fullName)!;
 
         return (
-            <TableRow key={foundOperator.name}>
+            <TableRow key={foundOperator.fullName}>
                 <TableColumn content={index + 1} sticky className={'num'}/>
-                <TableColumn content={foundOperator.name} className={'minWidth250'}/>
+                <TableColumn content={foundOperator.fullName} className={'minWidth250'}/>
                 <TableColumn content={foundOperator.email} className={'width250'}/>
-                <TableColumn className={'cross pointer'} onClick={() => handleOnClick(foundOperator.name)}>
+                <TableColumn className={'cross pointer'} onClick={() => handleOnOperatorDelete(foundOperator.userId)}>
                     <i className="u-icon icon-cross clr-red-60"></i>
                 </TableColumn>
             </TableRow>
         )
     })
 
-    const handleOnClick = (name: string) => {
-        setSelectedFilters((prevState) => ({
-            ...prevState,
-            ['operators']: selectedFilters.operators.filter((op) => op.label !== name)
-        }));
+    const handleOnOperatorDelete = (id: string) => {
+        const newOperators = selectedFilters.operators?.filter((operator) => operator.value !== id);
+        setSelectedFilters((prevState) => ({...prevState, operators: newOperators || null}));
     }
 
-    const handleNameChange = (item: string) => {
-        setCurrentName(item);
-    }
-
-    const handleContactsChange = (item: string) => {
-        setCurrentContacts(item);
-    }
-
-    const handleOnFiltersChange = (value: SelectValue, key: FilterKeys) => {
+    const handleFormChange = (key: FormKeys, value: Nullable<SelectValue[] | SelectValue | string>) => {
         setSelectedFilters((prevState) => ({...prevState, [key]: value}));
     }
 
-    const {
-        createOperatorDepartment
-    } = useOperatorDepartments();
-
     const handleSaveButtonClick = async () => {
-        const requestOperators: Record<string, string> = {};
-
-        const operatorFromInput = document.getElementsByClassName('operatorsSelect')[0].querySelector('input').value;
-        
-        if (!selectedFilters.operators.find((operator) => operator.label === operatorFromInput)) {
-            selectedFilters.operators.push({ value: 0, label: operatorFromInput });
+        if (!selectedFilters.rooms) {
+            alert('Выберите аудитории');
+            return;
         }
 
-        const _ = selectedFilters.operators.map((currentOperator) => {
-            const foundOperator = operators.find((operator) => operator.name === currentOperator.label);
-            if (foundOperator) {
-                requestOperators[foundOperator.id] = foundOperator.name;
-            }
-        })!
+        if (!selectedFilters.operators) {
+            alert('Выберите операторов');
+            return;
+        }
+
+        const preparedRooms = selectedFilters.rooms.map((room) => room.value);
+        let preparedOperators = selectedFilters.operators.reduce((acc, item) => {
+            acc[item.value] = item.label;
+            return acc;
+        }, {} as Record<string, string>);
 
         const model = {
-            name: currentName!,
-            roomIds: selectedFilters.rooms.map((currentRoom) => rooms.find((room) => room.name === currentRoom.label)!.id)!,
-            operators: requestOperators,
-            contacts: currentContacts!
+            name: selectedFilters.name || '',
+            roomIds: preparedRooms,
+            operators: preparedOperators,
+            contacts: selectedFilters.contacts || ''
         };
 
         await createOperatorDepartment(model);
+        setCurrentPage('tablePage');
     }
 
     return (
@@ -146,27 +138,26 @@ export const AdministrationOperatorDepartmentCreateForm: FC<AdministrationOperat
             <FormField fieldName={'Название операторской (обязательно)'}>
                 <InputText
                     placeholder={'Введите название операторской'}
-                    value={currentName}
-                    onChange={(v: any) => handleNameChange(v.target.value)}
+                    value={selectedFilters.name || ''}
+                    onChange={(v: any) => handleFormChange('name', v.target.value)}
                 />
             </FormField>
 
             <FormField fieldName={'Контакты'}>
                 <Textarea
+                    value={selectedFilters.contacts || ''}
                     placeholder={'Введите контакты, по которым можно будет связаться с операторской'}
-                    onChange={(e: any) => handleContactsChange(e.target.value)}
+                    onChange={(e: any) => handleFormChange('contacts', e.target.value)}
                 />
             </FormField>
 
             <FormField fieldName={'Аудитории'}>
                 <Multiselect
                     className={'roomsSelect'}
-                    options={[...rooms?.map((room, index) => {
-                        return { label: room.name, value: index + 1 }
-                    })]}
+                    options={rooms}
                     placeholder={'Выберите аудитории операторской'}
-                    values={selectedFilters.rooms}
-                    setValues={(e: SelectValue) => {handleOnFiltersChange(e, 'rooms')}}
+                    values={selectedFilters.rooms || []}
+                    setValues={(e: SelectValue) => handleFormChange('rooms', e)}
                     isSearchable
                 />
             </FormField>
@@ -174,12 +165,10 @@ export const AdministrationOperatorDepartmentCreateForm: FC<AdministrationOperat
             <FormField fieldName={'Добавьте операторов'}>
                 <Multiselect
                     className={'operatorsSelect'}
-                    options={[...operators?.map((operator, index) => {
-                        return { label: operator.name, value: index + 1 }
-                    })]}
+                    options={operators}
                     placeholder={'Введите ФИО оператора'}
-                    values={selectedFilters.operators}
-                    setValues={(e: SelectValue) => {handleOnFiltersChange(e, 'operators')}}
+                    values={selectedFilters.operators || []}
+                    setValues={(e: SelectValue) => handleFormChange('operators', e)}
                     isSearchable
                 />
             </FormField>

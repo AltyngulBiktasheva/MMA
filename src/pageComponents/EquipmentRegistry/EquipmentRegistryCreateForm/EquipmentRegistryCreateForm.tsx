@@ -48,7 +48,7 @@ export const EquipmentRegistryCreateForm: FC<EquipmentRegistryCreateFormProps> =
     const [currentComment, setCurrentComment] = useState<string | null>(null);
     const [currentStatus, setCurrentStatus] = useState<EquipmentStatus | null>(null);
     const [currentStatusOption, setCurrentStatusOption] = useState<SelectValue>({ value: 0, label: 'Не выбрано' });
-    const [currentEquipmentCount, setCurrentEquipmentCount] = useState<number | string>('');
+    const [, setCurrentEquipmentCount] = useState<number | string>('');
 
     const [rooms, setRooms] = useState<RoomModel[]>([]);
     const [equipmentTypes, setEquipmentTypes] = useState<EquipmentTypeModel[]>([]);

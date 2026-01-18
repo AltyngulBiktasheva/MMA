@@ -28,7 +28,6 @@ export const ApplicationsModeration: FC = () => {
             const bookingRequests = await getBookingRequests({
                 page: currentPage,
                 pageSize: currentBatchSize,
-                afterId: afterBookingRequestId,
                 filter: filters,
             });
 

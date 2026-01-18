@@ -4,7 +4,7 @@ import {FC} from "react";
 import {Table} from "../../../components/Table/Table.tsx";
 import { TableRow } from "../../../components/Table/TableRow/TableRow.tsx";
 import {TableColumn} from "../../../components/Table/TableColumn/TableColumn.tsx";
-import {BookingRequestsResponseModel} from '../../../types/apiTypes.ts';
+import {BookingRequestsResponseModel, BookingStatus} from '../../../types/apiTypes.ts';
 
 type BookingRequestsTableProps = {
     bookingRequest: BookingRequestsResponseModel | null;
@@ -41,7 +41,7 @@ export const BookingRequestsTable: FC<BookingRequestsTableProps> = ({bookingRequ
         return `${day}.${month}.${year}`;
     }
 
-    const convertStatus = (title) => {
+    const convertStatus = (title: BookingStatus) => {
         switch (title) {
             case 'New':
                 return 'Новая';

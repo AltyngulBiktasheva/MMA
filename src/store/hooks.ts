@@ -7,7 +7,7 @@ import {
     CreateEquipmentModel,
     CreateEquipmentSchemaModel,
     CreateEquipmentTypeModel,
-    CreateInstituteResponsibleModel,
+    CreateInstituteCoordinatorModel,
     CreateOperatorDepartmentModel,
     CreateRoomModel,
     EquipmentSchemasFilterModel,
@@ -17,15 +17,15 @@ import {
     GetEquipmentSchemasModel,
     GetEquipmentsModel,
     GetEquipmentTypesModel, GetFreeRoomsRequest,
-    GetInstituteResponsibleModel,
+    GetInstituteCoordinatorsModel,
     GetOperatorDepartmentsModel,
     GetRoomsModel,
-    InstituteResponsibleFilterModel,
+    InstituteCoordinatorsFilterModel,
     JsonPatchDocumentOfPatchBookingRequestModel,
     JsonPatchDocumentOfPatchEquipmentModel,
     JsonPatchDocumentOfPatchEquipmentSchemaModel,
     JsonPatchDocumentOfPatchEquipmentTypeModel,
-    JsonPatchDocumentOfPatchInstituteResponsibleModel,
+    JsonPatchDocumentOfPatchInstituteCoordinatorModel,
     JsonPatchDocumentOfPatchOperatorDepartmentModel,
     JsonPatchDocumentOfPatchRoomModel,
     OperatorDepartmentsFilterModel,
@@ -173,19 +173,19 @@ export const useInstituteCoordinators = () => {
         departmentsList: instituteCoordinatorsState.departmentsList,
         filters: instituteCoordinatorsState.filters,
 
-        fetchInstituteCoordinators: (params: GetInstituteResponsibleModel) =>
+        fetchInstituteCoordinators: (params: GetInstituteCoordinatorsModel) =>
             dispatch(fetchInstituteCoordinators(params)),
         fetchInstituteCoordinator: (instituteResponsibleId: number) =>
             dispatch(fetchInstituteCoordinator(instituteResponsibleId)),
-        createInstituteCoordinator: (coordinatorData: CreateInstituteResponsibleModel) =>
+        createInstituteCoordinator: (coordinatorData: CreateInstituteCoordinatorModel) =>
             dispatch(createInstituteCoordinator(coordinatorData)),
         updateInstituteCoordinator: (
             instituteResponsibleId: number,
-            patchDocument: JsonPatchDocumentOfPatchInstituteResponsibleModel
+            patchDocument: JsonPatchDocumentOfPatchInstituteCoordinatorModel
         ) => dispatch(updateInstituteCoordinator({ instituteResponsibleId, patchDocument })),
         fetchResponsibleList: () => dispatch(fetchResponsibleList()),
         fetchDepartmentsList: () => dispatch(fetchDepartmentsList()),
-        setInstituteResponsibleFilters: (filters: Nullable<InstituteResponsibleFilterModel>) => dispatch(setInstituteCoordinatorsFilters(filters)),
+        setInstituteResponsibleFilters: (filters: Nullable<InstituteCoordinatorsFilterModel>) => dispatch(setInstituteCoordinatorsFilters(filters)),
         resetFilters: () => dispatch(resetInstituteCoordinatorsFilters()),
     };
 };

@@ -27,14 +27,14 @@ export const InstituteCoordinatorsTablePage: FC<InstituteCoordinatorsTablePagePr
     const handleOptionChange = (value: Option) => {
         setCurrentFilter({
             coordinator: currentFilter?.coordinator,
-            institute: { value: value.title, sortDirection: 'None' },
+            instituteId: { value: value.title, sortDirection: 'None' },
         });
     };
 
     const handleOptionClear = () => {
         setCurrentFilter({
             coordinator: currentFilter?.coordinator,
-            institute: null,
+            instituteId: null,
         });
     }
 
@@ -45,7 +45,7 @@ export const InstituteCoordinatorsTablePage: FC<InstituteCoordinatorsTablePagePr
     const handleSearchValueChange = (item: string) => {
         setCurrentFilter({
             coordinator: { value: item, sortDirection: 'None' },
-            institute: currentFilter?.instituteId
+            instituteId: currentFilter?.instituteId
         });
     }
 

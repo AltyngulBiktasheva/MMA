@@ -58,11 +58,13 @@ interface AudienceRegistryCreateFormProps {
 
 export const AudienceRegistryCreateForm: FC<AudienceRegistryCreateFormProps> = ({setCurrentPage}) => {
     const [formState, setFormState] = useState<FormType>(defaultForm);
-    const [pngFile, setPngFile] = useState<Nullable<File>>(null);
-    const [pdfFile, setPdfFile] = useState<Nullable<File>>(null);
+    const [, setPngFile] = useState<Nullable<File>>(null);
+    const [, setPdfFile] = useState<Nullable<File>>(null);
 
     const { createRoom } = useRooms();
-    const { uploadAttachment } = useAttachments();
+    const {
+        //uploadAttachment
+    } = useAttachments();
 
     const handleFormChange = (key: FormKey, value: Nullable<string | number | boolean | SelectValue | SelectValue[] | FileDescriptorModel>) => {
         console.log(value);
@@ -176,6 +178,16 @@ export const AudienceRegistryCreateForm: FC<AudienceRegistryCreateFormProps> = (
             if (fileType === 'pdfRoomSchemeFile') {
                 setPdfFile(file);
             }
+
+            const fileId = crypto.randomUUID();
+
+            handleFormChange(fileType, {
+                fileName: file.name,
+                location: {
+                    id: fileId,
+                    bucket: file.webkitRelativePath,
+                }
+            });
         };
 
         input.click();
@@ -349,14 +361,14 @@ export const AudienceRegistryCreateForm: FC<AudienceRegistryCreateFormProps> = (
             <FormField fieldName={'Фото'} horizontal>
                 <Button
                     variant={'outline'}
-                    icon={'download'}
+                    icon={!formState.photoFile && 'download'}
                     onClick={() => handleFileUpload('photoFile')}
                 >
-                    Загрузить
+                    {formState.photoFile ? 'Файл загружен' : 'Загрузить'}
                 </Button>
-                {formState.photoFile && (
-                    <span style={{marginLeft: '10px'}}>Файл загружен</span>
-                )}
+                {/*{formState.photoFile && (*/}
+                {/*    <span style={{marginLeft: '10px'}}>Файл загружен</span>*/}
+                {/*)}*/}
             </FormField>
         </Form>
     )

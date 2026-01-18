@@ -4,10 +4,13 @@ import {ADMINISTRATION_OPERATOR_DEPARTMENT_FILTER_HEADERS} from "../../../consta
 import {TableHeader} from "../../../components/Table/TableHeader/TableHeader";
 import {TableRow} from "../../../components/Table/TableRow/TableRow";
 import {TableColumn} from "../../../components/Table/TableColumn/TableColumn";
-import {OperatorDepartmentModel, OperatorDepartmentsResponseModel} from '../../../types/apiTypes.ts';
+import {OperatorDepartmentModel, OperatorModel} from '../../../types/apiTypes.ts';
+import {Nullable} from "../../../types/types.ts";
+import {retry} from "@reduxjs/toolkit/query";
 
 type AdministrationOperatorDepartmentTableProps = {
-    operatorDepartments: OperatorDepartmentsResponseModel | null;
+    operatorDepartments: Nullable<OperatorDepartmentModel[]>;
+    operators: Nullable<OperatorModel[]>;
 }
 
 const headers = ADMINISTRATION_OPERATOR_DEPARTMENT_FILTER_HEADERS.map((header) =>
@@ -17,23 +20,41 @@ const headers = ADMINISTRATION_OPERATOR_DEPARTMENT_FILTER_HEADERS.map((header) =
     />
 )
 
-export const AdministrationOperatorDepartmentTable: FC<AdministrationOperatorDepartmentTableProps> = ({operatorDepartments}) => {
+export const AdministrationOperatorDepartmentTable: FC<AdministrationOperatorDepartmentTableProps> = ({operatorDepartments, operators}) => {
     const getOperatorRooms = (operatorDepartment: OperatorDepartmentModel) => {
-        return operatorDepartment.rooms.map((room) =>
-            `${room.scheduleAddress.address}, ${room.scheduleAddress.roomNumber}`).join('\n');
+        console.log(operatorDepartment);
+        return operatorDepartment.rooms.map((room) => {
+            const scheduleAddress = room.scheduleAddress;
+            const address = scheduleAddress ? scheduleAddress.address : '';
+            const roomNumber = scheduleAddress ? scheduleAddress.roomNumber : '';
+
+            return `${address}, ${roomNumber}`
+        }).join('\n');
     };
+
+    const getOperatorsEmails = (operatorsObject: Record<string, string>) => {
+        const ids = Object.keys(operatorsObject);
+
+        if (!operators) return '';
+
+        const foundOperators = operators.filter((operator) => ids.includes(operator.userId));
+
+        return foundOperators.map((operator) => operator.email).join('\n');
+    }
+
+    console.log(operatorDepartments);
 
     return (
         <Table headers={headers}>
             {
-                operatorDepartments?.operatorDepartments.map((operatorDepartment, index) => (
+                operatorDepartments?.map((operatorDepartment, index) => (
                     <TableRow>
                         <TableColumn content={index + 1} sticky className={'num'}/>
                         <TableColumn content={operatorDepartment.name} sticky className={'minWidth250'}/>
                         <TableColumn content={getOperatorRooms(operatorDepartment)} className={'width250'}/>
                         {/* Не понимаю почему повторяется одна и та же инфа */}
                         <TableColumn content={Object.values(operatorDepartment.operators).join(', ')} className={'width250'}/>
-                        <TableColumn content={Object.values(operatorDepartment.operators).join(', ')} className={'width300'}/>
+                        <TableColumn content={getOperatorsEmails(operatorDepartment.operators)} className={'width300'}/>
                         <TableColumn content={operatorDepartment.contacts} className={'width150'}/>
                     </TableRow>
                 ))

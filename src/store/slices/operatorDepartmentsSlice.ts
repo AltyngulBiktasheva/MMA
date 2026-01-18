@@ -6,7 +6,7 @@ import {
     CreateOperatorDepartmentModel,
     JsonPatchDocumentOfPatchOperatorDepartmentModel,
     OperatorDepartmentsFilterModel,
-    LkEmployeeDto,
+    OperatorModel,
 } from '../../types/apiTypes';
 import { initialApiListState, createApiListReducer, initialApiState, createApiReducer } from '../apiSlice';
 import { Nullable } from '../../types/types';
@@ -21,7 +21,7 @@ export const fetchOperatorDepartments = createAsyncThunk(
                 data: response.operatorDepartments,
                 page: params.page as number,
                 pageSize: params.pageSize as number,
-                totalCount: parseInt(response.count as string, 10),
+                totalCount: response.totalCount,
             };
         } catch (error: any) {
             return rejectWithValue(error.response?.data?.message || error.message);
@@ -81,14 +81,14 @@ export const fetchOperatorsList = createAsyncThunk(
 interface OperatorDepartmentsState {
     operatorDepartmentsList: ReturnType<typeof initialApiListState<OperatorDepartmentModel>>;
     currentOperatorDepartment: ReturnType<typeof initialApiState<OperatorDepartmentModel>>;
-    operatorsList: ReturnType<typeof initialApiState<LkEmployeeDto[]>>;
+    operatorsList: ReturnType<typeof initialApiState<OperatorModel[]>>;
     filters: Nullable<OperatorDepartmentsFilterModel>;
 }
 
 const initialState: OperatorDepartmentsState = {
     operatorDepartmentsList: initialApiListState<OperatorDepartmentModel>(),
     currentOperatorDepartment: initialApiState<OperatorDepartmentModel>(),
-    operatorsList: initialApiState<LkEmployeeDto[]>(),
+    operatorsList: initialApiState<OperatorModel[]>(),
     filters: null,
 };
 
@@ -106,7 +106,7 @@ const operatorDepartmentsSlice = createSlice({
             state.currentOperatorDepartment = initialApiState<OperatorDepartmentModel>();
         },
         resetOperatorsList: (state) => {
-            state.operatorsList = initialApiState<LkEmployeeDto[]>();
+            state.operatorsList = initialApiState<OperatorModel[]>();
         },
     },
     extraReducers: (builder) => {
@@ -153,13 +153,13 @@ const operatorDepartmentsSlice = createSlice({
 
         // fetchOperatorsList
         builder.addCase(fetchOperatorsList.pending, (state) => {
-            createApiReducer<LkEmployeeDto[]>().pending(state.operatorsList);
+            createApiReducer<OperatorModel[]>().pending(state.operatorsList);
         });
         builder.addCase(fetchOperatorsList.fulfilled, (state, action) => {
-            createApiReducer<LkEmployeeDto[]>().fulfilled(state.operatorsList, action);
+            createApiReducer<OperatorModel[]>().fulfilled(state.operatorsList, action);
         });
         builder.addCase(fetchOperatorsList.rejected, (state, action) => {
-            createApiReducer<LkEmployeeDto[]>().rejected(state.operatorsList, {
+            createApiReducer<OperatorModel[]>().rejected(state.operatorsList, {
                 ...action,
                 payload: action.payload as string,
             });

@@ -1,13 +1,13 @@
 import {createSlice, createAsyncThunk, PayloadAction} from '@reduxjs/toolkit';
 import { axiosApiClient } from '../../api/api';
 import {
-    GetInstituteResponsibleModel,
+    GetInstituteCoordinatorsModel,
     InstituteCoordinatorModel,
-    CreateInstituteResponsibleModel,
-    JsonPatchDocumentOfPatchInstituteResponsibleModel,
-    InstituteResponsibleFilterModel,
+    CreateInstituteCoordinatorModel,
+    JsonPatchDocumentOfPatchInstituteCoordinatorModel,
+    InstituteCoordinatorsFilterModel,
     LkEmployeeDto,
-    InstituteDepartmentResponseDto,
+    InstituteDepartmentResponseModel,
 } from '../../types/apiTypes';
 import { initialApiListState, createApiListReducer, initialApiState, createApiReducer } from '../apiSlice';
 import { Nullable } from '../../types/types';
@@ -15,14 +15,14 @@ import { Nullable } from '../../types/types';
 // Thunks
 export const fetchInstituteCoordinators = createAsyncThunk(
     'instituteCoordinators/fetchInstituteCoordinators',
-    async (params: GetInstituteResponsibleModel, { rejectWithValue }) => {
+    async (params: GetInstituteCoordinatorsModel, { rejectWithValue }) => {
         try {
             const response = await axiosApiClient.getInstituteCoordinators(params);
             return {
-                data: response.instituteResponsible,
+                data: response.instituteCoordinators,
                 page: params.page as number,
                 pageSize: params.pageSize as number,
-                totalCount: parseInt(response.count as string, 10),
+                totalCount: response.totalCount,
             };
         } catch (error: any) {
             return rejectWithValue(error.response?.data?.message || error.message);
@@ -43,7 +43,7 @@ export const fetchInstituteCoordinator = createAsyncThunk(
 
 export const createInstituteCoordinator = createAsyncThunk(
     'instituteCoordinators/createInstituteCoordinator',
-    async (coordinatorData: CreateInstituteResponsibleModel, { rejectWithValue }) => {
+    async (coordinatorData: CreateInstituteCoordinatorModel, { rejectWithValue }) => {
         try {
             await axiosApiClient.createInstituteCoordinator(coordinatorData);
             return coordinatorData;
@@ -57,7 +57,7 @@ export const updateInstituteCoordinator = createAsyncThunk(
     'instituteCoordinators/updateInstituteCoordinator',
     async ({ instituteResponsibleId, patchDocument }: {
         instituteResponsibleId: number;
-        patchDocument: JsonPatchDocumentOfPatchInstituteResponsibleModel;
+        patchDocument: JsonPatchDocumentOfPatchInstituteCoordinatorModel;
     }, { rejectWithValue }) => {
         try {
             await axiosApiClient.updateInstituteCoordinator(instituteResponsibleId, patchDocument);
@@ -72,7 +72,7 @@ export const fetchResponsibleList = createAsyncThunk(
     'instituteCoordinators/fetchResponsibleList',
     async (_, { rejectWithValue }) => {
         try {
-            return await axiosApiClient.getResponsibleList();
+            return await axiosApiClient.getCoordinatorsList();
         } catch (error: any) {
             return rejectWithValue(error.response?.data?.message || error.message);
         }
@@ -94,15 +94,15 @@ interface InstituteCoordinatorsState {
     instituteCoordinatorsList: ReturnType<typeof initialApiListState<InstituteCoordinatorModel>>;
     currentInstituteCoordinator: ReturnType<typeof initialApiState<InstituteCoordinatorModel>>;
     responsibleList: ReturnType<typeof initialApiState<LkEmployeeDto[]>>;
-    departmentsList: ReturnType<typeof initialApiState<InstituteDepartmentResponseDto[]>>;
-    filters: Nullable<InstituteResponsibleFilterModel>;
+    departmentsList: ReturnType<typeof initialApiState<InstituteDepartmentResponseModel[]>>;
+    filters: Nullable<InstituteCoordinatorsFilterModel>;
 }
 
 const initialState: InstituteCoordinatorsState = {
     instituteCoordinatorsList: initialApiListState<InstituteCoordinatorModel>(),
     currentInstituteCoordinator: initialApiState<InstituteCoordinatorModel>(),
     responsibleList: initialApiState<LkEmployeeDto[]>(),
-    departmentsList: initialApiState<InstituteDepartmentResponseDto[]>(),
+    departmentsList: initialApiState<InstituteDepartmentResponseModel[]>(),
     filters: null,
 };
 
@@ -110,7 +110,7 @@ const instituteCoordinatorsSlice = createSlice({
     name: 'instituteCoordinators',
     initialState,
     reducers: {
-        setInstituteCoordinatorsFilters: (state, action: PayloadAction<Nullable<InstituteResponsibleFilterModel>>) => {
+        setInstituteCoordinatorsFilters: (state, action: PayloadAction<Nullable<InstituteCoordinatorsFilterModel>>) => {
             state.filters = action.payload;
         },
         resetInstituteCoordinatorsFilters: (state) => {
@@ -123,7 +123,7 @@ const instituteCoordinatorsSlice = createSlice({
             state.responsibleList = initialApiState<LkEmployeeDto[]>();
         },
         resetDepartmentsList: (state) => {
-            state.departmentsList = initialApiState<InstituteDepartmentResponseDto[]>();
+            state.departmentsList = initialApiState<InstituteDepartmentResponseModel[]>();
         },
     },
     extraReducers: (builder) => {
@@ -184,13 +184,13 @@ const instituteCoordinatorsSlice = createSlice({
 
         // fetchDepartmentsList
         builder.addCase(fetchDepartmentsList.pending, (state) => {
-            createApiReducer<InstituteDepartmentResponseDto[]>().pending(state.departmentsList);
+            createApiReducer<InstituteDepartmentResponseModel[]>().pending(state.departmentsList);
         });
         builder.addCase(fetchDepartmentsList.fulfilled, (state, action) => {
-            createApiReducer<InstituteDepartmentResponseDto[]>().fulfilled(state.departmentsList, action);
+            createApiReducer<InstituteDepartmentResponseModel[]>().fulfilled(state.departmentsList, action);
         });
         builder.addCase(fetchDepartmentsList.rejected, (state, action) => {
-            createApiReducer<InstituteDepartmentResponseDto[]>().rejected(state.departmentsList, {
+            createApiReducer<InstituteDepartmentResponseModel[]>().rejected(state.departmentsList, {
                 ...action,
                 payload: action.payload as string,
             });

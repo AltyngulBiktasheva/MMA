@@ -20,7 +20,7 @@ export const fetchEquipmentTypes = createAsyncThunk(
                 data: response.equipmentTypes,
                 page: params.page as number,
                 pageSize: params.pageSize as number,
-                totalCount: parseInt(response.count as string, 10),
+                totalCount: response.totalCount,
             };
         } catch (error: any) {
             return rejectWithValue(error.response?.data?.message || error.message);

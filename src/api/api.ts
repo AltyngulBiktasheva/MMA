@@ -451,6 +451,7 @@ class AxiosApiClient {
 
     async getOperatorsList(): Promise<OperatorModel[]> {
         const response = await this.axiosInstance.get<OperatorModel[]>('/operator-departments/operators');
+        console.log(response.data);
         return response.data;
     }
 }

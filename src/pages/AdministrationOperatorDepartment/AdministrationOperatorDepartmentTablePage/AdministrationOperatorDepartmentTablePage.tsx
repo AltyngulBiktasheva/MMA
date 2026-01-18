@@ -1,5 +1,5 @@
 import {FC, useEffect, useState} from "react";
-import {CurrentPage, Nullable} from "../../../types/types";
+import {CurrentPage} from "../../../types/types";
 import {ActionBar} from "../../../components/ActionBar/ActionBar";
 import {PaginationBar} from "../../../components/PaginationBar/PaginationBar";
 import {AdministrationOperatorDepartmentTable} from "./AdministrationOperatorDepartmentTable";
@@ -7,22 +7,36 @@ import '../styles.css';
 import {
     OperatorDepartmentTablePageFilterForm
 } from "../../../pageComponents/OperatorDepartmentTablePageFilterForm/OperatorDepartmentTablePageFilterForm.tsx";
-import {useOperatorDepartments} from '../../../hooks/hooks.ts';
-import {OperatorDepartmentsFilterModel, OperatorDepartmentsResponseModel} from '../../../types/apiTypes.ts';
+import {useOperatorDepartments} from '../../../store/hooks.ts';
 
 interface AdministrationOperatorDepartmentTablePageProps {
     setCurrentPage: (page: CurrentPage) => void;
 }
 
 export const AdministrationOperatorDepartmentTablePage: FC<AdministrationOperatorDepartmentTablePageProps> = ({setCurrentPage}) => {
+    const {
+        operatorsList,
+        fetchOperatorsList,
+        operatorDepartmentsList,
+        fetchOperatorDepartments,
+        filters,
+        setOperatorDepartmentsFilters
+    } = useOperatorDepartments();
+
+    useEffect(() => {
+        fetchOperatorDepartments({
+            page: 1,
+            pageSize: 100,
+            filter: filters
+        });
+
+        fetchOperatorsList();
+    }, []);
+
     const [isFilterShown, setIsFilterShown] = useState(false);
-    const [filters, setFilters] = useState<Nullable<OperatorDepartmentsFilterModel>>(null);
 
     const [currentPage, setCurrentPageNumber] = useState(1);
-    const [currentBatchSize, setCurrentBatchSize] = useState(20);
-    const [operatorDepartments, setOperatorDepartments] = useState<OperatorDepartmentsResponseModel | null>(null);
-
-    const [pageCount, setPageCount] = useState(1);
+    const [currentBatchSize, setCurrentBatchSize] = useState(operatorDepartmentsList.pagination.pageSize);
 
     const handleOnFilterClick = () => {
         setIsFilterShown((prevState) => !prevState);
@@ -32,30 +46,6 @@ export const AdministrationOperatorDepartmentTablePage: FC<AdministrationOperato
         setCurrentPage('createFormPage');
     };
 
-    const {
-        getOperatorDepartments,
-    } = useOperatorDepartments();
-
-    useEffect(() => {
-        const fetchOperatorDepartments = async () => {
-            const operatorDepartments = await getOperatorDepartments({
-                page: currentPage,
-                pageSize: currentBatchSize,
-                filter: filters
-            });
-
-            // Если id string и не число, то не заработает
-            if (+operatorDepartments.operatorDepartments.length > 0) {
-                setPageCount(Math.ceil(+operatorDepartments.totalCount / currentBatchSize));
-                setOperatorDepartments(operatorDepartments);
-            }
-        };
-
-        fetchOperatorDepartments();
-
-        return () => {};
-    }, [currentPage, currentBatchSize, getOperatorDepartments]);
-
     return (
         <div className={'audienceRegistryWrap'}>
             <ActionBar
@@ -63,15 +53,15 @@ export const AdministrationOperatorDepartmentTablePage: FC<AdministrationOperato
                 onExportClick={() => {}}
                 onFilterClick={handleOnFilterClick}
                 isShowFilterForm={isFilterShown}
-                filterForm={<OperatorDepartmentTablePageFilterForm setFilters={setFilters}/>}
+                filterForm={<OperatorDepartmentTablePageFilterForm setFilters={setOperatorDepartmentsFilters}/>}
             />
-            <AdministrationOperatorDepartmentTable operatorDepartments={operatorDepartments}/>
+            <AdministrationOperatorDepartmentTable operatorDepartments={operatorDepartmentsList.data} operators={operatorsList.data}/>
             <PaginationBar
                 currentPage={currentPage}
                 setCurrentPage={setCurrentPageNumber}
                 currentBatchSize={currentBatchSize}
                 setCurrentBatchSize={setCurrentBatchSize}
-                totalCount={pageCount}
+                totalCount={operatorDepartmentsList.pagination.totalCount}
             />
         </div>
     )
