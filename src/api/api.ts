@@ -129,11 +129,11 @@ class AxiosApiClient {
 
     async getBookingRequests(model: GetBookingRequestsModel): Promise<BookingRequestsResponseModel> {
         const response = await this.axiosInstance.get<BookingRequestsResponseModel>('/booking-requests', {
-            params: { model: JSON.stringify(model) },
+            params: model,
             paramsSerializer: {
                 serialize: (params) => {
                     if (params.model) {
-                        return `model=${encodeURIComponent(JSON.stringify(params.model))}`;
+                        return `page=${params.page}&pageSize=${params.pageSize}&filter=${encodeURIComponent(JSON.stringify(params.filter))}`;
                     }
                     return '';
                 }
@@ -178,11 +178,11 @@ class AxiosApiClient {
 
     async getEquipmentTypes(model: GetEquipmentTypesModel): Promise<EquipmentTypesResponseModel> {
         const response = await this.axiosInstance.get<EquipmentTypesResponseModel>('/equipment-types', {
-            params: { model: JSON.stringify(model) },
+            params: model,
             paramsSerializer: {
                 serialize: (params) => {
                     if (params.model) {
-                        return `model=${encodeURIComponent(JSON.stringify(params.model))}`;
+                        return `page=${params.page}&pageSize=${params.pageSize}&filter=${encodeURIComponent(JSON.stringify(params.filter))}`;
                     }
                     return '';
                 }
@@ -222,11 +222,11 @@ class AxiosApiClient {
 
     async getEquipmentSchemas(model: GetEquipmentSchemasModel): Promise<EquipmentSchemasResponseModel> {
         const response = await this.axiosInstance.get<EquipmentSchemasResponseModel>('/equipment-schemas', {
-            params: { model: JSON.stringify(model) },
+            params: model,
             paramsSerializer: {
                 serialize: (params) => {
                     if (params.model) {
-                        return `model=${encodeURIComponent(JSON.stringify(params.model))}`;
+                        return `page=${params.page}&pageSize=${params.pageSize}&filter=${encodeURIComponent(JSON.stringify(params.filter))}`;
                     }
                     return '';
                 }
@@ -266,11 +266,11 @@ class AxiosApiClient {
 
     async getEquipments(model: GetEquipmentsModel): Promise<EquipmentsResponseModel> {
         const response = await this.axiosInstance.get<EquipmentsResponseModel>('/equipments', {
-            params: { model: JSON.stringify(model) },
+            params: model,
             paramsSerializer: {
                 serialize: (params) => {
                     if (params.model) {
-                        return `model=${encodeURIComponent(JSON.stringify(params.model))}`;
+                        return `page=${params.page}&pageSize=${params.pageSize}&filter=${encodeURIComponent(JSON.stringify(params.filter))}`;
                     }
                     return '';
                 }
@@ -365,11 +365,11 @@ class AxiosApiClient {
 
     async getInstituteCoordinators(model: GetInstituteResponsibleModel): Promise<InstituteResponsibleResponseModel> {
         const response = await this.axiosInstance.get<InstituteResponsibleResponseModel>('/institute-coordinator', {
-            params: { model: JSON.stringify(model) },
+            params: model,
             paramsSerializer: {
                 serialize: (params) => {
                     if (params.model) {
-                        return `model=${encodeURIComponent(JSON.stringify(params.model))}`;
+                        return `page=${params.page}&pageSize=${params.pageSize}&filter=${encodeURIComponent(JSON.stringify(params.filter))}`;
                     }
                     return '';
                 }
@@ -414,11 +414,11 @@ class AxiosApiClient {
 
     async getOperatorDepartments(model: GetOperatorDepartmentsModel): Promise<OperatorDepartmentsResponseModel> {
         const response = await this.axiosInstance.get<OperatorDepartmentsResponseModel>('/operator-departments', {
-            params: { model: JSON.stringify(model) },
+            params: model,
             paramsSerializer: {
                 serialize: (params) => {
                     if (params.model) {
-                        return `model=${encodeURIComponent(JSON.stringify(params.model))}`;
+                        return `page=${params.page}&pageSize=${params.pageSize}&filter=${encodeURIComponent(JSON.stringify(params.filter))}`;
                     }
                     return '';
                 }
