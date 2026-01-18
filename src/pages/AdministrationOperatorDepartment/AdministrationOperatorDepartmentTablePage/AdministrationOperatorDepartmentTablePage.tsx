@@ -21,7 +21,6 @@ export const AdministrationOperatorDepartmentTablePage: FC<AdministrationOperato
     const [currentPage, setCurrentPageNumber] = useState(1);
     const [currentBatchSize, setCurrentBatchSize] = useState(20);
     const [operatorDepartments, setOperatorDepartments] = useState<OperatorDepartmentsResponseModel | null>(null);
-    const [afterOperatorDepartmentId, setAfterOperatorDepartmentId] = useState<number | string>(0);
 
     const [pageCount, setPageCount] = useState(1);
 
@@ -42,24 +41,20 @@ export const AdministrationOperatorDepartmentTablePage: FC<AdministrationOperato
             const operatorDepartments = await getOperatorDepartments({
                 page: currentPage,
                 pageSize: currentBatchSize,
-                afterId: afterOperatorDepartmentId,
                 filter: filters
             });
 
             // Если id string и не число, то не заработает
-            if (+operatorDepartments.count > 0) {
-                setPageCount(Math.ceil(+operatorDepartments.count / currentBatchSize));
+            if (+operatorDepartments.operatorDepartments.length > 0) {
+                setPageCount(Math.ceil(+operatorDepartments.totalCount / currentBatchSize));
                 setOperatorDepartments(operatorDepartments);
-                setAfterOperatorDepartmentId(operatorDepartments.operatorDepartments.reduce((prev, current) => {
-                    return (prev && prev.id > current.id) ? prev : current
-                }).id)
             }
         };
 
         fetchOperatorDepartments();
 
         return () => {};
-    }, [currentPage, currentBatchSize, afterOperatorDepartmentId, getOperatorDepartments, filters]);
+    }, [currentPage, currentBatchSize, getOperatorDepartments]);
 
     return (
         <div className={'audienceRegistryWrap'}>

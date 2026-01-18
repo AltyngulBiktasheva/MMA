@@ -5,7 +5,7 @@ export type PageType =
     | "EquipmentType"
     | "EquipmentModel"
     | "Schedule"
-    | "ResponsiblePersons"
+    | "InstituteCoordinators"
     | "ApplicationsModeration"
     | "BookingRequests"
     | "Information";

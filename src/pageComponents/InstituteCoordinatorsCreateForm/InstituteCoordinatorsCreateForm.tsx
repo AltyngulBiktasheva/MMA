@@ -4,14 +4,17 @@ import {Form} from "../../components/Form/Form.tsx";
 import {FormField} from "../../components/Form/FormField/FormField.tsx";
 import {CurrentPage, Nullable, Option, SelectValue} from "../../types/types.ts";
 import {Table} from "../../components/Table/Table.tsx";
-import {RESPONSIBLE_PERSONS_CREATE_PAGE_TABLE_HEADERS} from "../../constants/tableHeaders/tableHeaders.ts";
+import {INSTITUTE_COORDINATORS_CREATE_PAGE_TABLE_HEADERS} from "../../constants/tableHeaders/tableHeaders.ts";
 import {TableHeader} from "../../components/Table/TableHeader/TableHeader.tsx";
 import {TableRow} from "../../components/Table/TableRow/TableRow.tsx";
 import {TableColumn} from "../../components/Table/TableColumn/TableColumn.tsx";
 import {useInstituteCoordinators} from '../../hooks/hooks.ts';
-import {InstituteDepartmentResponseDto, LkEmployeeDto} from '../../types/apiTypes.ts';
+import {
+    InstituteCoordinatorEmployeeModel,
+    InstituteDepartmentResponseModel,
+} from '../../types/apiTypes.ts';
 
-const headers = RESPONSIBLE_PERSONS_CREATE_PAGE_TABLE_HEADERS.map((header) => (
+const headers = INSTITUTE_COORDINATORS_CREATE_PAGE_TABLE_HEADERS.map((header) => (
     <TableHeader
         key={header.headerName}
         {...header}
@@ -21,27 +24,27 @@ const headers = RESPONSIBLE_PERSONS_CREATE_PAGE_TABLE_HEADERS.map((header) => (
 type EmployeeRow = {
     id: string;
     name: string;
-    selectedEmployee?: LkEmployeeDto; // Добавляем поле для выбранного сотрудника
+    selectedEmployee?: InstituteCoordinatorEmployeeModel; // Добавляем поле для выбранного сотрудника
 }
 
-interface ResponsiblePersonsCreateFormProps {
+interface InstituteCoordinatorsCreateFormProps {
     setCurrentPage: (page: CurrentPage) => void;
 }
 
-export const ResponsiblePersonsCreateForm: FC<ResponsiblePersonsCreateFormProps> = ({setCurrentPage}) => {
+export const InstituteCoordinatorsCreateForm: FC<InstituteCoordinatorsCreateFormProps> = ({setCurrentPage}) => {
     const [employeeRows, setEmployeeRows] = useState<EmployeeRow[]>([]);
-    const [employees, setEmployees] = useState<LkEmployeeDto[]>([]); // Это массив!
+    const [employees, setEmployees] = useState<InstituteCoordinatorEmployeeModel[]>([]); // Это массив!
     const [option, setOption] = useState<Nullable<Option>>(null);
 
-    const [responsibleList, setResponsibleList] = useState<LkEmployeeDto[]>([]);
-    const [departmentList, setDepartmentList] = useState<InstituteDepartmentResponseDto[]>([]);
+    const [instituteCoordinatorsList, setInstituteCoordinatorsList] = useState<InstituteCoordinatorEmployeeModel[]>([]);
+    const [departmentList, setDepartmentList] = useState<InstituteDepartmentResponseModel[]>([]);
     const preparedDepartments = departmentList.map((department) => {
         return { id: department.id, title: department.instituteName, parentId: department.parentId }
     })
 
     const {
         getDepartmentsList,
-        getResponsibleList,
+        getCoordinatorsList,
         createInstituteCoordinator,
     } = useInstituteCoordinators();
 
@@ -50,16 +53,16 @@ export const ResponsiblePersonsCreateForm: FC<ResponsiblePersonsCreateFormProps>
             const departments = await getDepartmentsList();
             if (departments.length > 0) setDepartmentList(departments);
         };
-        const fetchResponsible = async () => {
-            const responsible = await getResponsibleList();
-            if (responsible.length > 0) setResponsibleList(responsible);
+        const fetchInstituteCoordinators = async () => {
+            const instituteCoordinators = await getCoordinatorsList();
+            if (instituteCoordinators.length > 0) setInstituteCoordinatorsList(instituteCoordinators);
         };
 
         fetchDepartments();
-        fetchResponsible();
+        fetchInstituteCoordinators();
 
         return () => {};
-    }, [getDepartmentsList, getResponsibleList]);
+    }, [getDepartmentsList, getCoordinatorsList]);
 
     const handleEmployeeAdd = () => {
         setEmployeeRows((prevState) => ([
@@ -67,11 +70,11 @@ export const ResponsiblePersonsCreateForm: FC<ResponsiblePersonsCreateFormProps>
             {name: '', id: crypto.randomUUID()}
         ]));
 
-        console.log(departmentList, responsibleList);
+        console.log(departmentList, instituteCoordinatorsList);
     }
 
     const handleOnFiltersChange = (value: SelectValue, rowId: string) => {
-        const employee = responsibleList.find((curr) => curr.fullName === value.label);
+        const employee = instituteCoordinatorsList.find((curr) => curr.fullName === value.label);
 
         if (!employee) return;
 
@@ -131,7 +134,7 @@ export const ResponsiblePersonsCreateForm: FC<ResponsiblePersonsCreateFormProps>
 
     const tableRows = employeeRows.map((employeeRow, index) => {
         // Фильтруем доступных сотрудников
-        const selectOptions = responsibleList
+        const selectOptions = instituteCoordinatorsList
             ?.filter(responsible =>
                 // Исключаем уже выбранных сотрудников
                 !employees.some(emp => emp.userId === responsible.userId)

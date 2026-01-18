@@ -3,50 +3,49 @@ import {Search, TreeView} from "urfu-ui-kit-react";
 import {ActionBar} from "../../../components/ActionBar/ActionBar.tsx";
 import {PaginationBar} from "../../../components/PaginationBar/PaginationBar.tsx";
 import {CurrentPage, Option} from "../../../types/types.ts";
-import {ResponsiblePersonsTable} from "./ResponsiblePersonsTable.tsx";
+import {InstituteCoordinatorsTable} from "./InstituteCoordinatorsTable.tsx";
 import {
-    InstituteDepartmentResponseDto,
-    InstituteResponsibleFilterModel,
-    InstituteResponsibleResponseModel
+    InstituteDepartmentResponseModel,
+    InstituteCoordinatorsFilterModel,
+    InstituteCoordinatorsResponseModel,
 } from '../../../types/apiTypes.ts';
 import {useInstituteCoordinators} from '../../../hooks/hooks.ts';
 
-interface ResponsiblePersonsTablePageProps {
+interface InstituteCoordinatorsTablePageProps {
     setCurrentPage: (page: CurrentPage) => void;
 }
 
-export const ResponsiblePersonsTablePage: FC<ResponsiblePersonsTablePageProps> = ({setCurrentPage}) => {
+export const InstituteCoordinatorsTablePage: FC<InstituteCoordinatorsTablePageProps> = ({setCurrentPage}) => {
     const [currentPage, setCurrentPageNumber] = useState(1);
     const [currentBatchSize, setCurrentBatchSize] = useState(20);
-    const [afterInstituteCoordinatorId, setAfterInstituteCoordinatorId] = useState<number | string>(0);
-    const [currentFilter, setCurrentFilter] = useState<InstituteResponsibleFilterModel | null>(null);
-    const [departments, setDepartments] = useState<InstituteDepartmentResponseDto[]>([]);
-    const [instituteCoordinators, setInstituteCoordinators] = useState<InstituteResponsibleResponseModel | null>(null);
+    const [currentFilter, setCurrentFilter] = useState<InstituteCoordinatorsFilterModel | null>(null);
+    const [departments, setDepartments] = useState<InstituteDepartmentResponseModel[]>([]);
+    const [instituteCoordinators, setInstituteCoordinators] = useState<InstituteCoordinatorsResponseModel | null>(null);
 
     const [pageCount, setPageCount] = useState(1);
 
     const handleOptionChange = (value: Option) => {
         setCurrentFilter({
-            responsible: currentFilter?.responsible,
+            coordinator: currentFilter?.coordinator,
             institute: { value: value.title, sortDirection: 'None' },
         });
     };
 
     const handleOptionClear = () => {
         setCurrentFilter({
-            responsible: currentFilter?.responsible,
+            coordinator: currentFilter?.coordinator,
             institute: null,
         });
     }
 
-    const handleAddResponsiblePerson = () => {
+    const handleAddInstituteCoordinator = () => {
         setCurrentPage('createFormPage');
     }
 
     const handleSearchValueChange = (item: string) => {
         setCurrentFilter({
-            responsible: { value: item, sortDirection: 'None' },
-            institute: currentFilter?.institute
+            coordinator: { value: item, sortDirection: 'None' },
+            institute: currentFilter?.instituteId
         });
     }
 
@@ -69,16 +68,12 @@ export const ResponsiblePersonsTablePage: FC<ResponsiblePersonsTablePageProps> =
             const instituteCoordinators = await getInstituteCoordinators({
                 page: currentPage,
                 pageSize: currentBatchSize,
-                afterId: afterInstituteCoordinatorId,
                 filter: currentFilter,
             });
 
-            if (+instituteCoordinators.count > 0) {
-                setPageCount(Math.ceil(+instituteCoordinators.count / currentBatchSize));
+            if (instituteCoordinators.instituteCoordinators.length > 0) {
+                setPageCount(Math.ceil(+instituteCoordinators.totalCount / currentBatchSize));
                 setInstituteCoordinators(instituteCoordinators);
-                setAfterInstituteCoordinatorId(instituteCoordinators.instituteResponsible.reduce((prev, current) => {
-                    return (prev && prev.id > current.id) ? prev : current
-                }).id)
             }
         };
 
@@ -86,17 +81,29 @@ export const ResponsiblePersonsTablePage: FC<ResponsiblePersonsTablePageProps> =
         fetchInstituteCoordinators();
 
         return () => {};
-    }, [currentPage, currentBatchSize, afterInstituteCoordinatorId, currentFilter, getInstituteCoordinators]);
+    }, [currentPage, currentBatchSize, currentFilter, getInstituteCoordinators]);
 
     return (
         <div className={'audienceRegistryWrap'}>
-            <ActionBar onAddClick={handleAddResponsiblePerson} onExportClick={() => {}} display={'left'}>
-                <TreeView data={departments.map((department) => {
-                    return { id: department.id, title: department.instituteName, parentId: department.parentId }
-                })} isClearable onClick={handleOptionChange} onDelete={handleOptionClear} value={currentFilter?.institute?.value} className={'width300'}/>
-                <Search onChange={(e: any) => handleSearchValueChange(e.target.value)} placeholder={'Введите имя ответственного'} value={currentFilter?.responsible?.value} className={'width300'}/>
+            <ActionBar onAddClick={handleAddInstituteCoordinator} onExportClick={() => {}} display={'left'}>
+                <TreeView
+                    data={departments.map((department) => {
+                        return { id: department.id, title: department.instituteName, parentId: department.parentId }
+                    })}
+                    onClick={handleOptionChange}
+                    onDelete={handleOptionClear}
+                    value={currentFilter?.instituteId?.value}
+                    className={'width300'}
+                    isClearable
+                />
+                <Search
+                    onChange={(e: any) => handleSearchValueChange(e.target.value)}
+                    placeholder={'Введите имя ответственного'}
+                    value={currentFilter?.coordinator?.value}
+                    className={'width300'}
+                />
             </ActionBar>
-            <ResponsiblePersonsTable instituteResponsible={instituteCoordinators}/>
+            <InstituteCoordinatorsTable instituteCoordinators={instituteCoordinators}/>
             <PaginationBar
                 currentPage={currentPage}
                 setCurrentPage={setCurrentPageNumber}

@@ -21,7 +21,6 @@ export const EquipmentModelTablePage: FC<EquipmentModelTablePageProps> = ({setCu
 
     const [currentPage, setCurrentPageNumber] = useState(1);
     const [currentBatchSize, setCurrentBatchSize] = useState(20);
-    const [afterEquipmentSchemaId, setAfterEquipmentSchemaId] = useState<number | string>(0);
     const [currentFilter, setCurrentFilter] = useState<Nullable<EquipmentSchemasFilterModel>>(null);
     const [equipmentSchemas, setEquipmentSchemas] = useState<Nullable<EquipmentSchemasResponseModel>>(null);
 
@@ -44,23 +43,19 @@ export const EquipmentModelTablePage: FC<EquipmentModelTablePageProps> = ({setCu
             const equipmentSchemas = await getEquipmentSchemas({
                 page: currentPage,
                 pageSize: currentBatchSize,
-                afterId: afterEquipmentSchemaId,
                 filter: currentFilter,
             });
 
-            if (+equipmentSchemas.count > 0) {
-                setPageCount(Math.ceil(+equipmentSchemas.count / currentBatchSize));
+            if (equipmentSchemas.equipmentSchemas.length > 0) {
+                setPageCount(Math.ceil(+equipmentSchemas.totalCount / currentBatchSize));
                 setEquipmentSchemas(equipmentSchemas);
-                setAfterEquipmentSchemaId(equipmentSchemas.equipmentSchemas.reduce((prev, current) => {
-                    return (prev && prev.id > current.id) ? prev : current
-                }).id)
             }
         };
 
         fetchEquipmentSchemas();
 
         return () => {};
-    }, [currentPage, currentBatchSize, afterEquipmentSchemaId, currentFilter, getEquipmentSchemas]);
+    }, [currentPage, currentBatchSize, currentFilter, getEquipmentSchemas]);
 
     return (
         <div className={'audienceRegistryWrap'}>

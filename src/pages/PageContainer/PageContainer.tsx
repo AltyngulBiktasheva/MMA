@@ -10,7 +10,7 @@ const PageTypeToPageHeader: Record<PageType, string> = {
     EquipmentType: 'Типы оборудования',
     EquipmentModel: 'Модель оборудования',
     Schedule: 'Расписание',
-    ResponsiblePersons: 'Ответственные от институтов',
+    InstituteCoordinators: 'Ответственные от институтов',
     ApplicationsModeration: 'Модерация заявок на бронирование',
     BookingRequests: 'Заявки на бронирование',
     Information: 'Описание'

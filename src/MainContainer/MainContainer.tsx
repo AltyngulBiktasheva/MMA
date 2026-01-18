@@ -9,7 +9,7 @@ import {
 import {EquipmentType} from "../pages/EquipmentType/EquipmentType";
 import {EquipmentModel} from "../pages/EquipmentModel/EquipmentModel";
 import {Schedule} from "../pages/Schedule/Schedule.tsx";
-import {ResponsiblePersons} from "../pages/ResponsiblePersons/ResponsiblePersons.tsx";
+import {InstituteCoordinators} from "../pages/InstituteCoordinators/InstituteCoordinators.tsx";
 import {ApplicationsModeration} from "../pages/ApplicationsModeration/ApplicationsModeration.tsx";
 import {Information} from "../pages/Information/Information.tsx";
 import {BookingRequests} from "../pages/BookingRequests/BookingRequests.tsx";
@@ -47,8 +47,8 @@ export const MainContainer: FC = () => {
                 return <EquipmentModel/>
             case "Schedule":
                 return <Schedule/>
-            case "ResponsiblePersons":
-                return <ResponsiblePersons/>
+            case "InstituteCoordinators":
+                return <InstituteCoordinators/>
             case "ApplicationsModeration":
                 return <ApplicationsModeration/>
             case "BookingRequests":

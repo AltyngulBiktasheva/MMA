@@ -43,9 +43,21 @@ export const EquipmentModelFilterForm: FC<EquipmentModelFilterFormProps> = ({set
     return (
         <FilterForm>
             <FilterFormGroup>
-                <InputText className={'filterInputs'} placeholder={'Наименование модели'} value={currentFilters.name?.value || ''} onChange={(e: any) => handleFilterFormChange('name', e.target.value)}/>
-                <InputText className={'filterInputs'} placeholder={'Наименование типа'} value={currentFilters.equipmentTypeName?.value || ''} onChange={(e: any) => handleFilterFormChange('equipmentTypeName', e.target.value)}/>
-                <InputText className={'filterInputs'} placeholder={'Параметры'} value={currentFilters.equipmentParameters?.value || ''} onChange={(e: any) => handleFilterFormChange('equipmentParameters', e.target.value)}/>
+                <InputText
+                    className={'filterInputs'}
+                    placeholder={'Наименование модели'}
+                    value={currentFilters.name?.value || ''}
+                    onChange={(e: any) => handleFilterFormChange('name', e.target.value)}/>
+                <InputText
+                    className={'filterInputs'}
+                    placeholder={'Наименование типа'}
+                    value={currentFilters.equipmentTypeName?.value || ''}
+                    onChange={(e: any) => handleFilterFormChange('equipmentTypeName', e.target.value)}/>
+                <InputText
+                    className={'filterInputs'}
+                    placeholder={'Параметры'}
+                    value={currentFilters.equipmentParameters?.value || ''}
+                    onChange={(e: any) => handleFilterFormChange('equipmentParameters', e.target.value)}/>
             </FilterFormGroup>
 
             <FilterFormGroup gap={'24px'} ignoreJustifyContent>

@@ -57,7 +57,6 @@ export const AudienceRegistryTablePage: FC<AudienceRegistryTablePageProps> = ({ 
         fetchRooms({
             page: currentPage,
             pageSize: currentBatchSize,
-            afterId: roomsList.data?.[roomsList.data.length - 1]?.id || 0,
             filter: filters,
         });
         console.log(roomsList.pagination)

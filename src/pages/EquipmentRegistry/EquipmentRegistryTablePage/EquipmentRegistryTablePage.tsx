@@ -24,7 +24,6 @@ export const EquipmentRegistryTablePage: FC<EquipmentRegistryTablePageProps> = (
 
     const [currentPage, setCurrentPageNumber] = useState(1);
     const [currentBatchSize, setCurrentBatchSize] = useState(20);
-    const [afterEquipmentId, setAfterEquipmentId] = useState<number | string>(0);
     const [currentFilter, setCurrentFilter] = useState<EquipmentsFilterModel | null>(null);
     const [equipments, setEquipments] = useState<EquipmentsResponseModel | null>(null);
 
@@ -51,24 +50,20 @@ export const EquipmentRegistryTablePage: FC<EquipmentRegistryTablePageProps> = (
             const equipments = await getEquipments({
                 page: currentPage,
                 pageSize: currentBatchSize,
-                afterId: afterEquipmentId,
                 filter: currentFilter,
             });
 
             // Если equipment count будет не цифрой, то будет ошибка
-            if (+equipments.count > 0) {
-                setPageCount(Math.ceil(+equipments.count / currentBatchSize));
+            if (equipments.equipments.length > 0) {
+                setPageCount(Math.ceil(+equipments.totalCount / currentBatchSize));
                 setEquipments(equipments);
-                setAfterEquipmentId(equipments.equipments.reduce((prev, current) => {
-                    return (prev && prev.id > current.id) ? prev : current
-                }).id)
             }
         };
 
         fetchEquipments();
 
         return () => {};
-    }, [currentPage, currentBatchSize, afterEquipmentId, currentFilter, getEquipments]);
+    }, [currentPage, currentBatchSize, currentFilter, getEquipments]);
 
     const {
         getRooms,
@@ -86,8 +81,7 @@ export const EquipmentRegistryTablePage: FC<EquipmentRegistryTablePageProps> = (
         const fetchRooms = async () => {
             const rooms = await getRooms({
                 page: 1,
-                pageSize: 1000000,
-                afterId: 0,
+                pageSize: 100,
                 filter: null
             });
 
@@ -96,8 +90,7 @@ export const EquipmentRegistryTablePage: FC<EquipmentRegistryTablePageProps> = (
         const fetchEquipmentTypes = async () => {
             const equipmentTypes = await getEquipmentTypes({
                 page: 1,
-                pageSize: 1000000,
-                afterId: 0,
+                pageSize: 100,
                 filter: null
             });
 
@@ -106,8 +99,7 @@ export const EquipmentRegistryTablePage: FC<EquipmentRegistryTablePageProps> = (
         const fetchEquipmentSchemas = async () => {
             const equipmentSchemas = await getEquipmentSchemas({
                 page: 1,
-                pageSize: 1000000,
-                afterId: 0,
+                pageSize: 100,
                 filter: null
             });
 

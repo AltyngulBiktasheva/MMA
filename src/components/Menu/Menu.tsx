@@ -98,7 +98,7 @@ export const Menu: FC<MenuProps> = ({activePage, setActivePage}) => {
             title: 'Модели оборудования',
         },
         {
-            page: 'ResponsiblePersons',
+            page: 'InstituteCoordinators',
             title: 'Ответственный от институтов',
         },
     ];

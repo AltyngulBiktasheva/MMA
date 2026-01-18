@@ -18,7 +18,6 @@ export const ApplicationsModeration: FC = () => {
     const [pageCount, setPageCount] = useState(1);
 
     const [bookingRequests, setBookingRequests] = useState<BookingRequestsResponseModel | null>(null);
-    const [afterBookingRequestId, setAfterBookingRequestId] = useState<number | string>(0);
 
     const {
         getBookingRequests,
@@ -33,20 +32,17 @@ export const ApplicationsModeration: FC = () => {
                 filter: filters,
             });
 
-            if (+bookingRequests.count > 0) {
-                setPageCount(Math.ceil(+bookingRequests.count / currentBatchSize));
+            if (bookingRequests.bookingRequests.length > 0) {
+                setPageCount(Math.ceil(+bookingRequests.totalCount / currentBatchSize));
 
                 setBookingRequests(bookingRequests);
-                setAfterBookingRequestId(bookingRequests.bookingRequests.reduce((prev, current) => {
-                    return (prev && prev.id > current.id) ? prev : current
-                }).id)
             }
         };
 
         fetchBookingRequests();
 
         return () => {};
-    }, [currentPage, currentBatchSize, afterBookingRequestId, getBookingRequests, filters]);
+    }, [currentPage, currentBatchSize, getBookingRequests, filters]);
 
     const handleFilterClick = () => setIsFilterShown((prevState) => !prevState);
 

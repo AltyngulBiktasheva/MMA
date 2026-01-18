@@ -38,26 +38,25 @@ import {
     RoomsResponseModel,
 
     // Institute Coordinators
-    GetInstituteResponsibleModel,
-    CreateInstituteResponsibleModel,
+    GetInstituteCoordinatorsModel,
+    CreateInstituteCoordinatorModel,
     InstituteCoordinatorModel,
-    JsonPatchDocumentOfPatchInstituteResponsibleModel,
-    InstituteResponsibleResponseModel,
+    JsonPatchDocumentOfPatchInstituteCoordinatorModel,
+    InstituteCoordinatorsResponseModel,
 
     // Operator Departments
     GetOperatorDepartmentsModel,
     CreateOperatorDepartmentModel,
     OperatorDepartmentModel,
-    InstituteDepartmentResponseDto,
+    InstituteDepartmentResponseModel,
     JsonPatchDocumentOfPatchOperatorDepartmentModel,
     OperatorDepartmentsResponseModel,
 
     // Другие типы
-    LkEmployeeDto,
     EquipmentTypesResponseModel,
     EquipmentSchemasResponseModel,
     EquipmentsResponseModel,
-    BookingRequestsResponseModel,
+    BookingRequestsResponseModel, OperatorModel, InstituteCoordinatorEmployeeModel,
 } from '../types/apiTypes.ts';
 
 // ============ Attachments ============
@@ -669,7 +668,7 @@ export function useInstituteCoordinators() {
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
 
-    const getInstituteCoordinators = useCallback(async (model: GetInstituteResponsibleModel): Promise<InstituteResponsibleResponseModel> => {
+    const getInstituteCoordinators = useCallback(async (model: GetInstituteCoordinatorsModel): Promise<InstituteCoordinatorsResponseModel> => {
         setLoading(true);
         setError(null);
         try {
@@ -684,7 +683,7 @@ export function useInstituteCoordinators() {
         }
     }, []);
 
-    const createInstituteCoordinator = useCallback(async (model: CreateInstituteResponsibleModel): Promise<void> => {
+    const createInstituteCoordinator = useCallback(async (model: CreateInstituteCoordinatorModel): Promise<void> => {
         setLoading(true);
         setError(null);
         try {
@@ -698,11 +697,11 @@ export function useInstituteCoordinators() {
         }
     }, []);
 
-    const getInstituteCoordinator = useCallback(async (instituteResponsibleId: number): Promise<InstituteCoordinatorModel> => {
+    const getInstituteCoordinator = useCallback(async (instituteCoordinatorId: number): Promise<InstituteCoordinatorModel> => {
         setLoading(true);
         setError(null);
         try {
-            const response = await axiosApiClient.getInstituteCoordinator(instituteResponsibleId);
+            const response = await axiosApiClient.getInstituteCoordinator(instituteCoordinatorId);
             setLoading(false);
             return response;
         } catch (err: any) {
@@ -714,13 +713,13 @@ export function useInstituteCoordinators() {
     }, []);
 
     const updateInstituteCoordinator = useCallback(async (
-        instituteResponsibleId: number,
-        patchDocument: JsonPatchDocumentOfPatchInstituteResponsibleModel
+        instituteCoordinatorId: number,
+        patchDocument: JsonPatchDocumentOfPatchInstituteCoordinatorModel
     ): Promise<void> => {
         setLoading(true);
         setError(null);
         try {
-            await axiosApiClient.updateInstituteCoordinator(instituteResponsibleId, patchDocument);
+            await axiosApiClient.updateInstituteCoordinator(instituteCoordinatorId, patchDocument);
             setLoading(false);
         } catch (err: any) {
             const errorMessage = err.response?.data?.message || err.message || 'Unknown error';
@@ -730,11 +729,11 @@ export function useInstituteCoordinators() {
         }
     }, []);
 
-    const getResponsibleList = useCallback(async (): Promise<LkEmployeeDto[]> => {
+    const getCoordinatorsList = useCallback(async (): Promise<InstituteCoordinatorEmployeeModel[]> => {
         setLoading(true);
         setError(null);
         try {
-            const response = await axiosApiClient.getResponsibleList();
+            const response = await axiosApiClient.getCoordinatorsList();
             setLoading(false);
             return response;
         } catch (err: any) {
@@ -745,7 +744,7 @@ export function useInstituteCoordinators() {
         }
     }, []);
 
-    const getDepartmentsList = useCallback(async (): Promise<InstituteDepartmentResponseDto[]> => {
+    const getDepartmentsList = useCallback(async (): Promise<InstituteDepartmentResponseModel[]> => {
         setLoading(true);
         setError(null);
         try {
@@ -765,7 +764,7 @@ export function useInstituteCoordinators() {
         createInstituteCoordinator,
         getInstituteCoordinator,
         updateInstituteCoordinator,
-        getResponsibleList,
+        getCoordinatorsList,
         getDepartmentsList,
         loading,
         error,
@@ -839,7 +838,7 @@ export function useOperatorDepartments() {
         }
     }, []);
 
-    const getOperatorsList = useCallback(async (): Promise<LkEmployeeDto[]> => {
+    const getOperatorsList = useCallback(async (): Promise<OperatorModel[]> => {
         setLoading(true);
         setError(null);
         try {

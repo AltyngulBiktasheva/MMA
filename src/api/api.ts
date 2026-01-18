@@ -41,22 +41,24 @@ import {
     RoomScheduleResponseModel,
 
     // Institute Coordinators
-    GetInstituteResponsibleModel,
-    InstituteResponsibleResponseModel,
-    CreateInstituteResponsibleModel,
+    GetInstituteCoordinatorsModel,
+    InstituteCoordinatorsResponseModel,
+    CreateInstituteCoordinatorModel,
     InstituteCoordinatorModel,
-    JsonPatchDocumentOfPatchInstituteResponsibleModel,
+    InstituteCoordinatorEmployeeModel,
+    JsonPatchDocumentOfPatchInstituteCoordinatorModel,
 
     // Operator Departments
     GetOperatorDepartmentsModel,
     OperatorDepartmentsResponseModel,
     CreateOperatorDepartmentModel,
     OperatorDepartmentModel,
-    InstituteDepartmentResponseDto,
+    InstituteDepartmentResponseModel,
     JsonPatchDocumentOfPatchOperatorDepartmentModel,
+    OperatorModel,
 
     // LkEmployeeDto для ответа
-    LkEmployeeDto,
+    // LkEmployeeDto,
 } from '../types/apiTypes.ts';
 
 // const API_BASE_URL = 'http://localhost:5049/webapi';
@@ -363,8 +365,8 @@ class AxiosApiClient {
 
     // ============ Institute Coordinators ============
 
-    async getInstituteCoordinators(model: GetInstituteResponsibleModel): Promise<InstituteResponsibleResponseModel> {
-        const response = await this.axiosInstance.get<InstituteResponsibleResponseModel>('/institute-coordinator', {
+    async getInstituteCoordinators(model: GetInstituteCoordinatorsModel): Promise<InstituteCoordinatorsResponseModel> {
+        const response = await this.axiosInstance.get<InstituteCoordinatorsResponseModel>('/institute-coordinator', {
             params: model,
             paramsSerializer: {
                 serialize: (params) => {
@@ -378,7 +380,7 @@ class AxiosApiClient {
         return response.data;
     }
 
-    async createInstituteCoordinator(model: CreateInstituteResponsibleModel): Promise<void> {
+    async createInstituteCoordinator(model: CreateInstituteCoordinatorModel): Promise<void> {
         await this.axiosInstance.post('/institute-coordinator', model);
     }
 
@@ -391,7 +393,7 @@ class AxiosApiClient {
 
     async updateInstituteCoordinator(
         instituteCoordinatorId: number,
-        patchDocument: JsonPatchDocumentOfPatchInstituteResponsibleModel
+        patchDocument: JsonPatchDocumentOfPatchInstituteCoordinatorModel
     ): Promise<void> {
         await this.axiosInstance.patch(`/institute-coordinator/${instituteCoordinatorId}`, patchDocument, {
             headers: {
@@ -400,13 +402,13 @@ class AxiosApiClient {
         });
     }
 
-    async getResponsibleList(): Promise<LkEmployeeDto[]> {
-        const response = await this.axiosInstance.get<LkEmployeeDto[]>('/institute-coordinator/coordinators');
+    async getCoordinatorsList(): Promise<InstituteCoordinatorEmployeeModel[]> {
+        const response = await this.axiosInstance.get<InstituteCoordinatorEmployeeModel[]>('/institute-coordinator/coordinators');
         return response.data;
     }
 
-    async getDepartmentsList(): Promise<InstituteDepartmentResponseDto[]> {
-        const response = await this.axiosInstance.get<InstituteDepartmentResponseDto[]>('/institute-coordinator/departments');
+    async getDepartmentsList(): Promise<InstituteDepartmentResponseModel[]> {
+        const response = await this.axiosInstance.get<InstituteDepartmentResponseModel[]>('/institute-coordinator/departments');
         return response.data;
     }
 
@@ -447,8 +449,8 @@ class AxiosApiClient {
         });
     }
 
-    async getOperatorsList(): Promise<LkEmployeeDto[]> {
-        const response = await this.axiosInstance.get<LkEmployeeDto[]>('/operator-departments/operators');
+    async getOperatorsList(): Promise<OperatorModel[]> {
+        const response = await this.axiosInstance.get<OperatorModel[]>('/operator-departments/operators');
         return response.data;
     }
 }
