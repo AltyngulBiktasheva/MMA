@@ -134,7 +134,7 @@ class AxiosApiClient {
             params: model,
             paramsSerializer: {
                 serialize: (params) => {
-                    if (params.model) {
+                    if (params) {
                         return `page=${params.page}&pageSize=${params.pageSize}&filter=${encodeURIComponent(JSON.stringify(params.filter))}`;
                     }
                     return '';
@@ -183,7 +183,7 @@ class AxiosApiClient {
             params: model,
             paramsSerializer: {
                 serialize: (params) => {
-                    if (params.model) {
+                    if (params) {
                         return `page=${params.page}&pageSize=${params.pageSize}&filter=${encodeURIComponent(JSON.stringify(params.filter))}`;
                     }
                     return '';
@@ -227,7 +227,7 @@ class AxiosApiClient {
             params: model,
             paramsSerializer: {
                 serialize: (params) => {
-                    if (params.model) {
+                    if (params) {
                         return `page=${params.page}&pageSize=${params.pageSize}&filter=${encodeURIComponent(JSON.stringify(params.filter))}`;
                     }
                     return '';
@@ -271,7 +271,7 @@ class AxiosApiClient {
             params: model,
             paramsSerializer: {
                 serialize: (params) => {
-                    if (params.model) {
+                    if (params) {
                         return `page=${params.page}&pageSize=${params.pageSize}&filter=${encodeURIComponent(JSON.stringify(params.filter))}`;
                     }
                     return '';
@@ -370,7 +370,7 @@ class AxiosApiClient {
             params: model,
             paramsSerializer: {
                 serialize: (params) => {
-                    if (params.model) {
+                    if (params) {
                         return `page=${params.page}&pageSize=${params.pageSize}&filter=${encodeURIComponent(JSON.stringify(params.filter))}`;
                     }
                     return '';
