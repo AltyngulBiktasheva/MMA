@@ -1,4 +1,4 @@
-import {FC} from "react";
+import {FC, useEffect} from "react";
 import {Table} from "../../../components/Table/Table";
 import {ADMINISTRATION_OPERATOR_DEPARTMENT_FILTER_HEADERS} from "../../../constants/tableHeaders/tableHeaders.ts";
 import {TableHeader} from "../../../components/Table/TableHeader/TableHeader";
@@ -6,7 +6,7 @@ import {TableRow} from "../../../components/Table/TableRow/TableRow";
 import {TableColumn} from "../../../components/Table/TableColumn/TableColumn";
 import {OperatorDepartmentModel, OperatorModel} from '../../../types/apiTypes.ts';
 import {Nullable} from "../../../types/types.ts";
-import {retry} from "@reduxjs/toolkit/query";
+import {useRooms} from "../../../store/hooks.ts";
 
 type AdministrationOperatorDepartmentTableProps = {
     operatorDepartments: Nullable<OperatorDepartmentModel[]>;
@@ -21,15 +21,26 @@ const headers = ADMINISTRATION_OPERATOR_DEPARTMENT_FILTER_HEADERS.map((header) =
 )
 
 export const AdministrationOperatorDepartmentTable: FC<AdministrationOperatorDepartmentTableProps> = ({operatorDepartments, operators}) => {
-    const getOperatorRooms = (operatorDepartment: OperatorDepartmentModel) => {
-        console.log(operatorDepartment);
-        return operatorDepartment.rooms.map((room) => {
-            const scheduleAddress = room.scheduleAddress;
-            const address = scheduleAddress ? scheduleAddress.address : '';
-            const roomNumber = scheduleAddress ? scheduleAddress.roomNumber : '';
+    const {fetchRooms, roomsList} = useRooms();
 
-            return `${address}, ${roomNumber}`
-        }).join('\n');
+    useEffect(() => {
+        fetchRooms({
+            page: 1,
+            pageSize: 100,
+            filter: null
+        });
+    }, []);
+
+    const getOperatorRooms = (operatorDepartment: OperatorDepartmentModel) => {
+        const roomsIds = operatorDepartment.rooms.map((room) => room.roomId);
+
+        const filteredRooms = roomsList.data?.filter((room) => roomsIds.includes(room.id));
+
+        if (!filteredRooms || filteredRooms.length === 0) {
+            return '';
+        }
+
+        return filteredRooms.map((room) => room.name).join('\n');
     };
 
     const getOperatorsEmails = (operatorsObject: Record<string, string>) => {

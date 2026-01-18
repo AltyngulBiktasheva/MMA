@@ -285,7 +285,7 @@ export interface RoomFixStatusModel {
 }
 
 export interface RoomModel {
-    id: number | string;
+    id: number;
     name: string;
     description: string | null;
     scheduleAddress: ScheduleAddressModel | null;
@@ -400,7 +400,7 @@ export interface CreateInstituteCoordinatorModel {
 
 // Operator Departments
 export interface OperatorDepartmentRoomInfoModel {
-    roomId: number | string;
+    roomId: number;
     scheduleAddress: ScheduleAddressModel;
 }
 
