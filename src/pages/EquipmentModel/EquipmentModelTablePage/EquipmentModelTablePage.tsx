@@ -1,16 +1,12 @@
 import {FC, useEffect, useState} from "react";
 import {ActionBar} from "../../../components/ActionBar/ActionBar";
 import {PaginationBar} from "../../../components/PaginationBar/PaginationBar";
-import {CurrentPage, Nullable} from "../../../types/types";
+import {CurrentPage} from "../../../types/types";
 import {EquipmentModelTable} from "./EquipmentModelTable";
 import {
     EquipmentModelFilterForm
 } from "../../../pageComponents/EquipmentModel/EquipmentModelFilterForm/EquipmentModelFilterForm.tsx";
-import {useEquipmentSchemas} from '../../../hooks/hooks.ts';
-import {
-    EquipmentSchemasFilterModel,
-    EquipmentSchemasResponseModel,
-} from '../../../types/apiTypes.ts';
+import {useEquipmentSchemas} from '../../../store/hooks.ts';
 
 interface EquipmentModelTablePageProps {
     setCurrentPage: (page: CurrentPage) => void;
@@ -21,10 +17,6 @@ export const EquipmentModelTablePage: FC<EquipmentModelTablePageProps> = ({setCu
 
     const [currentPage, setCurrentPageNumber] = useState(1);
     const [currentBatchSize, setCurrentBatchSize] = useState(20);
-    const [currentFilter, setCurrentFilter] = useState<Nullable<EquipmentSchemasFilterModel>>(null);
-    const [equipmentSchemas, setEquipmentSchemas] = useState<Nullable<EquipmentSchemasResponseModel>>(null);
-
-    const [pageCount, setPageCount] = useState(1);
 
     const handleFilterShow = () => {
         setIsFilterShown((prevState) => !prevState);
@@ -35,27 +27,19 @@ export const EquipmentModelTablePage: FC<EquipmentModelTablePageProps> = ({setCu
     }
 
     const {
-        getEquipmentSchemas,
+        filters,
+        setEquipmentSchemasFilters,
+        equipmentSchemasList,
+        fetchEquipmentSchemas,
     } = useEquipmentSchemas();
 
     useEffect(() => {
-        const fetchEquipmentSchemas = async () => {
-            const equipmentSchemas = await getEquipmentSchemas({
-                page: currentPage,
-                pageSize: currentBatchSize,
-                filter: currentFilter,
-            });
-
-            if (equipmentSchemas.equipmentSchemas.length > 0) {
-                setPageCount(Math.ceil(+equipmentSchemas.totalCount / currentBatchSize));
-                setEquipmentSchemas(equipmentSchemas);
-            }
-        };
-
-        fetchEquipmentSchemas();
-
-        return () => {};
-    }, [currentPage, currentBatchSize, currentFilter, getEquipmentSchemas]);
+        fetchEquipmentSchemas({
+            page: currentPage,
+            pageSize: currentBatchSize,
+            filter: filters,
+        })
+    }, [currentPage, currentBatchSize, filters]);
 
     return (
         <div className={'audienceRegistryWrap'}>
@@ -64,15 +48,15 @@ export const EquipmentModelTablePage: FC<EquipmentModelTablePageProps> = ({setCu
                 onExportClick={() => {}}
                 onFilterClick={handleFilterShow}
                 isShowFilterForm={isFilterShown}
-                filterForm={<EquipmentModelFilterForm setFilters={setCurrentFilter}/>}
+                filterForm={<EquipmentModelFilterForm setFilters={setEquipmentSchemasFilters}/>}
             />
-            <EquipmentModelTable equipmentSchemas={equipmentSchemas}/>
+            <EquipmentModelTable equipmentSchemas={equipmentSchemasList.data}/>
             <PaginationBar
                 currentPage={currentPage}
                 setCurrentPage={setCurrentPageNumber}
                 currentBatchSize={currentBatchSize}
                 setCurrentBatchSize={setCurrentBatchSize}
-                totalCount={pageCount}
+                totalCount={equipmentSchemasList.pagination.totalPages}
             />
         </div>
     )

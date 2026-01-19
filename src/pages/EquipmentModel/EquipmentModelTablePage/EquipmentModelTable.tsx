@@ -4,10 +4,11 @@ import {Table} from "../../../components/Table/Table";
 import {TableColumn} from "../../../components/Table/TableColumn/TableColumn";
 import {TableHeader} from "../../../components/Table/TableHeader/TableHeader";
 import {EQUIPMENT_MODEL_TABLE_HEADERS} from "../../../constants/tableHeaders/tableHeaders.ts";
-import {EquipmentSchemasResponseModel} from '../../../types/apiTypes.ts';
+import {EquipmentSchemaModel} from '../../../types/apiTypes.ts';
+import {Nullable} from "../../../types/types.ts";
 
 type EquipmentTypeTableProps = {
-    equipmentSchemas: EquipmentSchemasResponseModel | null;
+    equipmentSchemas: Nullable<EquipmentSchemaModel[]>;
 }
 
 const headers = EQUIPMENT_MODEL_TABLE_HEADERS.map((header) =>
@@ -21,7 +22,7 @@ export const EquipmentModelTable: FC<EquipmentTypeTableProps> = ({ equipmentSche
     return (
         <Table headers={headers}>
             {
-                equipmentSchemas?.equipmentSchemas.map((equipmentSchema, index) => (
+                equipmentSchemas?.map((equipmentSchema, index) => (
                     <TableRow>
                         <TableColumn className={'num'} content={index + 1} sticky/>
                         <TableColumn content={equipmentSchema.name}/>

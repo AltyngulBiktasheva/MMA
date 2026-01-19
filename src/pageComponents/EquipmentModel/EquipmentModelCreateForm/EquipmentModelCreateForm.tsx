@@ -2,7 +2,7 @@ import {FC, useEffect, useState} from "react";
 import {Form} from "../../../components/Form/Form.tsx";
 import {FormField} from "../../../components/Form/FormField/FormField.tsx";
 import {Select, InputText} from "urfu-ui-kit-react";
-import {useEquipmentSchemas, useEquipmentTypes} from '../../../hooks/hooks.ts';
+import {useEquipmentSchemas, useEquipmentTypes} from '../../../store/hooks.ts';
 import {EquipmentTypeModel} from '../../../types/apiTypes.ts';
 import {CurrentPage, Nullable, SelectValue} from '../../../types/types.ts';
 
@@ -17,14 +17,15 @@ interface EquipmentModelCreateFormProps {
 }
 
 export const EquipmentModelCreateForm: FC<EquipmentModelCreateFormProps> = ({setCurrentPage}) => {
-    const [equipmentTypes, setEquipmentTypes] = useState<EquipmentTypeModel[] | null>([]);
+    const [equipmentTypes, setEquipmentTypes] = useState<Nullable<EquipmentTypeModel[]>>([]);
     const [equipmentType, setEquipmentType] = useState<Nullable<EquipmentTypeModel>>(null);
     const [equipmentTypeParamsValues, setEquipmentTypeParamsValues] = useState<EquipmentTypeParam[]>([])
     const [currentEquipmentTypeOption, setCurrentEquipmentTypeOption] = useState<SelectValue>({ value: 0, label: 'Не выбрано' })
     const [name, setName] = useState<string>('');
 
     const {
-        getEquipmentTypes,
+        equipmentTypesList,
+        fetchEquipmentTypes,
     } = useEquipmentTypes();
 
     const {
@@ -32,29 +33,26 @@ export const EquipmentModelCreateForm: FC<EquipmentModelCreateFormProps> = ({set
     } = useEquipmentSchemas();
 
     useEffect(() => {
-        const fetchEquipmentTypes = async () => {
-            const equipmentTypes = await getEquipmentTypes({
-                page: 1,
-                pageSize: 100,
-                filter: null
-            });
-
-            setEquipmentTypes(equipmentTypes.equipmentTypes);
-            console.log(equipmentTypes)
-        };
-
-        fetchEquipmentTypes();
-
-        return () => {};
-    }, [getEquipmentTypes]);
+        fetchEquipmentTypes({
+            page: 1,
+            pageSize: 100,
+            filter: null,
+        });
+    }, []);
 
     useEffect(() => {
-        console.log(equipmentTypes);
-    }, [equipmentTypes]);
+        if (!equipmentTypesList.data) {
+            setEquipmentTypes([]);
+        } else {
+            setEquipmentTypes(equipmentTypesList.data);
+        }
+    }, [equipmentTypesList]);
 
     const handleSaveButtonClick = async () => {
-        // Валидация
-        if (!equipmentType) return;
+        if (!equipmentType) {
+            alert('Выберите тип модели оборудования');
+            return;
+        }
 
         const parameterValues = equipmentTypeParamsValues.reduce((acc, item) => {
             acc[item.paramName] = item.paramValue;
@@ -66,6 +64,8 @@ export const EquipmentModelCreateForm: FC<EquipmentModelCreateFormProps> = ({set
             equipmentTypeId: equipmentType.id,
             parameterValues: parameterValues,
         });
+
+        setCurrentPage('tablePage');
     }
 
     const handleEquipmentTypeChange = (newValue: SelectValue) => {

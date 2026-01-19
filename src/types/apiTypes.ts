@@ -73,7 +73,6 @@ export interface BookingRequestModel {
     roomEventCoordinator: IRoomEventCoordinatorModel;
     createdAt: string; // format: date-time
     eventName: string;
-    roomIds: (number | string)[];
     bookingSchedule: BookingTimeModel[];
     status: BookingStatus;
     moderatorComment: string | null;

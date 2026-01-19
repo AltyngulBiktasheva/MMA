@@ -2,46 +2,31 @@ import {FC, useEffect, useState} from "react";
 import {ActionBar} from "../../components/ActionBar/ActionBar.tsx";
 import {PaginationBar} from "../../components/PaginationBar/PaginationBar.tsx";
 import {ApplicationsModerationTable} from "./ApplicationsModerationTable.tsx";
-import {BookingRequestsFilterModel, BookingRequestsResponseModel} from "../../types/apiTypes.ts";
-import {useBookingRequests} from "../../hooks/hooks.ts";
+import {useBookingRequests} from "../../store/hooks.ts";
 import {
     BookingRequestsFilterForm
 } from "../../pageComponents/BookingRequests/BookingRequestsFilterForm/BookingRequestsFilterForm.tsx";
-import {Nullable} from "../../types/types.ts";
 
 export const ApplicationsModeration: FC = () => {
     const [isFilterShown, setIsFilterShown] = useState(false);
-    const [filters, setFilters] = useState<Nullable<BookingRequestsFilterModel>>(null);
 
     const [currentPage, setCurrentPageNumber] = useState(1);
     const [currentBatchSize, setCurrentBatchSize] = useState(20);
-    const [pageCount, setPageCount] = useState(1);
-
-    const [bookingRequests, setBookingRequests] = useState<BookingRequestsResponseModel | null>(null);
 
     const {
-        getBookingRequests,
+        filters,
+        setBookingFilters,
+        bookingRequestsList,
+        fetchBookingRequests,
     } = useBookingRequests();
 
     useEffect(() => {
-        const fetchBookingRequests = async () => {
-            const bookingRequests = await getBookingRequests({
-                page: currentPage,
-                pageSize: currentBatchSize,
-                filter: filters,
-            });
-
-            if (bookingRequests.bookingRequests.length > 0) {
-                setPageCount(Math.ceil(+bookingRequests.totalCount / currentBatchSize));
-
-                setBookingRequests(bookingRequests);
-            }
-        };
-
-        fetchBookingRequests();
-
-        return () => {};
-    }, [currentPage, currentBatchSize, getBookingRequests, filters]);
+        fetchBookingRequests({
+            page: bookingRequestsList.pagination.page,
+            pageSize: bookingRequestsList.pagination.pageSize,
+            filter: filters
+        })
+    }, [filters]);
 
     const handleFilterClick = () => setIsFilterShown((prevState) => !prevState);
 
@@ -52,15 +37,15 @@ export const ApplicationsModeration: FC = () => {
                 onFilterClick={handleFilterClick}
                 moderatorInstructionEnabled
                 isShowFilterForm={isFilterShown}
-                filterForm={<BookingRequestsFilterForm setFilters={setFilters}/>}
+                filterForm={<BookingRequestsFilterForm setFilters={setBookingFilters}/>}
             />
-            <ApplicationsModerationTable bookingRequests={bookingRequests}/>
+            <ApplicationsModerationTable bookingRequests={bookingRequestsList.data}/>
             <PaginationBar
                 currentPage={currentPage}
                 setCurrentPage={setCurrentPageNumber}
                 currentBatchSize={currentBatchSize}
                 setCurrentBatchSize={setCurrentBatchSize}
-                totalCount={pageCount}
+                totalCount={bookingRequestsList.pagination.totalPages}
             />
         </div>
     )

@@ -4,9 +4,9 @@ import {TableRow} from "../../components/Table/TableRow/TableRow.tsx";
 import {TableColumn} from "../../components/Table/TableColumn/TableColumn.tsx";
 import {APPLICATIONS_MODERATION_TABLE_HEADERS} from "../../constants/tableHeaders/tableHeaders.ts";
 import {TableHeader} from "../../components/Table/TableHeader/TableHeader.tsx";
-import {BookingRequestsResponseModel} from "../../types/apiTypes.ts";
+import {BookingRequestModel, } from "../../types/apiTypes.ts";
 import {Nullable} from "../../types/types.ts";
-import {useRooms} from "../../hooks/hooks.ts";
+import {useRooms} from "../../store/hooks.ts";
 import {getStatus} from "./getStatus.tsx";
 
 const tableHeaders = APPLICATIONS_MODERATION_TABLE_HEADERS.map((header) => (
@@ -17,87 +17,79 @@ const tableHeaders = APPLICATIONS_MODERATION_TABLE_HEADERS.map((header) => (
 ));
 
 interface Props {
-    bookingRequests: Nullable<BookingRequestsResponseModel>;
+    bookingRequests: Nullable<BookingRequestModel[]>;
 }
 
 interface RoomMapping {
-    [roomId: number]: string; // roomId -> название аудитории
+    [roomId: string]: string; // roomId -> название аудитории
 }
 
 export const ApplicationsModerationTable: FC<Props> = ({bookingRequests}) => {
-    const {getRoom} = useRooms();
-    const [roomMappings, setRoomMappings] = useState<RoomMapping>({});
-    const [loadingRooms, setLoadingRooms] = useState<boolean>(false);
+    const {roomsList, fetchRooms, fetchRoom, currentRoom} = useRooms();
+    const [roomMappings, setRoomMappings] = useState<Nullable<RoomMapping>>(null);
+    const [roomIds, setRoomIds] = useState<string[]>([]);
 
-    // Функция для загрузки комнат
-    const fetchRooms = async (roomIds: number[]) => {
-        if (roomIds.length === 0) return;
+    useEffect(() => {
+        fetchRooms({
+            page: 1,
+            pageSize: 100,
+            filter: null
+        });
+    }, []);
 
-        setLoadingRooms(true);
-        const mappings: RoomMapping = {};
-
+    useEffect(() => {
         try {
-            // Загружаем комнаты параллельно
-            const roomPromises = roomIds.map(async (roomId) => {
-                // Проверяем, есть ли уже в кэше
-                if (roomMappings[roomId]) return;
-
-                try {
-                    const room = await getRoom(roomId);
-                    if (room && room.name) {
-                        mappings[roomId] = room.name;
-                    }
-                } catch (error) {
-                    console.error(`Failed to load room ${roomId}:`, error);
-                    mappings[roomId] = `Аудитория ${roomId}`;
-                }
-            });
-
-            await Promise.all(roomPromises);
-
-            // Обновляем маппинг
-            setRoomMappings(prev => ({...prev, ...mappings}));
+            for (let id of roomIds) {
+                if (roomMappings && roomMappings[id] && roomMappings[id] !== 'Аудитория не найдена') return;
+                fetchRoomById(id);
+            }
         } catch (error) {
             console.error('Error loading rooms:', error);
-        } finally {
-            setLoadingRooms(false);
         }
+    }, [roomsList, roomIds]);
+
+    useEffect(() => {
+        if (!currentRoom.data) return;
+
+        setRoomMappings((prevState) => ({...prevState, [currentRoom.data.id]: currentRoom.data!.name}));
+    }, [currentRoom]);
+
+    const fetchRoomById = async (roomId: string) => {
+        await fetchRoom(roomId);
     };
 
-    // Функция для преобразования ID комнат в названия
-    const mapRoomIdsToNames = (roomIds: number[]): string[] => {
+    const mapRoomIdsToNames = (roomIds: string[]): string[] => {
         if (!roomIds || roomIds.length === 0) return [];
 
+        if (!roomMappings) return [];
+
         return roomIds.map(roomId => {
-            return roomMappings[roomId] || `Аудитория ${roomId}`;
+            return roomMappings[roomId] || `Аудитория с ID ${roomId}`;
         });
     };
 
-    // При изменении bookingRequests загружаем комнаты
     useEffect(() => {
-        if (!bookingRequests?.bookingRequests) return;
+        if (!bookingRequests) return;
 
-        // Собираем все уникальные roomIds из всех запросов
-        const allRoomIds = bookingRequests.bookingRequests.flatMap(request =>
-            request.roomIds || []
-        ).filter((roomId, index, array) =>
-            array.indexOf(roomId) === index // Убираем дубликаты
-        ) as number[];
+        let allRoomIds : string[] = [];
 
-        if (allRoomIds.length > 0) {
-            fetchRooms(allRoomIds);
+        for (let request of bookingRequests) {
+            const newIds = request.bookingSchedule.map((e) => e.roomId);
+            allRoomIds = [...allRoomIds, ...newIds];
         }
+
+        setRoomIds(allRoomIds);
     }, [bookingRequests]);
 
-    // Если загрузка, показываем загрузку
-    if (loadingRooms && bookingRequests?.bookingRequests) {
+    if (roomsList.loading && bookingRequests) {
         return <div>Загрузка аудиторий...</div>;
     }
 
     return (
         <Table headers={tableHeaders}>
-            {bookingRequests?.bookingRequests.map((request, index) => {
-                const roomNames = mapRoomIdsToNames(request.roomIds as number[]);
+            {bookingRequests && bookingRequests.map((request, index) => {
+                const ids = request.bookingSchedule.map((e) => e.roomId);
+                const roomNames = mapRoomIdsToNames(ids);
                 const date = request.bookingSchedule.map((d) =>
                     `${d.frequency === 'Weekly' ? 'Еженедельно' : d.frequency === 'Everyday' ? 'Ежедневно' : ''}
                      ${d.frequency !== 'Undefined' ? ' начиная от ' : ''}
@@ -105,7 +97,7 @@ export const ApplicationsModerationTable: FC<Props> = ({bookingRequests}) => {
                      ${d.frequency !== 'Undefined' ? ' до ' + d.bookingFinishDate : ''}`
                 )
                 return (
-                    <TableRow key={request.id || index}>
+                    <TableRow key={request.id}>
                         <TableColumn content={index + 1} className={'num'} sticky/>
                         <TableColumn content={request.eventName} className={'minWidth250'} sticky/>
                         <TableColumn content={roomNames} className={'width250'}/>

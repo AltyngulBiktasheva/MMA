@@ -9,7 +9,7 @@ import {
     EQUIPMENT_TYPE_FILTER_TABLE_HEADERS
 } from "../../constants/tableHeaders/tableHeaders.ts";
 import {TableHeader} from "../../components/Table/TableHeader/TableHeader";
-import {useEquipmentTypes} from '../../hooks/hooks.ts';
+import {useEquipmentTypes} from '../../store/hooks.ts';
 import {EquipmentParameterDescriptorModel} from '../../types/apiTypes.ts';
 import {CurrentPage} from "../../types/types.ts";
 
@@ -45,6 +45,8 @@ export const EquipmentTypeCreateForm: FC<EquipmentTypeCreateFormProps> = ({setCu
                 return { name: op.name, required: op.isRequired }
             }),
         });
+
+        setCurrentPage('tablePage');
     }
 
     const tableRows = parameters.map((op, index) =>

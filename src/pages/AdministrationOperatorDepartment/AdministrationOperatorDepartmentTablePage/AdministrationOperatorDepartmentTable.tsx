@@ -40,7 +40,7 @@ export const AdministrationOperatorDepartmentTable: FC<AdministrationOperatorDep
             return '';
         }
 
-        return filteredRooms.map((room) => room.name).join('\n');
+        return filteredRooms.map((room) => room.name);
     };
 
     const getOperatorsEmails = (operatorsObject: Record<string, string>) => {
@@ -50,7 +50,7 @@ export const AdministrationOperatorDepartmentTable: FC<AdministrationOperatorDep
 
         const foundOperators = operators.filter((operator) => ids.includes(operator.userId));
 
-        return foundOperators.map((operator) => operator.email).join('\n');
+        return foundOperators.map((operator) => operator.email);
     }
 
     return (
