@@ -11,9 +11,18 @@ interface BookingRequestsCreateFormProps {
 }
 
 const BookingRequestsCreateFormContent: FC<{ step: number }> = ({ step }) => {
+    const getStepHeader = () => {
+        switch (step) {
+            case 1: return `Шаг ${step}. Форма заявки`;
+            case 2: return `Шаг ${step}. Мероприятия`;
+            case 3: return `Шаг ${step}. Аудитории`;
+            default: return `Шаг ${step}. Вас здесь быть не должно`;
+        }
+    };
+
     return (
         <div style={{ display: 'flex', flexDirection: 'row', justifyContent: 'space-between' }}>
-            <h4 className={'clr-blue-main'}>Шаг {step}. Форма заявки</h4>
+            <h4 className={'clr-blue-main'}>{getStepHeader()}</h4>
             <h4 className={'clr-blue-60'}>Пройдено шагов {step}/{3}</h4>
         </div>
     );
