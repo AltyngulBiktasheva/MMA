@@ -387,7 +387,7 @@ export const BOOKING_REQUEST_CREATE_TABLE_HEADERS: TableHeaderType[] = [
 export const BOOKING_REQUEST_CREATE_MODAL_TABLE_HEADERS: TableHeaderType[] = [
     {
         headerName: '№',
-        sticky: true,
+        sticky: false,
         className: 'num',
     },
     {

@@ -29,7 +29,7 @@ export type RoomNetTypeModel = 'Unspecified' | 'None' | 'Wired' | 'Wireless' | '
 export type RoomStatusModel = 'Unspecified' | 'Ready' | 'PartiallyReady' | 'Malfunction';
 export type RoomTypeModel = 'Unspecified' | 'Multimedia' | 'Computer' | 'Special' | 'Mixed';
 
-export type RoomEventCoordinatorType = 'Scientific' | 'Student' | 'Other';
+export type RoomEventCoordinatorType = 'ScientificRoomEventCoordinatorModel' | 'StudentRoomEventCoordinatorModel' | 'OtherRoomEventCoordinatorModel';
 
 export type OperationType = number;
 
@@ -51,7 +51,7 @@ export interface BookingCreatorModel {
 }
 
 export interface IRoomEventCoordinatorModel {
-    eventCoordinatorType: RoomEventCoordinatorType;
+    $type: RoomEventCoordinatorType;
 }
 
 export interface BookingTimeModel {

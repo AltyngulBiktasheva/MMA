@@ -3,12 +3,13 @@ import './Table.css';
 
 interface TableProps {
     headers: ReactNode[];
+    className?: string;
     children: ReactNode;
 }
 
-export const Table: FC<TableProps> = ({headers, children}) => {
+export const Table: FC<TableProps> = ({headers, children, className}) => {
     return (
-        <div className="u-table">
+        <div className={`u-table ${className}`}>
             <table className="table">
                 <thead>
                     <tr>{headers}</tr>

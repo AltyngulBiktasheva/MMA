@@ -1,31 +1,28 @@
 import {FC, useState} from "react";
-import {Form} from "../../../components/Form/Form.tsx";
-import {FirstStep} from "./FirstStep.tsx";
-import {SecondStep} from "./SecondStep.tsx";
-import {ThirdStep} from "./ThirdStep.tsx";
-import {CurrentPage} from "../../../types/types.ts";
+import { Form } from "../../../components/Form/Form.tsx";
+import { FirstStep } from "./FirstStep.tsx";
+import { SecondStep } from "./SecondStep.tsx";
+import { ThirdStep } from "./ThirdStep.tsx";
+import { CurrentPage } from "../../../types/types.ts";
+import {useBookingRequestForm} from "../../../contexts/BookingRequestsFormContext.tsx";
 
 interface BookingRequestsCreateFormProps {
     setCurrentPage: (page: CurrentPage) => void;
 }
 
-export const BookingRequestsCreateForm: FC<BookingRequestsCreateFormProps> = ({setCurrentPage}) => {
+const BookingRequestsCreateFormContent: FC<{ step: number }> = ({ step }) => {
+    return (
+        <div style={{ display: 'flex', flexDirection: 'row', justifyContent: 'space-between' }}>
+            <h4 className={'clr-blue-main'}>Шаг {step}. Форма заявки</h4>
+            <h4 className={'clr-blue-60'}>Пройдено шагов {step}/{3}</h4>
+        </div>
+    );
+};
+
+export const BookingRequestsCreateForm: FC<BookingRequestsCreateFormProps> = ({ setCurrentPage }) => {
+    const {onSaveClick} = useBookingRequestForm();
     const [step, setStep] = useState<number>(1);
     const lastStep = 3;
-
-    const getCurrentStepForm = () => {
-        switch (step) {
-            case 1: {
-                return <FirstStep></FirstStep>;
-            }
-            case 2: {
-                return <SecondStep></SecondStep>;
-            }
-            case 3: {
-                return <ThirdStep></ThirdStep>;
-            }
-        }
-    };
 
     return (
         <Form
@@ -35,13 +32,12 @@ export const BookingRequestsCreateForm: FC<BookingRequestsCreateFormProps> = ({s
             setStep={setStep}
             lastStep={lastStep}
             setCurrentPage={setCurrentPage}
+            onSave={onSaveClick}
         >
-            <div style={{display: 'flex', flexDirection: 'row', justifyContent: 'space-between'}}>
-                <h4 className={'clr-blue-main'}>Шаг {step}. Форма заявки</h4>
-                <h4 className={'clr-blue-60'}>Пройдено шагов {step}/{lastStep}</h4>
-            </div>
-
-            {getCurrentStepForm()}
+            <BookingRequestsCreateFormContent step={step} />
+            {step === 1 && <FirstStep />}
+            {step === 2 && <SecondStep />}
+            {step === 3 && <ThirdStep />}
         </Form>
     );
 };

@@ -10,6 +10,7 @@ interface TableColumnProps {
 }
 
 export const TableColumn: FC<TableColumnProps> = ({content, sticky, className, onClick, children}) => {
+    const maxSymbols = 150;
     const [revealed, setRevealed] = useState(false);
     const handleOpenMore = () => {
         setRevealed(!revealed)
@@ -25,10 +26,10 @@ export const TableColumn: FC<TableColumnProps> = ({content, sticky, className, o
             resultContent = `${content}`
         }
 
-        if (resultContent.length >= 80) {
+        if (resultContent.length >= maxSymbols) {
             return (
                 <>
-                    {revealed ? resultContent : `${resultContent.slice(0, 80)}...`}
+                    {revealed ? resultContent : `${resultContent.slice(0, maxSymbols)}...`}
                     <span className={'clr-blue-main pointer'} onClick={handleOpenMore}>{revealed ? ' Cкрыть' : ' Раскрыть'}</span>
                 </>
             )

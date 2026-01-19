@@ -1,12 +1,13 @@
 import { TableHeader } from "../../../components/Table/TableHeader/TableHeader.tsx";
 import {BOOKING_REQUESTS_TABLE_HEADERS} from "../../../constants/tableHeaders/tableHeaders.ts";
-import {FC} from "react";
+import {FC, useEffect, useState} from "react";
 import {Table} from "../../../components/Table/Table.tsx";
 import { TableRow } from "../../../components/Table/TableRow/TableRow.tsx";
 import {TableColumn} from "../../../components/Table/TableColumn/TableColumn.tsx";
-import {BookingRequestModel, BookingStatus} from '../../../types/apiTypes.ts';
+import {BookingRequestModel, BookingStatus, RoomModel} from '../../../types/apiTypes.ts';
 import {Nullable} from "../../../types/types.ts";
 import {formatCreatedAt, formatDate} from "../../../pageComponents/BookingRequests/utils.ts";
+import {useRooms} from "../../../store/hooks.ts";
 
 type BookingRequestsTableProps = {
     bookingRequest: Nullable<BookingRequestModel[]>;
@@ -20,6 +21,25 @@ const headers = BOOKING_REQUESTS_TABLE_HEADERS.map((header) => (
 ));
 
 export const BookingRequestsTable: FC<BookingRequestsTableProps> = ({bookingRequest}) => {
+    const {roomsList, fetchRooms} = useRooms();
+    const [rooms, setRooms] = useState<RoomModel[]>([]);
+
+    useEffect(() => {
+        if (!roomsList.data) {
+            setRooms([]);
+        } else {
+            setRooms(roomsList.data);
+        }
+    }, [roomsList]);
+
+    useEffect(() => {
+        fetchRooms({
+            page: 1,
+            pageSize: 100,
+            filter: null,
+        });
+    }, []);
+
     const convertStatus = (title: BookingStatus) => {
         switch (title) {
             case 'New':
@@ -45,6 +65,18 @@ export const BookingRequestsTable: FC<BookingRequestsTableProps> = ({bookingRequ
         }
     }
 
+    const getRoomName = (roomId: string) => {
+        console.log(roomId);
+        console.log(rooms);
+        if (rooms.length === 0) return 'Не удалось получить аудитории';
+
+        const roomName = rooms.find((room) => room.id === +roomId);
+
+        if (!roomName) return 'Аудитория не найдена';
+
+        return roomName.name;
+    }
+
     return (
         <Table headers={headers}>
             {
@@ -53,7 +85,7 @@ export const BookingRequestsTable: FC<BookingRequestsTableProps> = ({bookingRequ
                         <TableRow>
                             <TableColumn className={'num'} content={index + 1} sticky/>
                             <TableColumn className={'minWidth250'} content={request.eventName} sticky/>
-                            <TableColumn className={'width250'} content={request.bookingSchedule.map((s) => s.roomId).join('\n')}/>
+                            <TableColumn className={'width250'} content={request.bookingSchedule.map((s) => getRoomName(s.roomId)).join('\n')}/>
                             <TableColumn className={'width150'} content={formatCreatedAt(request.createdAt)}/>
                             <TableColumn className={'width150'} content={request.bookingSchedule.map((s) => `${formatDate(s.date)} с ${s.timeFrom.slice(0, 5)} по ${s.timeTo.slice(0, 5)}${s.frequency === 'Everyday' ? ` ежедневно до ${formatDate(s.bookingFinishDate!)}` : s.frequency === 'Weekly' ? ` еженедельно до ${formatDate(s.bookingFinishDate!)}` : ''}`)}/>
                             <TableColumn className={'id'} content={request.id}/>
