@@ -65,7 +65,7 @@ export const AdministrationOperatorDepartmentCreateForm: FC<AdministrationOperat
 
     useEffect(() => {
         if (!roomsList.data) return;
-        setRooms(mapToSelectValue(roomsList.data));
+        setRooms(mapToSelectValue(roomsList.data.filter(x => x.operatorDepartmentId == null)));
     }, [roomsList]);
 
     useEffect(() => {

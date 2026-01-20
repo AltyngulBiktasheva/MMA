@@ -17,6 +17,8 @@ import {hasConditioning, roomLayout, roomNetType, roomStatus, roomType} from '..
 type FormType = {
     name: string;
     description: Nullable<string>;
+    roomNumber: Nullable<string>;
+    address: Nullable<string>;
     roomType: Nullable<SelectValue>;
     roomLayout: Nullable<SelectValue>;
     seats: Nullable<number>;
@@ -37,6 +39,8 @@ type FormKey = keyof FormType;
 const defaultForm: FormType = {
     name: '',
     description: null,
+    roomNumber: null,
+    address: null,
     roomType: null,
     roomLayout: null,
     seats: null,
@@ -83,6 +87,11 @@ export const AudienceRegistryCreateForm: FC<AudienceRegistryCreateFormProps> = (
             return;
         }
 
+        if (formState.roomNumber === null || formState.address === null) {
+            alert('Пожалуйста, заполните номер и адрес аудитории');
+            return;
+        }
+
         console.log('HERE')
         // try {
         //     const fileId = crypto.randomUUID();
@@ -113,6 +122,8 @@ export const AudienceRegistryCreateForm: FC<AudienceRegistryCreateFormProps> = (
             await createRoom({
                 name: formState.name,
                 description: formState.description,
+                roomNumber: formState.roomNumber,
+                address: formState.address,
                 type: roomTypeValue,
                 layout: roomLayoutValue,
                 seats: formState.seats,
@@ -197,6 +208,8 @@ export const AudienceRegistryCreateForm: FC<AudienceRegistryCreateFormProps> = (
         switch (key) {
             case 'name': return 'Введите название аудитории';
             case 'description': return 'Кратко опишите аудиторию';
+            case 'roomNumber': return 'Укажите номер аудитории';
+            case 'address': return 'Укажите адрес аудитории';
             case 'roomType': return 'Выберите тип аудитории';
             case 'roomLayout': return 'Выберите планировку аудитории';
             case 'seats': return 'Укажите количество мест';
@@ -234,6 +247,26 @@ export const AudienceRegistryCreateForm: FC<AudienceRegistryCreateFormProps> = (
                     onChange={(e: any) => handleFormChange('description', e.target.value)}
                 />
             </FormField>
+
+            <FormFieldsGroup>
+                <FormField fieldName={'Номер аудитории'}>
+                    <InputText
+                        placeholder={getPlaceholder('roomNumber')}
+                        value={formState.roomNumber}
+                        onChange={(e: any) => handleFormChange('roomNumber', e.target.value)}
+                        minWidth={'calc((100% - 32px) / 2)'}
+                    />
+                </FormField>
+
+                <FormField fieldName={'Адрес'}>
+                    <InputText
+                        placeholder={getPlaceholder('address')}
+                        value={formState.address}
+                        onChange={(e: any) => handleFormChange('address', e.target.value)}
+                        minWidth={'calc((100% - 32px) / 2)'}
+                    />
+                </FormField>
+            </FormFieldsGroup>
 
             <FormFieldsGroup>
                 <FormField fieldName={'Тип аудитории'}>

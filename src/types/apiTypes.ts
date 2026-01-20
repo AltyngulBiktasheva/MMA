@@ -329,6 +329,8 @@ export interface RoomsResponseModel {
 export interface CreateRoomModel {
     name: string;
     description?: string | null;
+    roomNumber: string;
+    address: string;
     type: RoomTypeModel;
     layout: RoomLayoutModel;
     seats?: number | string | null;
