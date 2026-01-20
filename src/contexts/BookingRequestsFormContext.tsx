@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useCallback, ReactNode } from 'react';
+import React, {createContext, useContext, useState, useCallback, ReactNode, useEffect} from 'react';
 import {
     BookingTimeModel,
     EventHostType,
@@ -7,10 +7,10 @@ import {
     StudentRoomEventCoordinatorModel,
     OtherRoomEventCoordinatorModel,
     CreateBookingRequestModel,
-    FreeRoomInfo
+    FreeRoomInfo, RoomModel
 } from '../types/apiTypes';
 import { Nullable } from '../types/types';
-import { useBookingRequests } from '../store/hooks';
+import {useBookingRequests} from '../store/hooks';
 
 // Типы для состояния формы
 interface FirstStepData {
@@ -52,10 +52,10 @@ interface BookingRequestFormContextType {
     updateThirdStep: (updates: Partial<ThirdStepData>) => void;
 
     // Добавление аудитории в расписание
-    addRoomToSchedule: (room: BookingTimeModel) => void;
+    addRoomToSchedule: (room: BookingTimeModel, title: string) => void;
 
     // Удаление аудитории из расписания
-    removeRoomFromSchedule: (roomId: string) => void;
+    removeRoomFromSchedule: (roomId: number) => void;
 
     // Сброс всей формы
     resetForm: () => void;
@@ -72,6 +72,8 @@ interface BookingRequestFormContextType {
     // Дополнительные данные
     availableRooms: FreeRoomInfo[];
     setAvailableRooms: (rooms: FreeRoomInfo[]) => void;
+
+    setRooms: (rooms: RoomModel[]) => void;
 }
 
 // Начальное состояние
@@ -117,8 +119,13 @@ export const BookingRequestFormProvider: React.FC<BookingRequestFormProviderProp
     const [availableRooms, setAvailableRooms] = useState<FreeRoomInfo[]>([]);
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [submitError, setSubmitError] = useState<Nullable<string>>(null);
+    const [rooms, setRooms] = useState<RoomModel[]>([]);
 
-    const { createBookingRequest } = useBookingRequests();
+    useEffect(() => {
+        console.log('ROOMS CHANGED: ', rooms);
+    }, [rooms]);
+
+    const {createBookingRequest} = useBookingRequests();
 
     // Обновление первого шага
     const updateFirstStep = useCallback((updates: Partial<FirstStepData>) => {
@@ -156,15 +163,27 @@ export const BookingRequestFormProvider: React.FC<BookingRequestFormProviderProp
     }, []);
 
     // Добавление аудитории в расписание
-    const addRoomToSchedule = useCallback((room: BookingTimeModel) => {
+    const addRoomToSchedule = useCallback((room: BookingTimeModel, title: string) => {
+        const id = rooms.find((r) => r.scheduleAddress?.roomNumber === title)?.id;
+
+        console.log('ROOMS: ', rooms);
+        console.log('ROOM: ', room);
+        console.log('TITLE: ', title);
+        console.log('ID: ', id);
+
+        if (!id) {
+            alert('При добавлении аудитории возникла ошибка')
+            return;
+        }
+
         setThirdStep(prev => ({
             ...prev,
-            bookingSchedule: [...prev.bookingSchedule, room]
+            bookingSchedule: [...prev.bookingSchedule, {...room, roomId: id}]
         }));
-    }, []);
+    }, [rooms]);
 
     // Удаление аудитории из расписания
-    const removeRoomFromSchedule = useCallback((roomId: string) => {
+    const removeRoomFromSchedule = useCallback((roomId: number) => {
         setThirdStep(prev => ({
             ...prev,
             bookingSchedule: prev.bookingSchedule.filter(room => room.roomId !== roomId)
@@ -327,13 +346,14 @@ export const BookingRequestFormProvider: React.FC<BookingRequestFormProviderProp
         isSubmitting,
         submitError,
         availableRooms,
-        setAvailableRooms
+        setAvailableRooms,
+        setRooms,
     };
 
     return (
         <BookingRequestFormContext.Provider value={contextValue}>
             {children}
-            </BookingRequestFormContext.Provider>
+        </BookingRequestFormContext.Provider>
     );
 };
 

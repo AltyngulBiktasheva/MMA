@@ -23,20 +23,22 @@ export const AdministrationOperatorDepartmentTablePage: FC<AdministrationOperato
         setOperatorDepartmentsFilters
     } = useOperatorDepartments();
 
-    useEffect(() => {
-        fetchOperatorDepartments({
-            page: 1,
-            pageSize: 100,
-            filter: filters
-        });
-
-        fetchOperatorsList();
-    }, [filters]);
-
     const [isFilterShown, setIsFilterShown] = useState(false);
 
     const [currentPage, setCurrentPageNumber] = useState(1);
     const [currentBatchSize, setCurrentBatchSize] = useState(operatorDepartmentsList.pagination.pageSize);
+
+    useEffect(() => {
+        fetchOperatorDepartments({
+            page: currentPage,
+            pageSize: currentBatchSize,
+            filter: filters
+        });
+    }, [filters, currentPage, currentBatchSize]);
+
+    useEffect(() => {
+        fetchOperatorsList();
+    }, []);
 
     const handleOnFilterClick = () => {
         setIsFilterShown((prevState) => !prevState);

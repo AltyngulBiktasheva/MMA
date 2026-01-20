@@ -31,8 +31,8 @@ export const mapFiltersToRoomsFilterModel = (filters: FilterType): Nullable<Room
         description: mapToSingleFilter(filters.description),
         roomTypes: mapToMultiFilter(roomTypesMapped),
         roomLayout: mapToMultiFilter(roomLayoutMapped),
-        seats: mapToSingleFilter(filters.seats),
-        computerSeats: mapToSingleFilter(filters.computerSeats),
+        seats: mapToSingleFilter<number>(+filters.seats),
+        computerSeats: mapToSingleFilter<number>(+filters.computerSeats),
         netTypes: mapToMultiFilter(netTypesMapped),
         conditioning: mapToSingleFilter(conditioningMapped),
         operatorDepartments: mapToMultiFilter(operatorDepartmentsMapped),
@@ -41,6 +41,8 @@ export const mapFiltersToRoomsFilterModel = (filters: FilterType): Nullable<Room
         roomStatuses: mapToMultiFilter(roomStatusesMapped),
         fixDeadline: mapToSingleFilter(formatDateToApiFormat(filters.fixDeadline)),
     };
+
+    console.log('RESULT: ', result);
 
     Object.keys(result).forEach(key => {
         if (result[key as keyof RoomsFilterModel] === null ||

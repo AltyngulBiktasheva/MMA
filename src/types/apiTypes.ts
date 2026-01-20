@@ -55,7 +55,7 @@ export interface IRoomEventCoordinatorModel {
 }
 
 export interface BookingTimeModel {
-    roomId: string;
+    roomId: number;
     date: string; // format: date
     timeFrom: string; // format: time
     timeTo: string; // format: time

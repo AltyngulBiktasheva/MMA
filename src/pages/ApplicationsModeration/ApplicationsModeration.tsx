@@ -22,11 +22,11 @@ export const ApplicationsModeration: FC = () => {
 
     useEffect(() => {
         fetchBookingRequests({
-            page: bookingRequestsList.pagination.page,
-            pageSize: bookingRequestsList.pagination.pageSize,
+            page: currentPage,
+            pageSize: currentBatchSize,
             filter: filters
         })
-    }, [filters]);
+    }, [filters, currentPage, currentBatchSize]);
 
     const handleFilterClick = () => setIsFilterShown((prevState) => !prevState);
 

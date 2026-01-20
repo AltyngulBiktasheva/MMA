@@ -10,7 +10,7 @@ import { FormFieldsGroup } from "../../../components/Form/FormFieldsGroup/FormFi
 import {Nullable, SelectValue} from '../../../types/types.ts';
 import { bookingFrequency, roomNetType, roomStatus, roomType } from '../../../constants/enums.ts';
 import { useBookingRequestForm } from "../../../contexts/BookingRequestsFormContext.tsx";
-import { useBookingRequests } from '../../../store/hooks.ts';
+import {useBookingRequests, useRooms} from '../../../store/hooks.ts';
 import { FreeRoomInfo, BookingTimeModel } from '../../../types/apiTypes.ts';
 import {
     BOOKING_REQUEST_CREATE_MODAL_TABLE_HEADERS,
@@ -27,8 +27,28 @@ const modalHeaders = BOOKING_REQUEST_CREATE_MODAL_TABLE_HEADERS.map((header) => 
 ));
 
 export const ThirdStep: FC = () => {
-    const { thirdStep, addRoomToSchedule, removeRoomFromSchedule, submitError } = useBookingRequestForm();
+    const { thirdStep, addRoomToSchedule, removeRoomFromSchedule, submitError, setRooms } = useBookingRequestForm();
     const { availableRooms, fetchAvailableRooms } = useBookingRequests();
+
+    const { roomsList, fetchRooms } = useRooms();
+
+    useEffect(() => {
+        if (!roomsList.data) {
+            return;
+        } else {
+            setRooms(roomsList.data);
+        }
+
+        console.log('ROOMSLIST: ', roomsList);
+    }, [roomsList]);
+
+    useEffect(() => {
+        fetchRooms({
+            page: 1,
+            pageSize: 100,
+            filter: null
+        });
+    }, []);
 
     const [modalShown, setModalShown] = useState(false);
     const [freeRooms, setFreeRooms] = useState<FreeRoomInfo[]>([]);
@@ -66,7 +86,7 @@ export const ThirdStep: FC = () => {
         setFreeRooms([]);
     };
 
-    const handleDeleteRoom = (roomId: string) => {
+    const handleDeleteRoom = (roomId: number) => {
         removeRoomFromSchedule(roomId);
     };
 
@@ -77,7 +97,7 @@ export const ThirdStep: FC = () => {
         }
 
         const bookingTime: BookingTimeModel = {
-            roomId: room.id.toString(),
+            roomId: room.id,
             date: currentDate.toISOString().split('T')[0],
             timeFrom: currentBeginTime,
             timeTo: currentEndTime,
@@ -85,7 +105,7 @@ export const ThirdStep: FC = () => {
             bookingFinishDate: null // Пока оставляем null, можно добавить логику
         };
 
-        addRoomToSchedule(bookingTime);
+        addRoomToSchedule(bookingTime, room.title);
         handleHideModal();
     };
 

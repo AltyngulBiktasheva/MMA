@@ -251,7 +251,7 @@ export const AudienceRegistryCreateForm: FC<AudienceRegistryCreateFormProps> = (
             </FormField>
 
             <FormFieldsGroup>
-                <FormField fieldName={'Номер аудитории'}>
+                <FormField fieldName={'Номер аудитории (обязательно)'}>
                     <InputText
                         placeholder={getPlaceholder('roomNumber')}
                         value={formState.roomNumber}
@@ -260,7 +260,7 @@ export const AudienceRegistryCreateForm: FC<AudienceRegistryCreateFormProps> = (
                     />
                 </FormField>
 
-                <FormField fieldName={'Адрес'}>
+                <FormField fieldName={'Адрес (обязательно)'}>
                     <InputText
                         placeholder={getPlaceholder('address')}
                         value={formState.address}
@@ -293,7 +293,7 @@ export const AudienceRegistryCreateForm: FC<AudienceRegistryCreateFormProps> = (
             </FormFieldsGroup>
 
             <FormFieldsGroup>
-                <FormField fieldName={'Вместимость'}>
+                <FormField fieldName={'Вместимость (обязательно)'}>
                     <InputNumber
                         id={'1'}
                         placeholder={getPlaceholder('seats')}
@@ -303,7 +303,7 @@ export const AudienceRegistryCreateForm: FC<AudienceRegistryCreateFormProps> = (
                     />
                 </FormField>
 
-                <FormField fieldName={'Вместимость с ПК'}>
+                <FormField fieldName={'Вместимость с ПК (обязательно)'}>
                     <InputNumber
                         id={'2'}
                         placeholder={getPlaceholder('computerSeats')}

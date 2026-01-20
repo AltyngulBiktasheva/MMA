@@ -40,7 +40,7 @@ export const BookingRequestsTablePage: FC<BookingRequestsTablePageProps> = ({set
             pageSize: currentBatchSize,
             filter: filters,
         });
-    }, [filters]);
+    }, [filters, currentPage, currentBatchSize]);
 
     useEffect(() => {
         if (!bookingRequestsList.data) {
