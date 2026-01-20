@@ -6,14 +6,8 @@ import {
 } from "../../../pageComponents/EquipmentRegistry/EquipmentRegistryFilterForm/EquipmentRegistryFilterForm";
 import {EquipmentRegistryTable} from "./EquipmentRegistryTable";
 import {CurrentPage} from "../../../types/types";
-import {useEquipments, useEquipmentSchemas, useEquipmentTypes, useRooms} from '../../../hooks/hooks.ts';
-import {
-    EquipmentSchemaModel,
-    EquipmentsFilterModel,
-    EquipmentsResponseModel,
-    EquipmentTypeModel,
-    RoomModel
-} from '../../../types/apiTypes.ts';
+import {useEquipments, useEquipmentSchemas, useEquipmentTypes, useRooms} from '../../../store/hooks.ts';
+import {useRoomMappings} from "../../../hooks/roomMappings.ts";
 
 interface EquipmentRegistryTablePageProps {
     setCurrentPage: (page: CurrentPage) => void;
@@ -24,14 +18,8 @@ export const EquipmentRegistryTablePage: FC<EquipmentRegistryTablePageProps> = (
 
     const [currentPage, setCurrentPageNumber] = useState(1);
     const [currentBatchSize, setCurrentBatchSize] = useState(20);
-    const [currentFilter, setCurrentFilter] = useState<EquipmentsFilterModel | null>(null);
-    const [equipments, setEquipments] = useState<EquipmentsResponseModel | null>(null);
 
-    const [rooms, setRooms] = useState<RoomModel[]>([]);
-    const [equipmentTypes, setEquipmentTypes] = useState<EquipmentTypeModel[]>([]);
-    const [equipmentSchemas, setEquipmentSchemas] = useState<EquipmentSchemaModel[]>([]);
-
-    const [pageCount, setPageCount] = useState(1);
+    const {roomMappings, setRoomMappings, resetRoomMappings} = useRoomMappings();
 
     const handleFilterClick = () => {
         setIsFilterOpened(!isFilterOpened);
@@ -42,76 +30,63 @@ export const EquipmentRegistryTablePage: FC<EquipmentRegistryTablePageProps> = (
     }
 
     const {
-        getEquipments,
+        filters,
+        setEquipmentFilters,
+        equipmentsList,
+        fetchEquipments,
     } = useEquipments();
 
-    useEffect(() => {
-        const fetchEquipments = async () => {
-            const equipments = await getEquipments({
-                page: currentPage,
-                pageSize: currentBatchSize,
-                filter: currentFilter,
-            });
-
-            // Если equipment count будет не цифрой, то будет ошибка
-            if (equipments.equipments.length > 0) {
-                setPageCount(Math.ceil(+equipments.totalCount / currentBatchSize));
-                setEquipments(equipments);
-            }
-        };
-
-        fetchEquipments();
-
-        return () => {};
-    }, [currentPage, currentBatchSize, currentFilter, getEquipments]);
-
     const {
-        getRooms,
+        roomsList,
+        fetchRooms,
     } = useRooms();
 
     const {
-        getEquipmentTypes,
+        equipmentTypesList,
+        fetchEquipmentTypes,
     } = useEquipmentTypes();
 
     const {
-        getEquipmentSchemas,
+        equipmentSchemasList,
+        fetchEquipmentSchemas,
     } = useEquipmentSchemas();
 
     useEffect(() => {
-        const fetchRooms = async () => {
-            const rooms = await getRooms({
-                page: 1,
-                pageSize: 100,
-                filter: null
-            });
+        fetchEquipments({
+            page: currentPage,
+            pageSize: currentBatchSize,
+            filter: filters,
+        });
+    }, [currentPage, currentBatchSize, filters]);
 
-            setRooms(rooms.rooms);
-        };
-        const fetchEquipmentTypes = async () => {
-            const equipmentTypes = await getEquipmentTypes({
-                page: 1,
-                pageSize: 100,
-                filter: null
-            });
+    useEffect(() => {
+        fetchRooms({
+            page: 1,
+            pageSize: 100,
+            filter: null
+        });
+        fetchEquipmentTypes({
+            page: 1,
+            pageSize: 100,
+            filter: null
+        });
+        fetchEquipmentSchemas({
+            page: 1,
+            pageSize: 100,
+            filter: null
+        });
+    }, []);
 
-            setEquipmentTypes(equipmentTypes.equipmentTypes);
-        };
-        const fetchEquipmentSchemas = async () => {
-            const equipmentSchemas = await getEquipmentSchemas({
-                page: 1,
-                pageSize: 100,
-                filter: null
-            });
+    useEffect(() => {
+        if (!roomsList.data) {
+            resetRoomMappings();
+            return;
+        }
 
-            setEquipmentSchemas(equipmentSchemas.equipmentSchemas);
-        };
-
-        fetchRooms();
-        fetchEquipmentTypes();
-        fetchEquipmentSchemas();
-
-        return () => {};
-    }, [getRooms, getEquipmentTypes, getEquipmentSchemas]);
+        for (let room of roomsList.data) {
+            setRoomMappings(room.id, room.name);
+        }
+    }, [roomsList])
 
     return (
         <div className={'audienceRegistryWrap'}>
@@ -120,20 +95,20 @@ export const EquipmentRegistryTablePage: FC<EquipmentRegistryTablePageProps> = (
                 onExportClick={() => {}}
                 onFilterClick={handleFilterClick}
                 filterForm={<EquipmentRegistryFilterForm
-                    setFilters={setCurrentFilter}
-                    rooms={rooms}
-                    equipmentTypes={equipmentTypes}
-                    equipmentSchemas={equipmentSchemas}
+                    setFilters={setEquipmentFilters}
+                    rooms={roomsList.data || []}
+                    equipmentTypes={equipmentTypesList.data || []}
+                    equipmentSchemas={equipmentSchemasList.data || []}
                 />}
                 isShowFilterForm={isFilterOpened}
             />
-            <EquipmentRegistryTable equipments={equipments}/>
+            <EquipmentRegistryTable equipments={equipmentsList.data} roomMappings={roomMappings}/>
             <PaginationBar
                 currentPage={currentPage}
                 setCurrentPage={setCurrentPageNumber}
                 currentBatchSize={currentBatchSize}
                 setCurrentBatchSize={setCurrentBatchSize}
-                totalCount={pageCount}
+                totalCount={equipmentsList.pagination.totalPages}
             />
         </div>
     )
