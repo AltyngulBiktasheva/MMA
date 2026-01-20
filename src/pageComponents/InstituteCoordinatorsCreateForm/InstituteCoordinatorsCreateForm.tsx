@@ -8,7 +8,7 @@ import {INSTITUTE_COORDINATORS_CREATE_PAGE_TABLE_HEADERS} from "../../constants/
 import {TableHeader} from "../../components/Table/TableHeader/TableHeader.tsx";
 import {TableRow} from "../../components/Table/TableRow/TableRow.tsx";
 import {TableColumn} from "../../components/Table/TableColumn/TableColumn.tsx";
-import {useInstituteCoordinators} from '../../hooks/hooks.ts';
+import {useInstituteCoordinators} from '../../store/hooks.ts';
 import {
     InstituteCoordinatorEmployeeModel,
     InstituteDepartmentResponseModel,
@@ -24,7 +24,7 @@ const headers = INSTITUTE_COORDINATORS_CREATE_PAGE_TABLE_HEADERS.map((header) =>
 type EmployeeRow = {
     id: string;
     name: string;
-    selectedEmployee?: InstituteCoordinatorEmployeeModel; // Добавляем поле для выбранного сотрудника
+    selectedEmployee?: InstituteCoordinatorEmployeeModel;
 }
 
 interface InstituteCoordinatorsCreateFormProps {
@@ -33,36 +33,43 @@ interface InstituteCoordinatorsCreateFormProps {
 
 export const InstituteCoordinatorsCreateForm: FC<InstituteCoordinatorsCreateFormProps> = ({setCurrentPage}) => {
     const [employeeRows, setEmployeeRows] = useState<EmployeeRow[]>([]);
-    const [employees, setEmployees] = useState<InstituteCoordinatorEmployeeModel[]>([]); // Это массив!
+    const [employees, setEmployees] = useState<InstituteCoordinatorEmployeeModel[]>([]);
     const [option, setOption] = useState<Nullable<Option>>(null);
 
-    const [instituteCoordinatorsList, setInstituteCoordinatorsList] = useState<InstituteCoordinatorEmployeeModel[]>([]);
-    const [departmentList, setDepartmentList] = useState<InstituteDepartmentResponseModel[]>([]);
-    const preparedDepartments = departmentList.map((department) => {
+    const [instituteCoordinators, setInstituteCoordinators] = useState<InstituteCoordinatorEmployeeModel[]>([]);
+    const [departments, setDepartments] = useState<InstituteDepartmentResponseModel[]>([]);
+    const preparedDepartments = departments.map((department) => {
         return { id: department.id, title: department.instituteName, parentId: department.parentId }
     })
 
     const {
-        getDepartmentsList,
-        getCoordinatorsList,
+        departmentsList,
+        responsibleList,
+        fetchResponsibleList,
+        fetchDepartmentsList,
         createInstituteCoordinator,
     } = useInstituteCoordinators();
 
     useEffect(() => {
-        const fetchDepartments = async () => {
-            const departments = await getDepartmentsList();
-            if (departments.length > 0) setDepartmentList(departments);
-        };
-        const fetchInstituteCoordinators = async () => {
-            const instituteCoordinators = await getCoordinatorsList();
-            if (instituteCoordinators.length > 0) setInstituteCoordinatorsList(instituteCoordinators);
-        };
+        if (!departmentsList.data) {
+            setDepartments([]);
+        } else {
+            setDepartments(departmentsList.data);
+        }
+    }, [departmentsList]);
 
-        fetchDepartments();
-        fetchInstituteCoordinators();
+    useEffect(() => {
+        if (!responsibleList.data) {
+            setInstituteCoordinators([]);
+        } else {
+            setInstituteCoordinators(responsibleList.data);
+        }
+    }, [responsibleList]);
 
-        return () => {};
-    }, [getDepartmentsList, getCoordinatorsList]);
+    useEffect(() => {
+        fetchDepartmentsList();
+        fetchResponsibleList();
+    }, []);
 
     const handleEmployeeAdd = () => {
         setEmployeeRows((prevState) => ([
@@ -70,24 +77,21 @@ export const InstituteCoordinatorsCreateForm: FC<InstituteCoordinatorsCreateForm
             {name: '', id: crypto.randomUUID()}
         ]));
 
-        console.log(departmentList, instituteCoordinatorsList);
+        console.log(departments, instituteCoordinators);
     }
 
     const handleOnFiltersChange = (value: SelectValue, rowId: string) => {
-        const employee = instituteCoordinatorsList.find((curr) => curr.fullName === value.label);
+        const employee = instituteCoordinators.find((curr) => curr.fullName === value.label);
 
         if (!employee) return;
 
-        // Обновляем общий список сотрудников
         setEmployees((prevState) => {
-            // Проверяем, нет ли уже такого сотрудника
             if (prevState.some(emp => emp.userId === employee.userId)) {
                 return prevState;
             }
             return [...prevState, employee];
         });
 
-        // Обновляем строку таблицы
         setEmployeeRows((prevState) =>
             prevState.map(row =>
                 row.id === rowId
@@ -98,10 +102,8 @@ export const InstituteCoordinatorsCreateForm: FC<InstituteCoordinatorsCreateForm
     }
 
     const handleEmployeeDelete = (id: string) => {
-        // Удаляем из rows
         setEmployeeRows(prevState => prevState.filter((e) => e.id !== id));
 
-        // Удаляем из общего списка сотрудников
         const rowToDelete = employeeRows.find((e) => e.id === id);
         if (rowToDelete?.selectedEmployee) {
             setEmployees(prevState =>
@@ -128,20 +130,18 @@ export const InstituteCoordinatorsCreateForm: FC<InstituteCoordinatorsCreateForm
             }))
         }
 
-        console.log(model);
         await createInstituteCoordinator(model);
+        setCurrentPage('tablePage');
     }
 
     const tableRows = employeeRows.map((employeeRow, index) => {
-        // Фильтруем доступных сотрудников
-        const selectOptions = instituteCoordinatorsList
+        const selectOptions = instituteCoordinators
             ?.filter(responsible =>
-                // Исключаем уже выбранных сотрудников
                 !employees.some(emp => emp.userId === responsible.userId)
             )
             .map((responsible) => ({
                 label: responsible.fullName,
-                value: String(responsible.userId) // Преобразуем в строку
+                value: String(responsible.userId)
             }));
 
         return (
@@ -156,6 +156,7 @@ export const InstituteCoordinatorsCreateForm: FC<InstituteCoordinatorsCreateForm
                             label: employeeRow.selectedEmployee.fullName,
                             value: String(employeeRow.selectedEmployee.userId)
                         } : null}
+                        portalOn
                     />
                 </TableColumn>
                 <TableColumn className={'cross'} onClick={() => handleEmployeeDelete(employeeRow.id)}>
