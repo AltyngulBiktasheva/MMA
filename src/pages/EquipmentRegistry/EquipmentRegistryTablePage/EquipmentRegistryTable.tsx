@@ -4,13 +4,16 @@ import {EQUIPMENT_REGISTRY_TABLE_HEADERS} from "../../../constants/tableHeaders/
 import {TableHeader} from "../../../components/Table/TableHeader/TableHeader";
 import {TableRow} from "../../../components/Table/TableRow/TableRow";
 import {TableColumn} from "../../../components/Table/TableColumn/TableColumn";
-import {EquipmentModel, EquipmentsResponseModel} from '../../../types/apiTypes.ts';
+import {EquipmentModel, EquipmentStatus} from '../../../types/apiTypes.ts';
+import {Nullable} from "../../../types/types.ts";
+import {RoomMapping} from "../../../hooks/roomMappings.ts";
 
 type EquipmentRegistryTableProps = {
-    equipments: EquipmentsResponseModel | null;
+    equipments: Nullable<EquipmentModel[]>;
+    roomMappings: Nullable<RoomMapping>;
 }
 
-export const EquipmentRegistryTable: FC<EquipmentRegistryTableProps> = ({equipments}) => {
+export const EquipmentRegistryTable: FC<EquipmentRegistryTableProps> = ({equipments, roomMappings}) => {
     const headers = EQUIPMENT_REGISTRY_TABLE_HEADERS.map((header) =>
         <TableHeader
             key={header.headerName}
@@ -23,23 +26,36 @@ export const EquipmentRegistryTable: FC<EquipmentRegistryTableProps> = ({equipme
         const stringParamValues: string[] = [];
 
         for (let key in paramValues) {
-            stringParamValues.push(`${key}: ${paramValues[key]}`);
+            stringParamValues.push(`${key}=${paramValues[key]}`);
         }
 
-        return stringParamValues;
+        return stringParamValues.join('\n');
+    }
+
+    const getStatus = (status: Nullable<EquipmentStatus>) => {
+        switch (status) {
+            case "Ok": return 'Исправно';
+            case "Malfunction": return 'Неисправно';
+            case "Unspecified": return '';
+            default: return '';
+        }
+    }
+
+    const getRoom = (id: number | string) => {
+        return roomMappings ? roomMappings[id] : 'Аудитория не найдена';
     }
 
     return (
         <Table headers={headers}>
             {
-                equipments?.equipments.map((equipment, index) => {
+                equipments?.map((equipment, index) => {
                     return (
                         <TableRow>
                             <TableColumn className={'num'} content={index + 1} sticky/>
-                            <TableColumn className={'equipmentAuditory'} content={equipment.roomId} sticky/>
+                            <TableColumn className={'equipmentAuditory'} content={getRoom(equipment.roomId)} sticky/>
                             <TableColumn className={'equipmentType'} content={equipment.schema.type.name}/>
                             <TableColumn className={'width150'} content={equipment.schema.name}/>
-                            <TableColumn className={'width150'} content={equipment.status}/>
+                            <TableColumn className={'width150'} content={getStatus(equipment.status)}/>
                             <TableColumn className={'width250'} content={getParameterValues(equipment)}/>
                         </TableRow>
                     )

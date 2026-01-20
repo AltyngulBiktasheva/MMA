@@ -7,7 +7,7 @@ import {
     JsonPatchDocumentOfPatchInstituteCoordinatorModel,
     InstituteCoordinatorsFilterModel,
     LkEmployeeDto,
-    InstituteDepartmentResponseModel,
+    InstituteDepartmentResponseModel, InstituteCoordinatorEmployeeModel,
 } from '../../types/apiTypes';
 import { initialApiListState, createApiListReducer, initialApiState, createApiReducer } from '../apiSlice';
 import { Nullable } from '../../types/types';
@@ -93,7 +93,7 @@ export const fetchDepartmentsList = createAsyncThunk(
 interface InstituteCoordinatorsState {
     instituteCoordinatorsList: ReturnType<typeof initialApiListState<InstituteCoordinatorModel>>;
     currentInstituteCoordinator: ReturnType<typeof initialApiState<InstituteCoordinatorModel>>;
-    responsibleList: ReturnType<typeof initialApiState<LkEmployeeDto[]>>;
+    responsibleList: ReturnType<typeof initialApiState<InstituteCoordinatorEmployeeModel[]>>;
     departmentsList: ReturnType<typeof initialApiState<InstituteDepartmentResponseModel[]>>;
     filters: Nullable<InstituteCoordinatorsFilterModel>;
 }
@@ -101,7 +101,7 @@ interface InstituteCoordinatorsState {
 const initialState: InstituteCoordinatorsState = {
     instituteCoordinatorsList: initialApiListState<InstituteCoordinatorModel>(),
     currentInstituteCoordinator: initialApiState<InstituteCoordinatorModel>(),
-    responsibleList: initialApiState<LkEmployeeDto[]>(),
+    responsibleList: initialApiState<InstituteCoordinatorEmployeeModel[]>(),
     departmentsList: initialApiState<InstituteDepartmentResponseModel[]>(),
     filters: null,
 };
@@ -170,13 +170,13 @@ const instituteCoordinatorsSlice = createSlice({
 
         // fetchResponsibleList
         builder.addCase(fetchResponsibleList.pending, (state) => {
-            createApiReducer<LkEmployeeDto[]>().pending(state.responsibleList);
+            createApiReducer<InstituteCoordinatorEmployeeModel[]>().pending(state.responsibleList);
         });
         builder.addCase(fetchResponsibleList.fulfilled, (state, action) => {
-            createApiReducer<LkEmployeeDto[]>().fulfilled(state.responsibleList, action);
+            createApiReducer<InstituteCoordinatorEmployeeModel[]>().fulfilled(state.responsibleList, action);
         });
         builder.addCase(fetchResponsibleList.rejected, (state, action) => {
-            createApiReducer<LkEmployeeDto[]>().rejected(state.responsibleList, {
+            createApiReducer<InstituteCoordinatorEmployeeModel[]>().rejected(state.responsibleList, {
                 ...action,
                 payload: action.payload as string,
             });

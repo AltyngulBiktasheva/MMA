@@ -8,6 +8,7 @@ import {BookingRequestModel, } from "../../types/apiTypes.ts";
 import {Nullable} from "../../types/types.ts";
 import {useRooms} from "../../store/hooks.ts";
 import {getStatus} from "./getStatus.tsx";
+import {useRoomMappings} from "../../hooks/roomMappings.ts";
 
 const tableHeaders = APPLICATIONS_MODERATION_TABLE_HEADERS.map((header) => (
     <TableHeader
@@ -20,13 +21,9 @@ interface Props {
     bookingRequests: Nullable<BookingRequestModel[]>;
 }
 
-interface RoomMapping {
-    [roomId: string]: string; // roomId -> название аудитории
-}
-
 export const ApplicationsModerationTable: FC<Props> = ({bookingRequests}) => {
     const {roomsList, fetchRooms, fetchRoom, currentRoom} = useRooms();
-    const [roomMappings, setRoomMappings] = useState<Nullable<RoomMapping>>(null);
+    const {roomMappings, setRoomMappings} = useRoomMappings();
     const [roomIds, setRoomIds] = useState<string[]>([]);
 
     useEffect(() => {
@@ -51,7 +48,7 @@ export const ApplicationsModerationTable: FC<Props> = ({bookingRequests}) => {
     useEffect(() => {
         if (!currentRoom.data) return;
 
-        setRoomMappings((prevState) => ({...prevState, [currentRoom.data.id]: currentRoom.data!.name}));
+        setRoomMappings(currentRoom.data.id, currentRoom.data!.name);
     }, [currentRoom]);
 
     const fetchRoomById = async (roomId: string) => {
