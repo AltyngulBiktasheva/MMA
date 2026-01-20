@@ -1,4 +1,4 @@
-export type CurrentPage = 'tablePage' | "createFormPage";
+export type CurrentPage = 'tablePage' | "createFormPage" | 'updateFormPage';
 
 export type SelectValue = {
     label: string;

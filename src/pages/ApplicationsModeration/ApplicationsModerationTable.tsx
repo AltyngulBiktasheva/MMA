@@ -24,7 +24,7 @@ interface Props {
 export const ApplicationsModerationTable: FC<Props> = ({bookingRequests}) => {
     const {roomsList, fetchRooms, fetchRoom, currentRoom} = useRooms();
     const {roomMappings, setRoomMappings} = useRoomMappings();
-    const [roomIds, setRoomIds] = useState<string[]>([]);
+    const [roomIds, setRoomIds] = useState<number[]>([]);
 
     useEffect(() => {
         fetchRooms({
@@ -51,11 +51,11 @@ export const ApplicationsModerationTable: FC<Props> = ({bookingRequests}) => {
         setRoomMappings(currentRoom.data.id, currentRoom.data!.name);
     }, [currentRoom]);
 
-    const fetchRoomById = async (roomId: string) => {
+    const fetchRoomById = async (roomId: number) => {
         await fetchRoom(roomId);
     };
 
-    const mapRoomIdsToNames = (roomIds: string[]): string[] => {
+    const mapRoomIdsToNames = (roomIds: number[]): string[] => {
         if (!roomIds || roomIds.length === 0) return [];
 
         if (!roomMappings) return [];
@@ -68,7 +68,7 @@ export const ApplicationsModerationTable: FC<Props> = ({bookingRequests}) => {
     useEffect(() => {
         if (!bookingRequests) return;
 
-        let allRoomIds : string[] = [];
+        let allRoomIds : number[] = [];
 
         for (let request of bookingRequests) {
             const newIds = request.bookingSchedule.map((e) => e.roomId);

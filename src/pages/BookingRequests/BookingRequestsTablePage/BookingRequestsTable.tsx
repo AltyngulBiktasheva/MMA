@@ -5,12 +5,13 @@ import {Table} from "../../../components/Table/Table.tsx";
 import { TableRow } from "../../../components/Table/TableRow/TableRow.tsx";
 import {TableColumn} from "../../../components/Table/TableColumn/TableColumn.tsx";
 import {BookingRequestModel, BookingStatus, RoomModel} from '../../../types/apiTypes.ts';
-import {Nullable} from "../../../types/types.ts";
+import {CurrentPage, Nullable} from "../../../types/types.ts";
 import {formatCreatedAt, formatDate} from "../../../pageComponents/BookingRequests/utils.ts";
-import {useRooms} from "../../../store/hooks.ts";
+import {useBookingRequests, useRooms} from "../../../store/hooks.ts";
 
 type BookingRequestsTableProps = {
     bookingRequest: Nullable<BookingRequestModel[]>;
+    setCurrentPage: (currentPage: CurrentPage) => void;
 }
 
 const headers = BOOKING_REQUESTS_TABLE_HEADERS.map((header) => (
@@ -20,8 +21,9 @@ const headers = BOOKING_REQUESTS_TABLE_HEADERS.map((header) => (
     />
 ));
 
-export const BookingRequestsTable: FC<BookingRequestsTableProps> = ({bookingRequest}) => {
+export const BookingRequestsTable: FC<BookingRequestsTableProps> = ({bookingRequest, setCurrentPage}) => {
     const {roomsList, fetchRooms} = useRooms();
+    const {fetchBookingRequest} = useBookingRequests();
     const [rooms, setRooms] = useState<RoomModel[]>([]);
 
     useEffect(() => {
@@ -65,17 +67,22 @@ export const BookingRequestsTable: FC<BookingRequestsTableProps> = ({bookingRequ
         }
     }
 
-    const getRoomName = (roomId: string) => {
+    const getRoomName = (roomId: number) => {
         console.log(roomId);
         console.log(rooms);
         if (rooms.length === 0) return 'Не удалось получить аудитории';
 
-        const roomName = rooms.find((room) => room.id === +roomId);
+        const roomName = rooms.find((room) => room.id === roomId);
 
         if (!roomName) return 'Аудитория не найдена';
 
         return roomName.name;
     }
+
+    const handleUpdateClick = (id: number) => {
+        fetchBookingRequest(id);
+        setCurrentPage('updateFormPage');
+    };
 
     return (
         <Table headers={headers}>
@@ -84,7 +91,12 @@ export const BookingRequestsTable: FC<BookingRequestsTableProps> = ({bookingRequ
                     return (
                         <TableRow>
                             <TableColumn className={'num'} content={index + 1} sticky/>
-                            <TableColumn className={'minWidth250'} content={request.eventName} sticky/>
+                            <TableColumn
+                                className={'minWidth250 clr-blue-main pointer'}
+                                content={request.eventName}
+                                onClick={() => handleUpdateClick(request.id)}
+                                sticky
+                            />
                             <TableColumn className={'width250'} content={request.bookingSchedule.map((s) => getRoomName(s.roomId)).join('\n')}/>
                             <TableColumn className={'width150'} content={formatCreatedAt(request.createdAt)}/>
                             <TableColumn className={'width150'} content={request.bookingSchedule.map((s) => `${formatDate(s.date)} с ${s.timeFrom.slice(0, 5)} по ${s.timeTo.slice(0, 5)}${s.frequency === 'Everyday' ? ` ежедневно до ${formatDate(s.bookingFinishDate!)}` : s.frequency === 'Weekly' ? ` еженедельно до ${formatDate(s.bookingFinishDate!)}` : ''}`)}/>

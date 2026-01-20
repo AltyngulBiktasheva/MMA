@@ -64,7 +64,7 @@ export interface BookingTimeModel {
 }
 
 export interface BookingRequestModel {
-    id: number | string;
+    id: number;
     creator: BookingCreatorModel;
     reason: string;
     participantsCount: number | string;
@@ -174,7 +174,7 @@ export interface CreateEquipmentTypeModel {
 
 // Equipment Schemas
 export interface EquipmentSchemaModel {
-    id: number | string;
+    id: number;
     name: string;
     typeId: number | string;
     type: EquipmentTypeModel;
@@ -206,7 +206,7 @@ export interface CreateEquipmentSchemaModel {
 
 // Equipment
 export interface EquipmentModel {
-    id: number | string;
+    id: number;
     roomId: number | string;
     schemaId: number | string;
     schema: EquipmentSchemaModel;
@@ -367,7 +367,7 @@ export interface CoordinatorModel {
 }
 
 export interface InstituteCoordinatorModel {
-    id: number | string;
+    id: number;
     instituteId: string;
     instituteName: string;
     coordinators: CoordinatorModel[];
@@ -407,7 +407,7 @@ export interface OperatorDepartmentRoomInfoModel {
 }
 
 export interface OperatorDepartmentModel {
-    id: number | string;
+    id: number;
     name: string;
     rooms: OperatorDepartmentRoomInfoModel[];
     operators: Record<string, string>;

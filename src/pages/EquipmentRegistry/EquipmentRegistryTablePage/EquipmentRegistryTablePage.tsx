@@ -102,7 +102,7 @@ export const EquipmentRegistryTablePage: FC<EquipmentRegistryTablePageProps> = (
                 />}
                 isShowFilterForm={isFilterOpened}
             />
-            <EquipmentRegistryTable equipments={equipmentsList.data} roomMappings={roomMappings}/>
+            <EquipmentRegistryTable equipments={equipmentsList.data} roomMappings={roomMappings} setCurrentPage={setCurrentPage}/>
             <PaginationBar
                 currentPage={currentPage}
                 setCurrentPage={setCurrentPageNumber}

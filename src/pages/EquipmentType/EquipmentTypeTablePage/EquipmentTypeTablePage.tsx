@@ -67,6 +67,7 @@ export const EquipmentTypeTablePage: FC<EquipmentTypeTablePageProps> = ({ setCur
             </ActionBar>
             <EquipmentTypeTable
                 equipmentTypes={equipmentTypesList.data}
+                setCurrentPage={setCurrentPage}
             />
             <PaginationBar
                 currentPage={currentPage}

@@ -50,7 +50,7 @@ export const EquipmentModelTablePage: FC<EquipmentModelTablePageProps> = ({setCu
                 isShowFilterForm={isFilterShown}
                 filterForm={<EquipmentModelFilterForm setFilters={setEquipmentSchemasFilters}/>}
             />
-            <EquipmentModelTable equipmentSchemas={equipmentSchemasList.data}/>
+            <EquipmentModelTable equipmentSchemas={equipmentSchemasList.data} setCurrentPage={setCurrentPage}/>
             <PaginationBar
                 currentPage={currentPage}
                 setCurrentPage={setCurrentPageNumber}

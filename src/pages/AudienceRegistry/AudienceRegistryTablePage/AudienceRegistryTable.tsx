@@ -5,10 +5,12 @@ import {TableColumn} from "../../../components/Table/TableColumn/TableColumn";
 import {TableHeader} from "../../../components/Table/TableHeader/TableHeader";
 import {AUDIENCE_REGISTRY_TABLE_HEADERS} from "../../../constants/tableHeaders/tableHeaders.ts";
 import {RoomModel, RoomStatusModel, RoomTypeModel} from '../../../types/apiTypes.ts';
-import {Nullable} from "../../../types/types.ts";
+import {CurrentPage, Nullable} from "../../../types/types.ts";
+import {useRooms} from "../../../store/hooks.ts";
 
 type RoomTableProps = {
     rooms: Nullable<RoomModel[]>;
+    setCurrentPage: (page: CurrentPage) => void;
 }
 
 const headers = AUDIENCE_REGISTRY_TABLE_HEADERS.map((header) =>
@@ -18,7 +20,9 @@ const headers = AUDIENCE_REGISTRY_TABLE_HEADERS.map((header) =>
     />
 )
 
-export const AudienceRegistryTable: FC<RoomTableProps> = ({rooms}) => {
+export const AudienceRegistryTable: FC<RoomTableProps> = ({rooms, setCurrentPage}) => {
+    const {fetchRoom} = useRooms();
+
     const convertType = (title: RoomTypeModel) => {
         switch (title) {
             case 'Unspecified':
@@ -47,6 +51,11 @@ export const AudienceRegistryTable: FC<RoomTableProps> = ({rooms}) => {
         }
     }
 
+    const handleUpdateClick = (id: number) => {
+        fetchRoom(id);
+        setCurrentPage('updateFormPage');
+    }
+
     return (
         <Table headers={headers}>
             {
@@ -54,7 +63,12 @@ export const AudienceRegistryTable: FC<RoomTableProps> = ({rooms}) => {
                     return (
                         <TableRow>
                             <TableColumn className={'num'} content={index + 1} sticky/>
-                            <TableColumn className={'width250'} content={room.name} sticky/>
+                            <TableColumn
+                                className={'width250 clr-blue-main pointer'}
+                                content={room.name}
+                                onClick={() => handleUpdateClick(room.id)}
+                                sticky
+                            />
                             <TableColumn className={'short_description'} content={room.description ?? undefined}/>
                             <TableColumn className={'width150'} content={convertType(room.parameters.type)}/>
                             <TableColumn className={'width150'} content={room.operatorDepartment?.name ?? undefined}/>

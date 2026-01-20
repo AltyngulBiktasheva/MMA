@@ -5,15 +5,19 @@ import {TableHeader} from "../../../components/Table/TableHeader/TableHeader";
 import {TableRow} from "../../../components/Table/TableRow/TableRow";
 import {TableColumn} from "../../../components/Table/TableColumn/TableColumn";
 import {EquipmentModel, EquipmentStatus} from '../../../types/apiTypes.ts';
-import {Nullable} from "../../../types/types.ts";
+import {CurrentPage, Nullable} from "../../../types/types.ts";
 import {RoomMapping} from "../../../hooks/roomMappings.ts";
+import {useEquipments} from "../../../store/hooks.ts";
 
 type EquipmentRegistryTableProps = {
     equipments: Nullable<EquipmentModel[]>;
     roomMappings: Nullable<RoomMapping>;
+    setCurrentPage: (currentPage: CurrentPage) => void;
 }
 
-export const EquipmentRegistryTable: FC<EquipmentRegistryTableProps> = ({equipments, roomMappings}) => {
+export const EquipmentRegistryTable: FC<EquipmentRegistryTableProps> = ({equipments, roomMappings, setCurrentPage}) => {
+    const {fetchEquipment} = useEquipments();
+
     const headers = EQUIPMENT_REGISTRY_TABLE_HEADERS.map((header) =>
         <TableHeader
             key={header.headerName}
@@ -45,6 +49,11 @@ export const EquipmentRegistryTable: FC<EquipmentRegistryTableProps> = ({equipme
         return roomMappings ? roomMappings[id] : 'Аудитория не найдена';
     }
 
+    const handleUpdateClick = (id: number) => {
+        fetchEquipment(id);
+        setCurrentPage('updateFormPage');
+    }
+
     return (
         <Table headers={headers}>
             {
@@ -52,7 +61,12 @@ export const EquipmentRegistryTable: FC<EquipmentRegistryTableProps> = ({equipme
                     return (
                         <TableRow>
                             <TableColumn className={'num'} content={index + 1} sticky/>
-                            <TableColumn className={'equipmentAuditory'} content={getRoom(equipment.roomId)} sticky/>
+                            <TableColumn
+                                className={'equipmentAuditory'}
+                                content={getRoom(equipment.roomId)}
+                                onClick={() => handleUpdateClick(equipment.id)}
+                                sticky
+                            />
                             <TableColumn className={'equipmentType'} content={equipment.schema.type.name}/>
                             <TableColumn className={'width150'} content={equipment.schema.name}/>
                             <TableColumn className={'width150'} content={getStatus(equipment.status)}/>
