@@ -2,15 +2,14 @@ import { FC, useEffect, useState } from "react";
 import { Search } from "urfu-ui-kit-react";
 import { ActionBar } from "../../../components/ActionBar/ActionBar";
 import { PaginationBar } from "../../../components/PaginationBar/PaginationBar";
-import { CurrentPage } from "../../../types/types";
 import { EquipmentTypeTable } from "./EquipmentTypeTable";
 import { useEquipmentTypes } from '../../../store/hooks';
 
 interface EquipmentTypeTablePageProps {
-    setCurrentPage: (page: CurrentPage) => void;
+    onCreateClick: () => void;
 }
 
-export const EquipmentTypeTablePage: FC<EquipmentTypeTablePageProps> = ({ setCurrentPage }) => {
+export const EquipmentTypeTablePage: FC<EquipmentTypeTablePageProps> = ({ onCreateClick }) => {
     const [currentPage, setCurrentPageNumber] = useState(1);
     const [currentBatchSize, setCurrentBatchSize] = useState(20);
     const [searchValue, setSearchValue] = useState('');
@@ -22,10 +21,6 @@ export const EquipmentTypeTablePage: FC<EquipmentTypeTablePageProps> = ({ setCur
         setEquipmentTypesFilters,
         resetFilters,
     } = useEquipmentTypes();
-
-    const handleAddEquipmentType = () => {
-        setCurrentPage('createFormPage');
-    };
 
     const handleSearchValueChange = (value: string) => {
         setSearchValue(value);
@@ -54,7 +49,7 @@ export const EquipmentTypeTablePage: FC<EquipmentTypeTablePageProps> = ({ setCur
     return (
         <div className={'audienceRegistryWrap'}>
             <ActionBar
-                onAddClick={handleAddEquipmentType}
+                onAddClick={onCreateClick}
                 onExportClick={() => {}}
                 display={'left'}
             >
@@ -67,7 +62,6 @@ export const EquipmentTypeTablePage: FC<EquipmentTypeTablePageProps> = ({ setCur
             </ActionBar>
             <EquipmentTypeTable
                 equipmentTypes={equipmentTypesList.data}
-                setCurrentPage={setCurrentPage}
             />
             <PaginationBar
                 currentPage={currentPage}

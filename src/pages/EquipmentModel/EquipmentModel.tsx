@@ -1,14 +1,21 @@
 import {FC} from "react";
-import {useCurrentPage} from "../utils";
+import { Routes, Route, useNavigate } from 'react-router-dom';
 import {EquipmentModelTablePage} from "./EquipmentModelTablePage/EquipmentModelTablePage";
 import {EquipmentModelCreateFormPage} from "./EquipmentModelCreateFormPage/EquipmentModelCreateFormPage";
+import {AppRoutes} from "../../constants/routes/enums.ts";
 
 export const EquipmentModel: FC = () => {
-    const getTablePage = () => <EquipmentModelTablePage setCurrentPage={setCurrentPage}/>;
+    const navigate = useNavigate();
 
-    const getCreateFormPage = () => <EquipmentModelCreateFormPage setCurrentPage={setCurrentPage}/>;
+    const handleCreateClick = () => {
+        navigate(AppRoutes.EQUIPMENT_MODELS_CREATE);
+    };
 
-    const {currentPage, setCurrentPage, getCurrentPage} = useCurrentPage(getTablePage, getCreateFormPage);
-
-    return getCurrentPage(currentPage);
+    return (
+        <Routes>
+            <Route path="/" element={<EquipmentModelTablePage onCreateClick={handleCreateClick} />} />
+            <Route path="/create" element={<EquipmentModelCreateFormPage />} />
+            <Route path="/edit/:id" element={<EquipmentModelCreateFormPage />} />
+        </Routes>
+    );
 }

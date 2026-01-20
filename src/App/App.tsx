@@ -1,8 +1,8 @@
-import './App.css';
-import {MainContainer} from "../MainContainer/MainContainer";
+import { RouterProvider } from 'react-router-dom';
+import { router } from '../constants/routes/routes.tsx';
 
 function App() {
-  return <MainContainer/>
+  return <RouterProvider router={router} />;
 }
 
 export default App;

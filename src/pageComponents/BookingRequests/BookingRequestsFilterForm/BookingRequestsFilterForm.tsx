@@ -86,9 +86,7 @@ export const BookingRequestsFilterForm: FC<BookingRequestsFilterFormProps> = ({s
     }
 
     const handleSaveFilters = () => {
-        console.log('Сохраненные фильтры:', selectedFilters);
         const preparedFilters = mapFiltersToBookingRequestsFilterModel(selectedFilters);
-        console.log(preparedFilters);
         setFilters(preparedFilters);
     }
 

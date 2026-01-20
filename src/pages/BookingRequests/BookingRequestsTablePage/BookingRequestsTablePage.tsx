@@ -1,6 +1,5 @@
 import {FC, useEffect, useState} from "react";
 import {BookingRequestsTable} from "./BookingRequestsTable.tsx";
-import {CurrentPage} from "../../../types/types.ts";
 import {ActionBar} from "../../../components/ActionBar/ActionBar.tsx";
 import {PaginationBar} from "../../../components/PaginationBar/PaginationBar.tsx";
 import {
@@ -9,10 +8,10 @@ import {
 import {useBookingRequests} from '../../../store/hooks.ts';
 
 interface BookingRequestsTablePageProps {
-    setCurrentPage: (page: CurrentPage) => void;
+    onCreateClick: () => void;
 }
 
-export const BookingRequestsTablePage: FC<BookingRequestsTablePageProps> = ({setCurrentPage}) => {
+export const BookingRequestsTablePage: FC<BookingRequestsTablePageProps> = ({onCreateClick}) => {
     const [isFilterOpened, setIsFilterOpened] = useState(false);
 
     const [currentPage, setCurrentPageNumber] = useState(1);
@@ -21,10 +20,6 @@ export const BookingRequestsTablePage: FC<BookingRequestsTablePageProps> = ({set
 
     const handleFilterClick = () => {
         setIsFilterOpened(!isFilterOpened);
-    }
-
-    const handleAddAudience = () => {
-        setCurrentPage('createFormPage');
     }
 
     const {
@@ -53,13 +48,13 @@ export const BookingRequestsTablePage: FC<BookingRequestsTablePageProps> = ({set
     return (
         <div className={'audienceRegistryWrap'}>
             <ActionBar
-                onAddClick={handleAddAudience}
+                onAddClick={onCreateClick}
                 onFilterClick={handleFilterClick}
                 onExportClick={() => {}}
                 filterForm={<BookingRequestsFilterForm setFilters={setBookingFilters}/>}
                 isShowFilterForm={isFilterOpened}
             />
-            <BookingRequestsTable bookingRequest={bookingRequestsList.data} setCurrentPage={setCurrentPage}/>
+            <BookingRequestsTable bookingRequest={bookingRequestsList.data} />
             <PaginationBar
                 currentPage={currentPage}
                 setCurrentPage={setCurrentPageNumber}

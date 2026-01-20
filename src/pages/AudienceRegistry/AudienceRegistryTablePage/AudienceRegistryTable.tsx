@@ -1,16 +1,17 @@
 import {FC} from "react";
+import {useNavigate} from 'react-router-dom';
 import {TableRow} from "../../../components/Table/TableRow/TableRow";
 import {Table} from "../../../components/Table/Table";
 import {TableColumn} from "../../../components/Table/TableColumn/TableColumn";
 import {TableHeader} from "../../../components/Table/TableHeader/TableHeader";
 import {AUDIENCE_REGISTRY_TABLE_HEADERS} from "../../../constants/tableHeaders/tableHeaders.ts";
 import {RoomModel, RoomStatusModel, RoomTypeModel} from '../../../types/apiTypes.ts';
-import {CurrentPage, Nullable} from "../../../types/types.ts";
+import {Nullable} from "../../../types/types.ts";
 import {useRooms} from "../../../store/hooks.ts";
+import {AppRoutes, getEditPagePath} from "../../../constants/routes/enums.ts";
 
 type RoomTableProps = {
     rooms: Nullable<RoomModel[]>;
-    setCurrentPage: (page: CurrentPage) => void;
 }
 
 const headers = AUDIENCE_REGISTRY_TABLE_HEADERS.map((header) =>
@@ -20,8 +21,9 @@ const headers = AUDIENCE_REGISTRY_TABLE_HEADERS.map((header) =>
     />
 )
 
-export const AudienceRegistryTable: FC<RoomTableProps> = ({rooms, setCurrentPage}) => {
-    const {fetchRoom} = useRooms();
+export const AudienceRegistryTable: FC<RoomTableProps> = ({ rooms }) => {
+    const navigate = useNavigate();
+    const { fetchRoom } = useRooms();
 
     const convertType = (title: RoomTypeModel) => {
         switch (title) {
@@ -51,9 +53,9 @@ export const AudienceRegistryTable: FC<RoomTableProps> = ({rooms, setCurrentPage
         }
     }
 
-    const handleUpdateClick = (id: number) => {
-        fetchRoom(id);
-        setCurrentPage('updateFormPage');
+    const handleUpdateClick = async (id: number) => {
+        await fetchRoom(id);
+        navigate(getEditPagePath(id, AppRoutes.AUDIENCE_REGISTRY_EDIT));
     }
 
     return (

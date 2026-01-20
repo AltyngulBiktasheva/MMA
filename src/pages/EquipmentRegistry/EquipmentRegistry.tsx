@@ -1,14 +1,21 @@
-import {FC} from "react";
-import {EquipmentRegistryCreateFormPage} from "./EquipmentRegistryCreateFormPage/EquipmentRegistryCreateFormPage";
-import {EquipmentRegistryTablePage} from "./EquipmentRegistryTablePage/EquipmentRegistryTablePage";
-import {useCurrentPage} from "../utils";
+import { FC } from "react";
+import { Routes, Route, useNavigate } from 'react-router-dom';
+import { EquipmentRegistryCreateFormPage } from "./EquipmentRegistryCreateFormPage/EquipmentRegistryCreateFormPage";
+import { EquipmentRegistryTablePage } from "./EquipmentRegistryTablePage/EquipmentRegistryTablePage";
+import {AppRoutes} from "../../constants/routes/enums.ts";
 
 export const EquipmentRegistry: FC = () => {
-    const getTablePage = () => <EquipmentRegistryTablePage setCurrentPage={setCurrentPage}/>;
+    const navigate = useNavigate();
 
-    const getCreateFormPage = () => <EquipmentRegistryCreateFormPage setCurrentPage={setCurrentPage}/>;
+    const handleCreateClick = () => {
+        navigate(AppRoutes.EQUIPMENT_REGISTRY_CREATE);
+    };
 
-    const {currentPage, setCurrentPage, getCurrentPage} = useCurrentPage(getTablePage, getCreateFormPage);
-
-    return getCurrentPage(currentPage);
+    return (
+        <Routes>
+            <Route path="/" element={<EquipmentRegistryTablePage onCreateClick={handleCreateClick} />} />
+            <Route path="/create" element={<EquipmentRegistryCreateFormPage />} />
+            <Route path="/edit/:id" element={<EquipmentRegistryCreateFormPage />} />
+        </Routes>
+    );
 }

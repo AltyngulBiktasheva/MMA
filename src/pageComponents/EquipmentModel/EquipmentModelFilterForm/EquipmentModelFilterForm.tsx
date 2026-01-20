@@ -21,7 +21,6 @@ export const EquipmentModelFilterForm: FC<EquipmentModelFilterFormProps> = ({set
     const [currentFilters, setCurrentFilters] = useState<EquipmentSchemasFilterModel>(defaultFilters);
 
     const handleFilterFormSave = () => {
-        console.log(currentFilters);
         setFilters(currentFilters);
     }
     

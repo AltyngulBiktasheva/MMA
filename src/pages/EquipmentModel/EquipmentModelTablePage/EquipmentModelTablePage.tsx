@@ -1,7 +1,6 @@
 import {FC, useEffect, useState} from "react";
 import {ActionBar} from "../../../components/ActionBar/ActionBar";
 import {PaginationBar} from "../../../components/PaginationBar/PaginationBar";
-import {CurrentPage} from "../../../types/types";
 import {EquipmentModelTable} from "./EquipmentModelTable";
 import {
     EquipmentModelFilterForm
@@ -9,10 +8,10 @@ import {
 import {useEquipmentSchemas} from '../../../store/hooks.ts';
 
 interface EquipmentModelTablePageProps {
-    setCurrentPage: (page: CurrentPage) => void;
+    onCreateClick: () => void;
 }
 
-export const EquipmentModelTablePage: FC<EquipmentModelTablePageProps> = ({setCurrentPage}) => {
+export const EquipmentModelTablePage: FC<EquipmentModelTablePageProps> = ({onCreateClick}) => {
     const [isFilterShown, setIsFilterShown] = useState(false);
 
     const [currentPage, setCurrentPageNumber] = useState(1);
@@ -20,10 +19,6 @@ export const EquipmentModelTablePage: FC<EquipmentModelTablePageProps> = ({setCu
 
     const handleFilterShow = () => {
         setIsFilterShown((prevState) => !prevState);
-    }
-
-    const handleAddEquipment = () => {
-        setCurrentPage('createFormPage');
     }
 
     const {
@@ -44,13 +39,13 @@ export const EquipmentModelTablePage: FC<EquipmentModelTablePageProps> = ({setCu
     return (
         <div className={'audienceRegistryWrap'}>
             <ActionBar
-                onAddClick={handleAddEquipment}
+                onAddClick={onCreateClick}
                 onExportClick={() => {}}
                 onFilterClick={handleFilterShow}
                 isShowFilterForm={isFilterShown}
                 filterForm={<EquipmentModelFilterForm setFilters={setEquipmentSchemasFilters}/>}
             />
-            <EquipmentModelTable equipmentSchemas={equipmentSchemasList.data} setCurrentPage={setCurrentPage}/>
+            <EquipmentModelTable equipmentSchemas={equipmentSchemasList.data} />
             <PaginationBar
                 currentPage={currentPage}
                 setCurrentPage={setCurrentPageNumber}

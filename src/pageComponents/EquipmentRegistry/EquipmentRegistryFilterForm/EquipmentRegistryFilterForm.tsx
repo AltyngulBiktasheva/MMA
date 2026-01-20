@@ -48,9 +48,7 @@ export const EquipmentRegistryFilterForm: FC<EquipmentRegistryFilterFormProps> =
     };
 
     const handleFilterFormSave = () => {
-        console.log(currentFilters);
         const preparedFilters = mapFiltersToEquipmentsFilterModel(currentFilters);
-        console.log(preparedFilters);
         setFilters(preparedFilters)
     };
 

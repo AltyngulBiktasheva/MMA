@@ -1,5 +1,4 @@
 import {FC, useEffect, useState} from "react";
-import {CurrentPage} from "../../../types/types";
 import {ActionBar} from "../../../components/ActionBar/ActionBar";
 import {PaginationBar} from "../../../components/PaginationBar/PaginationBar";
 import {AdministrationOperatorDepartmentTable} from "./AdministrationOperatorDepartmentTable";
@@ -10,10 +9,10 @@ import {
 import {useOperatorDepartments} from '../../../store/hooks.ts';
 
 interface AdministrationOperatorDepartmentTablePageProps {
-    setCurrentPage: (page: CurrentPage) => void;
+    onCreateClick: () => void;
 }
 
-export const AdministrationOperatorDepartmentTablePage: FC<AdministrationOperatorDepartmentTablePageProps> = ({setCurrentPage}) => {
+export const AdministrationOperatorDepartmentTablePage: FC<AdministrationOperatorDepartmentTablePageProps> = ({onCreateClick}) => {
     const {
         operatorsList,
         fetchOperatorsList,
@@ -44,20 +43,16 @@ export const AdministrationOperatorDepartmentTablePage: FC<AdministrationOperato
         setIsFilterShown((prevState) => !prevState);
     };
 
-    const handleAddOperatorDepartment = () => {
-        setCurrentPage('createFormPage');
-    };
-
     return (
         <div className={'audienceRegistryWrap'}>
             <ActionBar
-                onAddClick={handleAddOperatorDepartment}
+                onAddClick={onCreateClick}
                 onExportClick={() => {}}
                 onFilterClick={handleOnFilterClick}
                 isShowFilterForm={isFilterShown}
                 filterForm={<OperatorDepartmentTablePageFilterForm setFilters={setOperatorDepartmentsFilters}/>}
             />
-            <AdministrationOperatorDepartmentTable operatorDepartments={operatorDepartmentsList.data} operators={operatorsList.data} setCurrentPage={setCurrentPage}/>
+            <AdministrationOperatorDepartmentTable operatorDepartments={operatorDepartmentsList.data} operators={operatorsList.data} />
             <PaginationBar
                 currentPage={currentPage}
                 setCurrentPage={setCurrentPageNumber}

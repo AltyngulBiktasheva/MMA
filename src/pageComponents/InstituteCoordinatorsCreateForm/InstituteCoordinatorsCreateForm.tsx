@@ -3,7 +3,7 @@ import { v4 as uuidv4 } from 'uuid';
 import {TreeView, Button, SearchSelect} from "urfu-ui-kit-react";
 import {Form} from "../../components/Form/Form.tsx";
 import {FormField} from "../../components/Form/FormField/FormField.tsx";
-import {CurrentPage, Nullable, Option, SelectValue} from "../../types/types.ts";
+import {Nullable, Option, SelectValue} from "../../types/types.ts";
 import {Table} from "../../components/Table/Table.tsx";
 import {INSTITUTE_COORDINATORS_CREATE_PAGE_TABLE_HEADERS} from "../../constants/tableHeaders/tableHeaders.ts";
 import {TableHeader} from "../../components/Table/TableHeader/TableHeader.tsx";
@@ -14,6 +14,8 @@ import {
     InstituteCoordinatorEmployeeModel,
     InstituteDepartmentResponseModel,
 } from '../../types/apiTypes.ts';
+import {useNavigate} from "react-router-dom";
+import {AppRoutes} from "../../constants/routes/enums.ts";
 
 const headers = INSTITUTE_COORDINATORS_CREATE_PAGE_TABLE_HEADERS.map((header) => (
     <TableHeader
@@ -28,11 +30,8 @@ type EmployeeRow = {
     selectedEmployee?: InstituteCoordinatorEmployeeModel;
 }
 
-interface InstituteCoordinatorsCreateFormProps {
-    setCurrentPage: (page: CurrentPage) => void;
-}
-
-export const InstituteCoordinatorsCreateForm: FC<InstituteCoordinatorsCreateFormProps> = ({setCurrentPage}) => {
+export const InstituteCoordinatorsCreateForm: FC = () => {
+    const navigate = useNavigate();
     const [employeeRows, setEmployeeRows] = useState<EmployeeRow[]>([]);
     const [employees, setEmployees] = useState<InstituteCoordinatorEmployeeModel[]>([]);
     const [option, setOption] = useState<Nullable<Option>>(null);
@@ -132,7 +131,7 @@ export const InstituteCoordinatorsCreateForm: FC<InstituteCoordinatorsCreateForm
         }
 
         await createInstituteCoordinator(model);
-        setCurrentPage('tablePage');
+        navigate(AppRoutes.INSTITUTE_COORDINATORS);
     }
 
     const tableRows = employeeRows.map((employeeRow, index) => {
@@ -172,7 +171,6 @@ export const InstituteCoordinatorsCreateForm: FC<InstituteCoordinatorsCreateForm
             formHeader={'Добавление ответственных за институт'}
             path={['Ответственные за институт']}
             onSave={handleFormSave}
-            setCurrentPage={setCurrentPage}
         >
             <FormField fieldName={'Институт или подразделение (обязательно)'}>
                 <TreeView

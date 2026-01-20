@@ -1,19 +1,21 @@
 import {EQUIPMENT_TYPE_TABLE_HEADERS} from "../../../constants/tableHeaders/tableHeaders.ts";
 import {FC} from "react";
+import { useNavigate } from 'react-router-dom';
 import {Table} from "../../../components/Table/Table";
 import {TableHeader} from "../../../components/Table/TableHeader/TableHeader";
 import {TableRow} from "../../../components/Table/TableRow/TableRow";
 import {TableColumn} from "../../../components/Table/TableColumn/TableColumn";
 import {EquipmentTypeModel} from '../../../types/apiTypes.ts';
-import {CurrentPage, Nullable} from "../../../types/types.ts";
+import {Nullable} from "../../../types/types.ts";
 import {useEquipmentTypes} from "../../../store/hooks.ts";
+import {AppRoutes, getEditPagePath} from "../../../constants/routes/enums.ts";
 
 type EquipmentTypeTableProps = {
     equipmentTypes: Nullable<EquipmentTypeModel[]>;
-    setCurrentPage: (page: CurrentPage) => void;
 }
 
-export const EquipmentTypeTable: FC<EquipmentTypeTableProps> = ({equipmentTypes, setCurrentPage}) => {
+export const EquipmentTypeTable: FC<EquipmentTypeTableProps> = ({equipmentTypes}) => {
+    const navigate = useNavigate();
     const {fetchEquipmentType} = useEquipmentTypes();
     const headers = EQUIPMENT_TYPE_TABLE_HEADERS.map((header) =>
         <TableHeader
@@ -22,9 +24,9 @@ export const EquipmentTypeTable: FC<EquipmentTypeTableProps> = ({equipmentTypes,
         />
     );
 
-    const handleOnUpdateClick = (id: number) => {
-        fetchEquipmentType(id);
-        setCurrentPage('updateFormPage');
+    const handleOnUpdateClick = async (id: number) => {
+        await fetchEquipmentType(id);
+        navigate(getEditPagePath(id, AppRoutes.EQUIPMENT_TYPES_EDIT));
     };
 
     return (

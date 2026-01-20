@@ -2,7 +2,7 @@ import {FC, useEffect, useState} from "react";
 import {Search, TreeView} from "urfu-ui-kit-react";
 import {ActionBar} from "../../../components/ActionBar/ActionBar.tsx";
 import {PaginationBar} from "../../../components/PaginationBar/PaginationBar.tsx";
-import {CurrentPage, Nullable, Option} from "../../../types/types.ts";
+import {Nullable, Option} from "../../../types/types.ts";
 import {InstituteCoordinatorsTable} from "./InstituteCoordinatorsTable.tsx";
 import {
     InstituteDepartmentResponseModel,
@@ -10,10 +10,10 @@ import {
 import {useInstituteCoordinators} from '../../../store/hooks.ts';
 
 interface InstituteCoordinatorsTablePageProps {
-    setCurrentPage: (page: CurrentPage) => void;
+    onCreateClick: () => void;
 }
 
-export const InstituteCoordinatorsTablePage: FC<InstituteCoordinatorsTablePageProps> = ({setCurrentPage}) => {
+export const InstituteCoordinatorsTablePage: FC<InstituteCoordinatorsTablePageProps> = ({onCreateClick}) => {
     const [currentPage, setCurrentPageNumber] = useState(1);
     const [currentBatchSize, setCurrentBatchSize] = useState(20);
     const [departments, setDepartments] = useState<InstituteDepartmentResponseModel[]>([]);
@@ -35,10 +35,6 @@ export const InstituteCoordinatorsTablePage: FC<InstituteCoordinatorsTablePagePr
         });
 
         setOption(null);
-    }
-
-    const handleAddInstituteCoordinator = () => {
-        setCurrentPage('createFormPage');
     }
 
     const handleSearchValueChange = (item: string) => {
@@ -85,7 +81,7 @@ export const InstituteCoordinatorsTablePage: FC<InstituteCoordinatorsTablePagePr
 
     return (
         <div className={'audienceRegistryWrap'}>
-            <ActionBar onAddClick={handleAddInstituteCoordinator} onExportClick={() => {}} display={'left'}>
+            <ActionBar onAddClick={onCreateClick} onExportClick={() => {}} display={'left'}>
                 <TreeView
                     data={getTreeViewOptions()}
                     onClick={handleOptionChange}
@@ -101,7 +97,7 @@ export const InstituteCoordinatorsTablePage: FC<InstituteCoordinatorsTablePagePr
                     className={'width300'}
                 />
             </ActionBar>
-            <InstituteCoordinatorsTable instituteCoordinators={instituteCoordinatorsList.data} setCurrentPage={setCurrentPage}/>
+            <InstituteCoordinatorsTable instituteCoordinators={instituteCoordinatorsList.data} />
             <PaginationBar
                 currentPage={currentPage}
                 setCurrentPage={setCurrentPageNumber}

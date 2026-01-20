@@ -7,9 +7,11 @@ import {TableHeader} from "../../components/Table/TableHeader/TableHeader";
 import {ADMINISTRATION_OPERATOR_DEPARTMENT_FILTER_TABLE_HEADERS} from "../../constants/tableHeaders/tableHeaders.ts";
 import {TableRow} from "../../components/Table/TableRow/TableRow";
 import {TableColumn} from "../../components/Table/TableColumn/TableColumn";
-import {CurrentPage, Nullable, SelectValue} from "../../types/types.ts";
+import {Nullable, SelectValue} from "../../types/types.ts";
 import {useOperatorDepartments, useRooms} from '../../store/hooks.ts';
 import {mapToSelectValue} from "../EquipmentRegistry/EquipmentRegistryFilterForm/utils.ts";
+import {useNavigate} from "react-router-dom";
+import {AppRoutes} from "../../constants/routes/enums.ts";
 
 type FilterValues = {
     name: Nullable<string>;
@@ -34,11 +36,8 @@ const headers = ADMINISTRATION_OPERATOR_DEPARTMENT_FILTER_TABLE_HEADERS.map((hea
     />
 )
 
-interface AdministrationOperatorDepartmentCreateFormProps {
-    setCurrentPage: (page: CurrentPage) => void;
-}
-
-export const AdministrationOperatorDepartmentCreateForm: FC<AdministrationOperatorDepartmentCreateFormProps> = ({setCurrentPage}) => {
+export const AdministrationOperatorDepartmentCreateForm: FC = () => {
+    const navigate = useNavigate();
     const [selectedFilters, setSelectedFilters] = useState<FilterValues>(defaultFilterValues);
 
     const [rooms, setRooms] = useState<SelectValue[]>([]);
@@ -130,11 +129,11 @@ export const AdministrationOperatorDepartmentCreateForm: FC<AdministrationOperat
         };
 
         await createOperatorDepartment(model);
-        setCurrentPage('tablePage');
+        navigate(AppRoutes.OPERATOR_DEPARTMENTS);
     }
 
     return (
-        <Form formHeader={'Создание операторской'} path={['Операторская']} setCurrentPage={setCurrentPage} onSave={handleSaveButtonClick}>
+        <Form formHeader={'Создание операторской'} path={['Операторская']} onSave={handleSaveButtonClick}>
             <FormField fieldName={'Название операторской (обязательно)'}>
                 <InputText
                     placeholder={'Введите название операторской'}

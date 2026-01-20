@@ -1,23 +1,23 @@
 import {FC} from "react";
-import {useCurrentPage} from "../utils.ts";
+import { Routes, Route, useNavigate } from 'react-router-dom';
 import {InstituteCoordinatorsTablePage} from "./InstituteCoordinatorsTablePage/InstituteCoordinatorsTablePage.tsx";
 import {
     InstituteCoordinatorsCreateFormPage
 } from "./InstituteCoordinatorsCreateFormPage/InstituteCoordinatorsCreateFormPage.tsx";
+import {AppRoutes} from "../../constants/routes/enums.ts";
 
 export const InstituteCoordinators: FC = () => {
-    const {currentPage, setCurrentPage} = useCurrentPage();
+    const navigate = useNavigate();
 
-    const getInstituteCoordinatorsPage = () => {
-        switch (currentPage) {
-            case "tablePage":
-                return <InstituteCoordinatorsTablePage setCurrentPage={setCurrentPage}/>
-            case "createFormPage":
-                return <InstituteCoordinatorsCreateFormPage setCurrentPage={setCurrentPage}/>
-            default:
-                return null;
-        }
-    }
+    const handleCreateClick = () => {
+        navigate(AppRoutes.INSTITUTE_COORDINATORS_CREATE);
+    };
 
-    return getInstituteCoordinatorsPage();
+    return (
+        <Routes>
+            <Route path="/" element={<InstituteCoordinatorsTablePage onCreateClick={handleCreateClick} />} />
+            <Route path="/create" element={<InstituteCoordinatorsCreateFormPage />} />
+            <Route path="/edit/:id" element={<InstituteCoordinatorsCreateFormPage />} />
+        </Routes>
+    );
 }

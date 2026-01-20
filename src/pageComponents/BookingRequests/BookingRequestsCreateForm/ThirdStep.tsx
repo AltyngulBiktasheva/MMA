@@ -181,7 +181,7 @@ export const ThirdStep: FC = () => {
                 onCancel={handleHideModal}
                 notCloseClickOnBack
             >
-                <Form formHeader={'Добавление аудитории'} ignoreContainerPadding setCurrentPage={() => {}}>
+                <Form formHeader={'Добавление аудитории'} ignoreContainerPadding>
                     <FormFieldsGroup>
                         <FormField fieldName={'Дата мероприятия (обязательно)'} className={'width250'}>
                             <Calendar

@@ -4,7 +4,9 @@ import {FormField} from "../../../components/Form/FormField/FormField.tsx";
 import {Select, InputText} from "urfu-ui-kit-react";
 import {useEquipmentSchemas, useEquipmentTypes} from '../../../store/hooks.ts';
 import {EquipmentTypeModel} from '../../../types/apiTypes.ts';
-import {CurrentPage, Nullable, SelectValue} from '../../../types/types.ts';
+import {Nullable, SelectValue} from '../../../types/types.ts';
+import {useNavigate} from "react-router-dom";
+import {AppRoutes} from "../../../constants/routes/enums.ts";
 
 type EquipmentTypeParam = {
     paramName: string;
@@ -12,11 +14,8 @@ type EquipmentTypeParam = {
     required: boolean;
 }
 
-interface EquipmentModelCreateFormProps {
-    setCurrentPage: (page: CurrentPage) => void;
-}
-
-export const EquipmentModelCreateForm: FC<EquipmentModelCreateFormProps> = ({setCurrentPage}) => {
+export const EquipmentModelCreateForm: FC = () => {
+    const navigate = useNavigate();
     const [equipmentTypes, setEquipmentTypes] = useState<Nullable<EquipmentTypeModel[]>>([]);
     const [equipmentType, setEquipmentType] = useState<Nullable<EquipmentTypeModel>>(null);
     const [equipmentTypeParamsValues, setEquipmentTypeParamsValues] = useState<EquipmentTypeParam[]>([])
@@ -65,7 +64,7 @@ export const EquipmentModelCreateForm: FC<EquipmentModelCreateFormProps> = ({set
             parameterValues: parameterValues,
         });
 
-        setCurrentPage('tablePage');
+        navigate(AppRoutes.EQUIPMENT_MODELS);
     }
 
     const handleEquipmentTypeChange = (newValue: SelectValue) => {
@@ -106,7 +105,7 @@ export const EquipmentModelCreateForm: FC<EquipmentModelCreateFormProps> = ({set
     });
 
     return (
-        <Form formHeader={'Добавление модели оборудования'} path={['Модели оборудования']} onSave={handleSaveButtonClick} setCurrentPage={setCurrentPage}>
+        <Form formHeader={'Добавление модели оборудования'} path={['Модели оборудования']} onSave={handleSaveButtonClick}>
             <FormField fieldName={'Название модели (обязательно)'}>
                 <InputText
                     placeholder={'Введите название модели'}

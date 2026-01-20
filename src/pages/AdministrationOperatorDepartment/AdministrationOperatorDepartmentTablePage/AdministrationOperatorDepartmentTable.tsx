@@ -1,17 +1,18 @@
 import {FC, useEffect} from "react";
+import { useNavigate } from 'react-router-dom';
 import {Table} from "../../../components/Table/Table";
 import {ADMINISTRATION_OPERATOR_DEPARTMENT_FILTER_HEADERS} from "../../../constants/tableHeaders/tableHeaders.ts";
 import {TableHeader} from "../../../components/Table/TableHeader/TableHeader";
 import {TableRow} from "../../../components/Table/TableRow/TableRow";
 import {TableColumn} from "../../../components/Table/TableColumn/TableColumn";
 import {OperatorDepartmentModel, OperatorModel} from '../../../types/apiTypes.ts';
-import {CurrentPage, Nullable} from "../../../types/types.ts";
+import {Nullable} from "../../../types/types.ts";
 import {useOperatorDepartments, useRooms} from "../../../store/hooks.ts";
+import {AppRoutes, getEditPagePath} from "../../../constants/routes/enums.ts";
 
 type AdministrationOperatorDepartmentTableProps = {
     operatorDepartments: Nullable<OperatorDepartmentModel[]>;
     operators: Nullable<OperatorModel[]>;
-    setCurrentPage: (page: CurrentPage) => void;
 }
 
 const headers = ADMINISTRATION_OPERATOR_DEPARTMENT_FILTER_HEADERS.map((header) =>
@@ -21,7 +22,8 @@ const headers = ADMINISTRATION_OPERATOR_DEPARTMENT_FILTER_HEADERS.map((header) =
     />
 )
 
-export const AdministrationOperatorDepartmentTable: FC<AdministrationOperatorDepartmentTableProps> = ({operatorDepartments, operators, setCurrentPage}) => {
+export const AdministrationOperatorDepartmentTable: FC<AdministrationOperatorDepartmentTableProps> = ({operatorDepartments, operators}) => {
+    const navigate = useNavigate();
     const {fetchOperatorDepartment} = useOperatorDepartments();
     const {fetchRooms, roomsList} = useRooms();
 
@@ -55,9 +57,9 @@ export const AdministrationOperatorDepartmentTable: FC<AdministrationOperatorDep
         return foundOperators.map((operator) => operator.email);
     }
 
-    const handleUpdateClick = (id: number) => {
-        fetchOperatorDepartment(id);
-        setCurrentPage('updateFormPage');
+    const handleUpdateClick = async (id: number) => {
+        await fetchOperatorDepartment(id);
+        navigate(getEditPagePath(id, AppRoutes.OPERATOR_DEPARTMENTS_EDIT));
     }
 
     return (

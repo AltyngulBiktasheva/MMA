@@ -1,4 +1,5 @@
-import {FC, useState} from "react";
+import { FC, useState } from "react";
+import { Link, useLocation } from 'react-router-dom';
 import './Menu.css';
 import {
     AdministrationIcon,
@@ -9,29 +10,31 @@ import {
     ApplicationsIcon,
     RoomRegistryIcon,
     PublishedRoomsIcon
-} from './icons.tsx'
-import {PageType} from "../../pages/pageType.ts";
-import {Nullable} from "../../types/types.ts";
+} from './icons.tsx';
+import { PageType } from "../../pages/pageType.ts";
+import { Nullable } from "../../types/types.ts";
+import {AppRoutes} from "../../constants/routes/enums.ts";
 
 interface MenuProps {
     activePage: Nullable<PageType>;
-    setActivePage: (activePage: Nullable<PageType>) => void;
 }
 
 type MenuItems = {
     page: Nullable<PageType>;
     title: string;
+    path: string;
 }
 
-export const Menu: FC<MenuProps> = ({activePage, setActivePage}) => {
+export const Menu: FC<MenuProps> = ({ activePage }) => {
     const [isMenuOpened, setIsMenuOpened] = useState(true);
     const [hoveredItem, setHoveredItem] = useState<Nullable<PageType | 'PublishedRooms' | 'Administration'>>(null);
+    const location = useLocation();
 
     // Определяем цвет в зависимости от активной страницы или ховера
     const getIconColor = (page: Nullable<PageType | 'PublishedRooms' | 'Administration'>) => {
         if (page === activePage) return '#1E4391';
-        if (page === hoveredItem) return '#1E4391'; // Цвет при ховере
-        return '#545454'; // Обычный цвет
+        if (page === hoveredItem) return '#1E4391';
+        return '#545454';
     };
 
     // Определяем цвет текста
@@ -65,22 +68,27 @@ export const Menu: FC<MenuProps> = ({activePage, setActivePage}) => {
         {
             page: 'AudienceRegistry',
             title: 'Реестр аудиторий',
+            path: AppRoutes.AUDIENCE_REGISTRY,
         },
         {
             page: 'ApplicationsModeration',
             title: 'Модерация заявок',
+            path: AppRoutes.APPLICATIONS_MODERATION,
         },
         {
             page: 'BookingRequests',
             title: 'Заявки',
+            path: AppRoutes.BOOKING_REQUESTS,
         },
         {
             page: 'EquipmentRegistry',
             title: 'Реестр оборудования',
+            path: AppRoutes.EQUIPMENT_REGISTRY,
         },
         {
             page: 'Schedule',
             title: 'Расписание',
+            path: AppRoutes.SCHEDULE,
         },
     ];
 
@@ -88,28 +96,28 @@ export const Menu: FC<MenuProps> = ({activePage, setActivePage}) => {
         {
             page: 'AdministrationOperatorDepartment',
             title: 'Операторские',
+            path: AppRoutes.OPERATOR_DEPARTMENTS,
         },
         {
             page: 'EquipmentType',
             title: 'Типы оборудования',
+            path: AppRoutes.EQUIPMENT_TYPES,
         },
         {
             page: 'EquipmentModel',
             title: 'Модели оборудования',
+            path: AppRoutes.EQUIPMENT_MODELS,
         },
         {
             page: 'InstituteCoordinators',
             title: 'Ответственный от институтов',
+            path: AppRoutes.INSTITUTE_COORDINATORS,
         },
     ];
 
     const handleMenuOpenClick = () => {
         setIsMenuOpened((prevState) => !prevState);
     }
-
-    const handleSectionClick = (page: Nullable<PageType>) => {
-        setActivePage(page);
-    };
 
     // Обработчики для ховера
     const handleMouseEnter = (page: Nullable<PageType | 'PublishedRooms' | 'Administration'>) => {
@@ -139,20 +147,30 @@ export const Menu: FC<MenuProps> = ({activePage, setActivePage}) => {
                             Опубликованные аудитории
                         </li>
                         {menuItems.map((item, index) => {
-                            const isActive = item.page === activePage;
+                            const isActive = location.pathname === item.path;
                             const textColor = getTextColor(item.page);
 
                             return (
                                 <li
                                     key={`menu-item-${index}`}
                                     className={`u-collapsible-menu-list-item u-menu-title menuItemWrap ${isActive && 'u-menu-active'}`}
-                                    onClick={() => handleSectionClick(item.page)}
                                     onMouseEnter={() => handleMouseEnter(item.page)}
                                     onMouseLeave={handleMouseLeave}
                                     style={{ color: textColor, cursor: 'pointer' }}
                                 >
-                                    {getIconForPage(item.page)}
-                                    {item.title}
+                                    <Link
+                                        to={item.path}
+                                        style={{
+                                            display: 'flex',
+                                            alignItems: 'center',
+                                            gap: '8px',
+                                            color: 'inherit',
+                                            textDecoration: 'none'
+                                        }}
+                                    >
+                                        {getIconForPage(item.page)}
+                                        {item.title}
+                                    </Link>
                                 </li>
                             )
                         })}
@@ -166,7 +184,7 @@ export const Menu: FC<MenuProps> = ({activePage, setActivePage}) => {
                             Администрирование
                         </li>
                         {menuSubitems.map((item, index) => {
-                            const isActive = item.page === activePage;
+                            const isActive = location.pathname === item.path;
                             const textColor = getTextColor(item.page);
 
                             return (
@@ -174,22 +192,31 @@ export const Menu: FC<MenuProps> = ({activePage, setActivePage}) => {
                                     key={`subitem-${index}`}
                                     className={`u-collapsible-menu-list-item u-menu-subtitle ${isActive && 'u-menu-active'}`}
                                     style={{
-                                        display: 'inherit',
+                                        display: 'flex',
+                                        flexDirection: 'row',
                                         color: textColor,
                                         cursor: 'pointer'
                                     }}
-                                    onClick={() => handleSectionClick(item.page)}
                                     onMouseEnter={() => handleMouseEnter(item.page)}
                                     onMouseLeave={handleMouseLeave}
                                 >
-                                    {item.title}
+                                    <Link
+                                        to={item.path}
+                                        style={{
+                                            color: 'inherit',
+                                            textDecoration: 'none',
+                                            width: '100%',
+                                            display: 'block'
+                                        }}
+                                    >
+                                        {item.title}
+                                    </Link>
                                 </li>
                             )
                         })}
                         <li
                             key="information-item"
-                            className={`u-collapsible-menu-list-item u-menu-title menuItemWrap ${activePage === 'Information' && 'u-menu-active'}`}
-                            onClick={() => handleSectionClick('Information')}
+                            className={`u-collapsible-menu-list-item u-menu-title menuItemWrap ${location.pathname === AppRoutes.INFORMATION && 'u-menu-active'}`}
                             onMouseEnter={() => handleMouseEnter('Information')}
                             onMouseLeave={handleMouseLeave}
                             style={{
@@ -197,8 +224,19 @@ export const Menu: FC<MenuProps> = ({activePage, setActivePage}) => {
                                 cursor: 'pointer'
                             }}
                         >
-                            {getIconForPage('Information')}
-                            Описание
+                            <Link
+                                to={AppRoutes.INFORMATION}
+                                style={{
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    gap: '8px',
+                                    color: 'inherit',
+                                    textDecoration: 'none'
+                                }}
+                            >
+                                {getIconForPage('Information')}
+                                Описание
+                            </Link>
                         </li>
                     </ul>
                 </div>

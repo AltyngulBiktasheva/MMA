@@ -1,17 +1,18 @@
 import { TableHeader } from "../../../components/Table/TableHeader/TableHeader.tsx";
 import {BOOKING_REQUESTS_TABLE_HEADERS} from "../../../constants/tableHeaders/tableHeaders.ts";
 import {FC, useEffect, useState} from "react";
+import { useNavigate } from 'react-router-dom';
 import {Table} from "../../../components/Table/Table.tsx";
 import { TableRow } from "../../../components/Table/TableRow/TableRow.tsx";
 import {TableColumn} from "../../../components/Table/TableColumn/TableColumn.tsx";
 import {BookingRequestModel, BookingStatus, RoomModel} from '../../../types/apiTypes.ts';
-import {CurrentPage, Nullable} from "../../../types/types.ts";
+import {Nullable} from "../../../types/types.ts";
 import {formatCreatedAt, formatDate} from "../../../pageComponents/BookingRequests/utils.ts";
 import {useBookingRequests, useRooms} from "../../../store/hooks.ts";
+import {AppRoutes, getEditPagePath} from "../../../constants/routes/enums.ts";
 
 type BookingRequestsTableProps = {
     bookingRequest: Nullable<BookingRequestModel[]>;
-    setCurrentPage: (currentPage: CurrentPage) => void;
 }
 
 const headers = BOOKING_REQUESTS_TABLE_HEADERS.map((header) => (
@@ -21,7 +22,8 @@ const headers = BOOKING_REQUESTS_TABLE_HEADERS.map((header) => (
     />
 ));
 
-export const BookingRequestsTable: FC<BookingRequestsTableProps> = ({bookingRequest, setCurrentPage}) => {
+export const BookingRequestsTable: FC<BookingRequestsTableProps> = ({bookingRequest}) => {
+    const navigate = useNavigate();
     const {roomsList, fetchRooms} = useRooms();
     const {fetchBookingRequest} = useBookingRequests();
     const [rooms, setRooms] = useState<RoomModel[]>([]);
@@ -79,9 +81,9 @@ export const BookingRequestsTable: FC<BookingRequestsTableProps> = ({bookingRequ
         return roomName.name;
     }
 
-    const handleUpdateClick = (id: number) => {
-        fetchBookingRequest(id);
-        setCurrentPage('updateFormPage');
+    const handleUpdateClick = async (id: number) => {
+        await fetchBookingRequest(id);
+        navigate(getEditPagePath(id, AppRoutes.BOOKING_REQUESTS_EDIT));
     };
 
     return (

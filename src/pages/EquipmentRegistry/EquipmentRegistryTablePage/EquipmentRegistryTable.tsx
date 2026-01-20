@@ -1,21 +1,23 @@
 import {FC} from "react";
+import { useNavigate } from 'react-router-dom';
 import {Table} from "../../../components/Table/Table";
 import {EQUIPMENT_REGISTRY_TABLE_HEADERS} from "../../../constants/tableHeaders/tableHeaders.ts";
 import {TableHeader} from "../../../components/Table/TableHeader/TableHeader";
 import {TableRow} from "../../../components/Table/TableRow/TableRow";
 import {TableColumn} from "../../../components/Table/TableColumn/TableColumn";
 import {EquipmentModel, EquipmentStatus} from '../../../types/apiTypes.ts';
-import {CurrentPage, Nullable} from "../../../types/types.ts";
+import {Nullable} from "../../../types/types.ts";
 import {RoomMapping} from "../../../hooks/roomMappings.ts";
 import {useEquipments} from "../../../store/hooks.ts";
+import {AppRoutes, getEditPagePath} from "../../../constants/routes/enums.ts";
 
 type EquipmentRegistryTableProps = {
     equipments: Nullable<EquipmentModel[]>;
     roomMappings: Nullable<RoomMapping>;
-    setCurrentPage: (currentPage: CurrentPage) => void;
 }
 
-export const EquipmentRegistryTable: FC<EquipmentRegistryTableProps> = ({equipments, roomMappings, setCurrentPage}) => {
+export const EquipmentRegistryTable: FC<EquipmentRegistryTableProps> = ({equipments, roomMappings}) => {
+    const navigate = useNavigate();
     const {fetchEquipment} = useEquipments();
 
     const headers = EQUIPMENT_REGISTRY_TABLE_HEADERS.map((header) =>
@@ -49,9 +51,9 @@ export const EquipmentRegistryTable: FC<EquipmentRegistryTableProps> = ({equipme
         return roomMappings ? roomMappings[id] : 'Аудитория не найдена';
     }
 
-    const handleUpdateClick = (id: number) => {
-        fetchEquipment(id);
-        setCurrentPage('updateFormPage');
+    const handleUpdateClick = async (id: number) => {
+        await fetchEquipment(id);
+        navigate(getEditPagePath(id, AppRoutes.EQUIPMENT_REGISTRY_EDIT));
     }
 
     return (

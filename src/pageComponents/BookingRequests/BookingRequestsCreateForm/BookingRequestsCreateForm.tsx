@@ -3,12 +3,7 @@ import { Form } from "../../../components/Form/Form.tsx";
 import { FirstStep } from "./FirstStep.tsx";
 import { SecondStep } from "./SecondStep.tsx";
 import { ThirdStep } from "./ThirdStep.tsx";
-import { CurrentPage } from "../../../types/types.ts";
 import {useBookingRequestForm} from "../../../contexts/BookingRequestsFormContext.tsx";
-
-interface BookingRequestsCreateFormProps {
-    setCurrentPage: (page: CurrentPage) => void;
-}
 
 const BookingRequestsCreateFormContent: FC<{ step: number }> = ({ step }) => {
     const getStepHeader = () => {
@@ -28,7 +23,7 @@ const BookingRequestsCreateFormContent: FC<{ step: number }> = ({ step }) => {
     );
 };
 
-export const BookingRequestsCreateForm: FC<BookingRequestsCreateFormProps> = ({ setCurrentPage }) => {
+export const BookingRequestsCreateForm: FC = () => {
     const {onSaveClick} = useBookingRequestForm();
     const [step, setStep] = useState<number>(1);
     const lastStep = 3;
@@ -40,7 +35,6 @@ export const BookingRequestsCreateForm: FC<BookingRequestsCreateFormProps> = ({ 
             step={step}
             setStep={setStep}
             lastStep={lastStep}
-            setCurrentPage={setCurrentPage}
             onSave={onSaveClick}
         >
             <BookingRequestsCreateFormContent step={step} />

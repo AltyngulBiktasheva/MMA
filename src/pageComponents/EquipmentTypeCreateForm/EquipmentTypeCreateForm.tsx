@@ -12,7 +12,8 @@ import {
 import {TableHeader} from "../../components/Table/TableHeader/TableHeader";
 import {useEquipmentTypes} from '../../store/hooks.ts';
 import {EquipmentParameterDescriptorModel} from '../../types/apiTypes.ts';
-import {CurrentPage} from "../../types/types.ts";
+import {useNavigate} from "react-router-dom";
+import {AppRoutes} from "../../constants/routes/enums.ts";
 
 type Parameter = {
     name: string;
@@ -27,11 +28,8 @@ const headers = EQUIPMENT_TYPE_FILTER_TABLE_HEADERS.map((header) =>
     />
 )
 
-interface EquipmentTypeCreateFormProps {
-    setCurrentPage: (page: CurrentPage) => void;
-}
-
-export const EquipmentTypeCreateForm: FC<EquipmentTypeCreateFormProps> = ({setCurrentPage}) => {
+export const EquipmentTypeCreateForm: FC = () => {
+    const navigate = useNavigate();
     const [parameters, setParameters] = useState<Parameter[]>([]);
     const [name, setName] = useState<string>('');
 
@@ -47,7 +45,7 @@ export const EquipmentTypeCreateForm: FC<EquipmentTypeCreateFormProps> = ({setCu
             }),
         });
 
-        setCurrentPage('tablePage');
+        navigate(AppRoutes.EQUIPMENT_TYPES);
     }
 
     const tableRows = parameters.map((op, index) =>
@@ -101,7 +99,7 @@ export const EquipmentTypeCreateForm: FC<EquipmentTypeCreateFormProps> = ({setCu
     }
 
     return (
-        <Form formHeader={'Добавление типа оборудования'} path={['Типы оборудования']} onSave={handleSaveButtonClick} setCurrentPage={setCurrentPage}>
+        <Form formHeader={'Добавление типа оборудования'} path={['Типы оборудования']} onSave={handleSaveButtonClick}>
             <FormField fieldName={'Название оборудования (обязательно)'}>
                 <InputText placeholder={'Введите название оборудования'}
                            value={name}

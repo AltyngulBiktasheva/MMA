@@ -5,15 +5,14 @@ import {
     EquipmentRegistryFilterForm
 } from "../../../pageComponents/EquipmentRegistry/EquipmentRegistryFilterForm/EquipmentRegistryFilterForm";
 import {EquipmentRegistryTable} from "./EquipmentRegistryTable";
-import {CurrentPage} from "../../../types/types";
 import {useEquipments, useEquipmentSchemas, useEquipmentTypes, useRooms} from '../../../store/hooks.ts';
 import {useRoomMappings} from "../../../hooks/roomMappings.ts";
 
 interface EquipmentRegistryTablePageProps {
-    setCurrentPage: (page: CurrentPage) => void;
+    onCreateClick: () => void;
 }
 
-export const EquipmentRegistryTablePage: FC<EquipmentRegistryTablePageProps> = ({setCurrentPage}) => {
+export const EquipmentRegistryTablePage: FC<EquipmentRegistryTablePageProps> = ({onCreateClick}) => {
     const [isFilterOpened, setIsFilterOpened] = useState(false);
 
     const [currentPage, setCurrentPageNumber] = useState(1);
@@ -23,10 +22,6 @@ export const EquipmentRegistryTablePage: FC<EquipmentRegistryTablePageProps> = (
 
     const handleFilterClick = () => {
         setIsFilterOpened(!isFilterOpened);
-    }
-
-    const handleAddEquipment = () => {
-        setCurrentPage('createFormPage');
     }
 
     const {
@@ -91,7 +86,7 @@ export const EquipmentRegistryTablePage: FC<EquipmentRegistryTablePageProps> = (
     return (
         <div className={'audienceRegistryWrap'}>
             <ActionBar
-                onAddClick={handleAddEquipment}
+                onAddClick={onCreateClick}
                 onExportClick={() => {}}
                 onFilterClick={handleFilterClick}
                 filterForm={<EquipmentRegistryFilterForm
@@ -102,7 +97,7 @@ export const EquipmentRegistryTablePage: FC<EquipmentRegistryTablePageProps> = (
                 />}
                 isShowFilterForm={isFilterOpened}
             />
-            <EquipmentRegistryTable equipments={equipmentsList.data} roomMappings={roomMappings} setCurrentPage={setCurrentPage}/>
+            <EquipmentRegistryTable equipments={equipmentsList.data} roomMappings={roomMappings} />
             <PaginationBar
                 currentPage={currentPage}
                 setCurrentPage={setCurrentPageNumber}

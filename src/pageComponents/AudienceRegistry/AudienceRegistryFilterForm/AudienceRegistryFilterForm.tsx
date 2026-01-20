@@ -201,7 +201,7 @@ export const AudienceRegistryFilterForm: FC<AudienceRegistryFilterFormProps> = (
                     selected={selectedFilters.fixDeadline || null}
                     placeholder={getPlaceholder('fixDeadline')}
                     className={'filterInputs'}
-                    onChange={(e: string) => {console.log(e);handleFiltersChange('fixDeadline', e)}}
+                    onChange={(e: string) => handleFiltersChange('fixDeadline', e)}
                     styleInputContainer={{zIndex: '2'}}
                     minWidth={'calc((100% - 16px * 2) / 3)'}/>
             </FilterFormGroup>

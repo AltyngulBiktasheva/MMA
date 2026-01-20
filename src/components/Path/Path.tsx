@@ -2,8 +2,8 @@ import {FC} from "react";
 
 interface PathProps {
     path: string[];
-    currentPage: string;
     onClick: () => void;
+    currentPage: string;
 }
 
 export const Path: FC<PathProps> = ({path, currentPage, onClick}) => {
@@ -15,5 +15,5 @@ export const Path: FC<PathProps> = ({path, currentPage, onClick}) => {
             {pathComponents}
             <a className="u-bc-last">{currentPage}</a>
         </div>
-    )
-}
+    );
+};

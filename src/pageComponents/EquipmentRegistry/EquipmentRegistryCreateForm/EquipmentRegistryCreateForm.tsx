@@ -7,9 +7,11 @@ import {useEquipments, useEquipmentSchemas, useRooms} from '../../../store/hooks
 import {
     EquipmentStatus,
 } from '../../../types/apiTypes.ts';
-import {CurrentPage, Nullable, SelectValue} from "../../../types/types.ts";
+import {Nullable, SelectValue} from "../../../types/types.ts";
 import {equipmentStatus} from '../../../constants/enums.ts';
 import {mapToSelectValue} from "../EquipmentRegistryFilterForm/utils.ts";
+import {useNavigate} from "react-router-dom";
+import {AppRoutes} from "../../../constants/routes/enums.ts";
 
 type FormType = 1 | 2; //1 - one, 2 - many
 
@@ -28,11 +30,9 @@ const formType: SelectValue[] = [
     }
 ];
 
-interface EquipmentRegistryCreateFormProps {
-    setCurrentPage: (page: CurrentPage) => void;
-}
+export const EquipmentRegistryCreateForm: FC = () => {
+    const navigate = useNavigate();
 
-export const EquipmentRegistryCreateForm: FC<EquipmentRegistryCreateFormProps> = ({setCurrentPage}) => {
     const [currentFormType, setCurrentFormType] = useState<FormType | 0>(0);
     const [currentRoomId, setCurrentRoomId] = useState<number | string>('');
     const [currentRoomOption, setCurrentRoomOption] = useState<Nullable<SelectValue>>(null);
@@ -94,7 +94,6 @@ export const EquipmentRegistryCreateForm: FC<EquipmentRegistryCreateFormProps> =
     }, [equipmentSchemasList]);
 
     const getCurrentFormTypeForSelect = () => {
-        console.log(formType.find((type) => type.value === currentFormType))
         return formType.find((type) => type.value === currentFormType);
     };
 
@@ -179,11 +178,11 @@ export const EquipmentRegistryCreateForm: FC<EquipmentRegistryCreateFormProps> =
             count: +currentEquipmentCount,
         });
 
-        setCurrentPage('tablePage');
+        navigate(AppRoutes.EQUIPMENT_REGISTRY);
     }
 
     return (
-        <Form formHeader={'Создание оборудования'} path={['Реестр оборудования']} onSave={handleSaveButtonClick} setCurrentPage={setCurrentPage}>
+        <Form formHeader={'Создание оборудования'} path={['Реестр оборудования']} onSave={handleSaveButtonClick} >
             <FormField fieldName={'Тип добавления оборудования'}>
                 <Select options={formType} placeholder={'Выберите тип добавления оборудования'} value={getCurrentFormTypeForSelect()} onChange={handleFormTypeChange} minWidth={'calc((100% - 32px) / 2)'}/>
             </FormField>

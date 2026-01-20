@@ -2,21 +2,19 @@ import {FC} from "react";
 import {
     BookingRequestsCreateForm
 } from "../../../pageComponents/BookingRequests/BookingRequestsCreateForm/BookingRequestsCreateForm.tsx";
-import {CurrentPage} from "../../../types/types.ts";
 import {BookingRequestFormProvider} from "../../../contexts/BookingRequestsFormContext.tsx";
+import {useNavigate} from "react-router-dom";
+import {AppRoutes} from "../../../constants/routes/enums.ts";
 
-interface BookingRequestsCreateFormProps {
-    setCurrentPage: (page: CurrentPage) => void;
-}
-
-export const BookingRequestsCreateFormPage: FC<BookingRequestsCreateFormProps> = ({setCurrentPage}) => {
+export const BookingRequestsCreateFormPage: FC = () => {
+    const navigate = useNavigate();
     const handleSuccess = () => {
-        setCurrentPage('tablePage');
+        navigate(AppRoutes.BOOKING_REQUESTS)
     };
 
     return (
         <BookingRequestFormProvider onSuccess={handleSuccess}>
-            <BookingRequestsCreateForm setCurrentPage={setCurrentPage}/>
+            <BookingRequestsCreateForm />
         </BookingRequestFormProvider>
     );
 };

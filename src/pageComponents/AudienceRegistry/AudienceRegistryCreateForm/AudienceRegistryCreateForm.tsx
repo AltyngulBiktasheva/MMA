@@ -13,8 +13,10 @@ import {
 } from '../../../types/apiTypes.ts';
 import {useRooms} from '../../../store/hooks.ts';
 import {useAttachments} from '../../../hooks/hooks.ts';
-import {CurrentPage, Nullable, SelectValue} from "../../../types/types.ts";
+import {Nullable, SelectValue} from "../../../types/types.ts";
 import {hasConditioning, roomLayout, roomNetType, roomStatus, roomType} from '../../../constants/enums.ts';
+import {useNavigate} from "react-router-dom";
+import {AppRoutes} from "../../../constants/routes/enums.ts";
 
 type FormType = {
     name: string;
@@ -58,11 +60,8 @@ const defaultForm: FormType = {
     photoFile: null,
 }
 
-interface AudienceRegistryCreateFormProps {
-    setCurrentPage: (page: CurrentPage) => void;
-}
-
-export const AudienceRegistryCreateForm: FC<AudienceRegistryCreateFormProps> = ({setCurrentPage}) => {
+export const AudienceRegistryCreateForm: FC = () => {
+    const navigate = useNavigate();
     const [formState, setFormState] = useState<FormType>(defaultForm);
     const [, setPngFile] = useState<Nullable<File>>(null);
     const [, setPdfFile] = useState<Nullable<File>>(null);
@@ -73,7 +72,6 @@ export const AudienceRegistryCreateForm: FC<AudienceRegistryCreateFormProps> = (
     } = useAttachments();
 
     const handleFormChange = (key: FormKey, value: Nullable<string | number | boolean | SelectValue | SelectValue[] | FileDescriptorModel>) => {
-        console.log(value);
         setFormState((prevState) => ({...prevState, [key]: value}));
     }
 
@@ -94,7 +92,6 @@ export const AudienceRegistryCreateForm: FC<AudienceRegistryCreateFormProps> = (
             return;
         }
 
-        console.log('HERE')
         // try {
         //     const fileId = crypto.randomUUID();
         //     await uploadAttachment(fileId, file.name, 1, file);
@@ -119,7 +116,6 @@ export const AudienceRegistryCreateForm: FC<AudienceRegistryCreateFormProps> = (
             const roomStatusValue = formState.roomStatus?.value as RoomStatusModel || 'Unspecified';
             const hasConditioningValue = formState.hasConditioning?.value === 'True';
 
-            console.log('HEREEEEEEEE')
 
             await createRoom({
                 name: formState.name,
@@ -143,7 +139,7 @@ export const AudienceRegistryCreateForm: FC<AudienceRegistryCreateFormProps> = (
 
             // Сброс формы после успешного сохранения
             setFormState(defaultForm);
-            setCurrentPage('tablePage');
+            navigate(AppRoutes.AUDIENCE_REGISTRY);
             console.log('SUCCESS');
             console.log({
                 name: formState.name,
@@ -232,7 +228,6 @@ export const AudienceRegistryCreateForm: FC<AudienceRegistryCreateFormProps> = (
             path={['Реестр аудиторий']}
             onSave={handleFormSave}
             onClear={handleFormClear}
-            setCurrentPage={setCurrentPage}
         >
             <FormField fieldName={'Название аудитории (обязательно)'}>
                 <InputText

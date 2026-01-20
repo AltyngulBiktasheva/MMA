@@ -1,8 +1,9 @@
 import {FC, ReactNode} from "react";
-import {Button} from "urfu-ui-kit-react"
+import {useNavigate} from 'react-router-dom';
+import {Button} from "urfu-ui-kit-react";
 import {Path} from "../Path/Path";
-import './Form.css'
-import {CurrentPage, Nullable} from '../../types/types.ts';
+import './Form.css';
+import {Nullable} from '../../types/types.ts';
 
 interface FormProps {
     formHeader: string;
@@ -13,21 +14,31 @@ interface FormProps {
     setStep?: (step: number) => void;
     lastStep?: number;
     ignoreContainerPadding?: boolean;
-    setCurrentPage: (page: CurrentPage) => void;
     onClear?: () => void;
 }
 
-export const Form: FC<FormProps> = ({formHeader, children, path, step, setStep, lastStep, onSave, setCurrentPage, onClear, ignoreContainerPadding = false }) => {
+export const Form: FC<FormProps> = (
+    {
+        formHeader,
+        children,
+        path,
+        step,
+        setStep,
+        lastStep,
+        onSave,
+        onClear,
+        ignoreContainerPadding = false,
+    }) => {
+    const navigate = useNavigate();
+
     const handleBackClick = () => {
         if (!setStep || !step) return;
-
         setStep(step - 1);
     }
 
     const handleNextClick = () => {
         if (!setStep || !step) return;
-
-        setStep (step + 1);
+        setStep(step + 1);
     };
 
     const handleSaveClick = () => {
@@ -35,7 +46,10 @@ export const Form: FC<FormProps> = ({formHeader, children, path, step, setStep, 
     }
 
     const handleExitClick = () => {
-        setCurrentPage && setCurrentPage('tablePage');
+        // Возвращаемся на страницу таблицы (убираем последний сегмент пути)
+        const currentPath = window.location.pathname;
+        const basePath = currentPath.split('/').slice(0, -1).join('/') || '/';
+        navigate(basePath);
         onClear && onClear();
     }
 
@@ -44,11 +58,10 @@ export const Form: FC<FormProps> = ({formHeader, children, path, step, setStep, 
             return (
                 <div className={'formButtons'}>
                     <Button size={'small'} onClick={handleSaveClick}>Сохранить</Button>
-                    <Button size={'small'} onClick={handleExitClick} variant={'danger-outline'}>Сбросить</Button>
+                    <Button size={'small'} onClick={handleExitClick} variant={'danger-outline'}>Сброс</Button>
                 </div>
             );
         }
-
 
         if (lastStep === step) {
             return (
@@ -77,9 +90,16 @@ export const Form: FC<FormProps> = ({formHeader, children, path, step, setStep, 
         }
     };
 
+    const handlePathClick = () => {
+        const currentPath = window.location.pathname;
+        const basePath = currentPath.split('/').slice(0, 2).join('/') || '/';
+        console.log(basePath);
+        navigate(basePath);
+    };
+
     return (
         <div className={'formWrap'}>
-            {path && <Path path={path} onClick={() => setCurrentPage && setCurrentPage('tablePage')} currentPage={formHeader}/>}
+            {path && <Path path={path} onClick={handlePathClick} currentPage={formHeader}/>}
             <h3 className={'clr-blue-main'}>{formHeader}</h3>
             <div className={'formContainer'} style={ignoreContainerPadding ? {padding: '0'} : {}}>
                 <div className={'formBody'}>
