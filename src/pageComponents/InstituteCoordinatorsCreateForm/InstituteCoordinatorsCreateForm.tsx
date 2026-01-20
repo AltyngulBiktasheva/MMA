@@ -1,4 +1,5 @@
 import {FC, useEffect, useState} from "react";
+import { v4 as uuidv4 } from 'uuid';
 import {TreeView, Button, SearchSelect} from "urfu-ui-kit-react";
 import {Form} from "../../components/Form/Form.tsx";
 import {FormField} from "../../components/Form/FormField/FormField.tsx";
@@ -74,7 +75,7 @@ export const InstituteCoordinatorsCreateForm: FC<InstituteCoordinatorsCreateForm
     const handleEmployeeAdd = () => {
         setEmployeeRows((prevState) => ([
             ...prevState,
-            {name: '', id: crypto.randomUUID()}
+            {name: '', id: uuidv4()}
         ]));
 
         console.log(departments, instituteCoordinators);

@@ -1,4 +1,5 @@
 import {FC, useState} from "react";
+import { v4 as uuidv4 } from 'uuid';
 import {Checkbox, InputText, Button} from "urfu-ui-kit-react";
 import {Form} from "../../components/Form/Form";
 import {FormField} from "../../components/Form/FormField/FormField";
@@ -96,7 +97,7 @@ export const EquipmentTypeCreateForm: FC<EquipmentTypeCreateFormProps> = ({setCu
     }
 
     const handleParameterAdd = () => {
-        setParameters([...parameters, {name: '', isRequired: false, id: crypto.randomUUID()}])
+        setParameters([...parameters, {name: '', isRequired: false, id: uuidv4()}])
     }
 
     return (
