@@ -245,6 +245,7 @@ export interface CreateEquipmentModel {
     networkEquipmentIp?: string | null;
     comment?: string | null;
     status?: EquipmentStatus | null;
+    count: number;
 }
 
 // Rooms

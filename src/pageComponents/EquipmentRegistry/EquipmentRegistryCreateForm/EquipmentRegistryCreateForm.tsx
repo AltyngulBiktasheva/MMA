@@ -176,6 +176,7 @@ export const EquipmentRegistryCreateForm: FC<EquipmentRegistryCreateFormProps> =
             networkEquipmentIp: currentNetworkEquipmentIp,
             comment: currentComment,
             status: currentStatus,
+            count: currentEquipmentCount,
         });
 
         setCurrentPage('tablePage');
