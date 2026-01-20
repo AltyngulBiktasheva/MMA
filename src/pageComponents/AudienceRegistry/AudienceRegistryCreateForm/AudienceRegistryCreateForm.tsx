@@ -10,7 +10,8 @@ import {
     RoomStatusModel,
     RoomTypeModel
 } from '../../../types/apiTypes.ts';
-import {useAttachments, useRooms} from '../../../hooks/hooks.ts';
+import {useRooms} from '../../../store/hooks.ts';
+import {useAttachments} from '../../../hooks/hooks.ts';
 import {CurrentPage, Nullable, SelectValue} from "../../../types/types.ts";
 import {hasConditioning, roomLayout, roomNetType, roomStatus, roomType} from '../../../constants/enums.ts';
 

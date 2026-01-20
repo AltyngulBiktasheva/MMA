@@ -6,6 +6,8 @@ import {
     CreateRoomModel,
     JsonPatchDocumentOfPatchRoomModel,
     RoomsFilterModel,
+    RoomScheduleModel,
+    AutocompleteRoomResponseModel,
 } from '../../types/apiTypes';
 import { initialApiListState, createApiListReducer, initialApiState, createApiReducer } from '../apiSlice';
 import { Nullable } from '../../types/types';
@@ -74,15 +76,55 @@ export const exportRooms = createAsyncThunk(
     }
 );
 
+export const fetchRoomSchedule = createAsyncThunk(
+    'rooms/fetchRoomSchedule',
+    async ({ roomId, date }: { roomId?: number; date?: string }, { rejectWithValue }) => {
+        try {
+            const response = await axiosApiClient.getRoomSchedule(roomId, date);
+            return {
+                schedule: response.scheduleModels,
+                roomId,
+                date
+            };
+        } catch (error: any) {
+            return rejectWithValue(error.response?.data?.message || error.message);
+        }
+    }
+);
+
+export const autocompleteRoom = createAsyncThunk(
+    'rooms/autocompleteRoom',
+    async (roomName: string, { rejectWithValue }) => {
+        try {
+            return await axiosApiClient.autocompleteRoom(roomName);
+        } catch (error: any) {
+            return rejectWithValue(error.response?.data?.message || error.message);
+        }
+    }
+);
+
+
+
 interface RoomsState {
     roomsList: ReturnType<typeof initialApiListState<RoomModel>>;
     currentRoom: ReturnType<typeof initialApiState<RoomModel>>;
+    roomSchedule: ReturnType<typeof initialApiListState<RoomScheduleModel>> & {
+        roomId?: number;
+        date?: string;
+    };
+    autocompleteResults: ReturnType<typeof initialApiListState<AutocompleteRoomResponseModel>>;
     filters: Nullable<RoomsFilterModel>;
 }
 
 const initialState: RoomsState = {
     roomsList: initialApiListState<RoomModel>(),
     currentRoom: initialApiState<RoomModel>(),
+    roomSchedule: {
+        ...initialApiListState<RoomScheduleModel>(),
+        roomId: undefined,
+        date: undefined,
+    },
+    autocompleteResults: initialApiListState<AutocompleteRoomResponseModel>(),
     filters: null,
 };
 
@@ -98,6 +140,16 @@ const roomsSlice = createSlice({
         },
         resetCurrentRoom: (state) => {
             state.currentRoom = initialApiState<RoomModel>();
+        },
+        resetRoomSchedule: (state) => {
+            state.roomSchedule = {
+                ...initialApiListState<RoomScheduleModel>(),
+                roomId: undefined,
+                date: undefined,
+            };
+        },
+        resetAutocompleteResults: (state) => {
+            state.autocompleteResults = initialApiListState<AutocompleteRoomResponseModel>();
         },
     },
     extraReducers: (builder) => {
@@ -169,8 +221,38 @@ const roomsSlice = createSlice({
             state.currentRoom.loading = false;
             state.currentRoom.error = action.payload as string;
         });
+
+        // fetchRoomSchedule
+        builder.addCase(fetchRoomSchedule.pending, (state) => {
+            state.roomSchedule.loading = true;
+            state.roomSchedule.error = null;
+        });
+        builder.addCase(fetchRoomSchedule.fulfilled, (state, action) => {
+            state.roomSchedule.loading = false;
+            state.roomSchedule.data = action.payload.schedule;
+            state.roomSchedule.roomId = action.payload.roomId;
+            state.roomSchedule.date = action.payload.date;
+        });
+        builder.addCase(fetchRoomSchedule.rejected, (state, action) => {
+            state.roomSchedule.loading = false;
+            state.roomSchedule.error = action.payload as string;
+        });
+
+        // autocompleteRoom
+        builder.addCase(autocompleteRoom.pending, (state) => {
+            state.autocompleteResults.loading = true;
+            state.autocompleteResults.error = null;
+        });
+        builder.addCase(autocompleteRoom.fulfilled, (state, action) => {
+            state.autocompleteResults.loading = false;
+            state.autocompleteResults.data = action.payload;
+        });
+        builder.addCase(autocompleteRoom.rejected, (state, action) => {
+            state.autocompleteResults.loading = false;
+            state.autocompleteResults.error = action.payload as string;
+        });
     },
 });
 
-export const { setRoomFilters, resetRoomFilters, resetCurrentRoom } = roomsSlice.actions;
+export const { setRoomFilters, resetRoomFilters, resetCurrentRoom, resetRoomSchedule, resetAutocompleteResults } = roomsSlice.actions;
 export default roomsSlice.reducer;

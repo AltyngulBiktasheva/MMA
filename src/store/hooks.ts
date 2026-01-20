@@ -31,7 +31,16 @@ import {
     OperatorDepartmentsFilterModel,
     RoomsFilterModel
 } from "../types/apiTypes.ts";
-import {createRoom, fetchRoom, fetchRooms, resetRoomFilters, setRoomFilters, updateRoom} from './slices/roomsSlice.ts';
+import {
+    autocompleteRoom,
+    createRoom,
+    fetchRoom,
+    fetchRooms,
+    fetchRoomSchedule, resetAutocompleteResults,
+    resetRoomFilters, resetRoomSchedule,
+    setRoomFilters,
+    updateRoom
+} from './slices/roomsSlice.ts';
 import {Nullable} from "../types/types.ts";
 import {
     createEquipmentType,
@@ -87,6 +96,8 @@ export const useRooms = () => {
     return {
         roomsList: roomsState.roomsList,
         currentRoom: roomsState.currentRoom,
+        roomSchedule: roomsState.roomSchedule,
+        autocompleteResults: roomsState.autocompleteResults,
         filters: roomsState.filters,
 
         fetchRooms: (params: GetRoomsModel) => dispatch(fetchRooms(params)),
@@ -94,8 +105,12 @@ export const useRooms = () => {
         createRoom: (roomData: CreateRoomModel) => dispatch(createRoom(roomData)),
         updateRoom: (roomId: number, patchDocument: JsonPatchDocumentOfPatchRoomModel) =>
             dispatch(updateRoom({ roomId, patchDocument })),
+        fetchRoomSchedule: (params: { roomId?: number; date?: string }) => dispatch(fetchRoomSchedule(params)),
+        autocompleteRoom: (roomName: string) => dispatch(autocompleteRoom(roomName)),
         setRoomsFilters: (filters: Nullable<RoomsFilterModel>) => dispatch(setRoomFilters(filters)),
         resetFilters: () => dispatch(resetRoomFilters()),
+        resetRoomSchedule: () => dispatch(resetRoomSchedule()),
+        resetAutocompleteResults: () => dispatch(resetAutocompleteResults()),
     };
 };
 
