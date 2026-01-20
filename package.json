@@ -16,7 +16,8 @@
     "react-dom": "18.3.1",
     "react-redux": "^9.2.0",
     "urfu-ui-kit-react": "^1.5.1",
-    "urfu-ui-kit-vanilla": "^2.4.1"
+    "urfu-ui-kit-vanilla": "^2.4.1",
+    "uuid": "^13.0.0"
   },
   "devDependencies": {
     "@types/node": "^24.10.1",

@@ -1,4 +1,5 @@
 import {FC, useState} from "react";
+import { v4 as uuidv4 } from 'uuid';
 import {Button, Checkbox, InputNumber, Calendar, Select, InputText, Textarea} from "urfu-ui-kit-react";
 import {Form} from "../../../components/Form/Form.tsx";
 import {FormField} from "../../../components/Form/FormField/FormField.tsx";
@@ -191,7 +192,7 @@ export const AudienceRegistryCreateForm: FC<AudienceRegistryCreateFormProps> = (
                 setPdfFile(file);
             }
 
-            const fileId = crypto.randomUUID();
+            const fileId = uuidv4();
 
             handleFormChange(fileType, {
                 fileName: file.name,
