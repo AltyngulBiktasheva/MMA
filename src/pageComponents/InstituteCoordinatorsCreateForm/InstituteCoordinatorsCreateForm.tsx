@@ -176,7 +176,7 @@ export const InstituteCoordinatorsCreateForm: FC<InstituteCoordinatorsCreateForm
             <FormField fieldName={'Институт или подразделение (обязательно)'}>
                 <TreeView
                     data={preparedDepartments}
-                    value={option?.title}
+                    value={option}
                     onClick={handleOptionChange}
                     onDelete={handleOptionClear}
                     placeholder={'Введите название института или подразделения'}

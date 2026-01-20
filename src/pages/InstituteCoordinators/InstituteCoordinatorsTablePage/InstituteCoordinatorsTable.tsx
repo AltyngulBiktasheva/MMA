@@ -4,10 +4,11 @@ import {TableHeader} from "../../../components/Table/TableHeader/TableHeader.tsx
 import {Table} from "../../../components/Table/Table.tsx";
 import {TableColumn} from "../../../components/Table/TableColumn/TableColumn.tsx";
 import {TableRow} from "../../../components/Table/TableRow/TableRow.tsx";
-import {InstituteCoordinatorsResponseModel} from '../../../types/apiTypes.ts';
+import {InstituteCoordinatorModel} from '../../../types/apiTypes.ts';
+import {Nullable} from "../../../types/types.ts";
 
 type InstituteCoordinatorsTableProps = {
-    instituteCoordinators: InstituteCoordinatorsResponseModel | null;
+    instituteCoordinators: Nullable<InstituteCoordinatorModel[]>;
 }
 
 const headers = INSTITUTE_COORDINATORS_TABLE_HEADERS.map((header) => (
@@ -21,7 +22,7 @@ export const InstituteCoordinatorsTable: FC<InstituteCoordinatorsTableProps> = (
     return (
         <Table headers={headers}>
             {
-                instituteCoordinators?.instituteCoordinators.map((coordinator, index) => (
+                instituteCoordinators?.map((coordinator, index) => (
                     <TableRow>
                         <TableColumn className={'num'} content={index + 1} />
                         <TableColumn className={'width300'} content={coordinator.instituteName} />
