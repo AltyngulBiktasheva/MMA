@@ -10,12 +10,13 @@ import {
     EQUIPMENT_TYPE_FILTER_TABLE_HEADERS
 } from "../../constants/tableHeaders/tableHeaders.ts";
 import {TableHeader} from "../../components/Table/TableHeader/TableHeader";
-import {useEquipmentTypes} from '../../store/hooks.ts';
-import {EquipmentParameterDescriptorModel} from '../../types/apiTypes.ts';
+import {EquipmentParameterDescriptorModel, EquipmentTypeModel} from '../../types/apiTypes.ts';
 import {useNavigate} from "react-router-dom";
 import {AppRoutes} from "../../constants/routes/enums.ts";
+import {useAppContext} from "../../contexts/AppContext.tsx";
+import {mapToParameters} from "./utils.ts";
 
-type Parameter = {
+export type Parameter = {
     name: string;
     isRequired: boolean;
     id: string;
@@ -28,14 +29,24 @@ const headers = EQUIPMENT_TYPE_FILTER_TABLE_HEADERS.map((header) =>
     />
 )
 
-export const EquipmentTypeCreateForm: FC = () => {
-    const navigate = useNavigate();
-    const [parameters, setParameters] = useState<Parameter[]>([]);
-    const [name, setName] = useState<string>('');
+interface Props {
+    editPage?: boolean;
+    currentEquipmentType?: EquipmentTypeModel;
+}
 
+export const EquipmentTypeCreateForm: FC<Props> = ({editPage, currentEquipmentType}) => {
+    console.log(editPage, currentEquipmentType);
+
+    const navigate = useNavigate();
+    const [parameters, setParameters] = useState<Parameter[]>(
+        currentEquipmentType ? mapToParameters(currentEquipmentType) : []
+    );
+    const [name, setName] = useState<string>(currentEquipmentType?.name || '');
+
+    const {equipmentTypes} = useAppContext();
     const {
         createEquipmentType,
-    } = useEquipmentTypes();
+    } = equipmentTypes;
 
     const handleSaveButtonClick = async () => {
         await createEquipmentType({

@@ -7,11 +7,11 @@ import {TableRow} from "../../../components/Table/TableRow/TableRow";
 import {TableColumn} from "../../../components/Table/TableColumn/TableColumn";
 import {OperatorDepartmentModel, OperatorModel} from '../../../types/apiTypes.ts';
 import {Nullable} from "../../../types/types.ts";
-import {useOperatorDepartments, useRooms} from "../../../store/hooks.ts";
 import {AppRoutes, getEditPagePath} from "../../../constants/routes/enums.ts";
+import {useAppContext} from "../../../contexts/AppContext.tsx";
 
 type AdministrationOperatorDepartmentTableProps = {
-    operatorDepartments: Nullable<OperatorDepartmentModel[]>;
+    operatorDepartmentsList: Nullable<OperatorDepartmentModel[]>;
     operators: Nullable<OperatorModel[]>;
 }
 
@@ -22,10 +22,13 @@ const headers = ADMINISTRATION_OPERATOR_DEPARTMENT_FILTER_HEADERS.map((header) =
     />
 )
 
-export const AdministrationOperatorDepartmentTable: FC<AdministrationOperatorDepartmentTableProps> = ({operatorDepartments, operators}) => {
+export const AdministrationOperatorDepartmentTable: FC<AdministrationOperatorDepartmentTableProps> = ({operatorDepartmentsList, operators}) => {
     const navigate = useNavigate();
-    const {fetchOperatorDepartment} = useOperatorDepartments();
-    const {fetchRooms, roomsList} = useRooms();
+
+    const {operatorDepartments, rooms} = useAppContext();
+
+    const {fetchOperatorDepartment} = operatorDepartments;
+    const {fetchRooms, roomsList} = rooms;
 
     useEffect(() => {
         fetchRooms({
@@ -65,13 +68,13 @@ export const AdministrationOperatorDepartmentTable: FC<AdministrationOperatorDep
     return (
         <Table headers={headers}>
             {
-                operatorDepartments?.map((operatorDepartment, index) => (
+                operatorDepartmentsList?.map((operatorDepartment, index) => (
                     <TableRow>
                         <TableColumn content={index + 1} sticky className={'num'}/>
                         <TableColumn
                             content={operatorDepartment.name}
                             sticky
-                            className={'minWidth250'}
+                            className={'minWidth250 clr-blue-main pointer'}
                             onClick={() => handleUpdateClick(operatorDepartment.id)}
                         />
                         <TableColumn content={getOperatorRooms(operatorDepartment)} className={'width250'}/>

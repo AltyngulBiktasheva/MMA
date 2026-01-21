@@ -9,13 +9,14 @@ import {INSTITUTE_COORDINATORS_CREATE_PAGE_TABLE_HEADERS} from "../../constants/
 import {TableHeader} from "../../components/Table/TableHeader/TableHeader.tsx";
 import {TableRow} from "../../components/Table/TableRow/TableRow.tsx";
 import {TableColumn} from "../../components/Table/TableColumn/TableColumn.tsx";
-import {useInstituteCoordinators} from '../../store/hooks.ts';
 import {
-    InstituteCoordinatorEmployeeModel,
+    InstituteCoordinatorEmployeeModel, InstituteCoordinatorModel,
     InstituteDepartmentResponseModel,
 } from '../../types/apiTypes.ts';
 import {useNavigate} from "react-router-dom";
 import {AppRoutes} from "../../constants/routes/enums.ts";
+import {useAppContext} from "../../contexts/AppContext.tsx";
+import {mapToEmployeeRows, mapToEmployees, mapToOption} from "./utils.ts";
 
 const headers = INSTITUTE_COORDINATORS_CREATE_PAGE_TABLE_HEADERS.map((header) => (
     <TableHeader
@@ -24,31 +25,48 @@ const headers = INSTITUTE_COORDINATORS_CREATE_PAGE_TABLE_HEADERS.map((header) =>
     />
 ))
 
-type EmployeeRow = {
+export type EmployeeRow = {
     id: string;
     name: string;
     selectedEmployee?: InstituteCoordinatorEmployeeModel;
 }
 
-export const InstituteCoordinatorsCreateForm: FC = () => {
-    const navigate = useNavigate();
-    const [employeeRows, setEmployeeRows] = useState<EmployeeRow[]>([]);
-    const [employees, setEmployees] = useState<InstituteCoordinatorEmployeeModel[]>([]);
-    const [option, setOption] = useState<Nullable<Option>>(null);
+interface Props {
+    editPage?: boolean;
+    currentInstituteCoordinator?: InstituteCoordinatorModel;
+}
 
-    const [instituteCoordinators, setInstituteCoordinators] = useState<InstituteCoordinatorEmployeeModel[]>([]);
+export const InstituteCoordinatorsCreateForm: FC<Props> = ({editPage, currentInstituteCoordinator}) => {
+    console.log(editPage, currentInstituteCoordinator);
+
+    const navigate = useNavigate();
+
     const [departments, setDepartments] = useState<InstituteDepartmentResponseModel[]>([]);
     const preparedDepartments = departments.map((department) => {
         return { id: department.id, title: department.instituteName, parentId: department.parentId }
     })
 
+    const [employeeRows, setEmployeeRows] = useState<EmployeeRow[]>(
+        currentInstituteCoordinator ? mapToEmployeeRows(currentInstituteCoordinator) : []
+    );
+    const [employees, setEmployees] = useState<InstituteCoordinatorEmployeeModel[]>([]);
+    const [option, setOption] = useState<Nullable<Option>>(null);
+
+    const [instituteCoordinatorsList, setInstituteCoordinatorsList] = useState<InstituteCoordinatorEmployeeModel[]>(
+        currentInstituteCoordinator
+            ? mapToEmployees(currentInstituteCoordinator)
+            : []
+    );
+
+
+    const {instituteCoordinators} = useAppContext();
     const {
         departmentsList,
         responsibleList,
         fetchResponsibleList,
         fetchDepartmentsList,
         createInstituteCoordinator,
-    } = useInstituteCoordinators();
+    } = instituteCoordinators;
 
     useEffect(() => {
         if (!departmentsList.data) {
@@ -56,13 +74,19 @@ export const InstituteCoordinatorsCreateForm: FC = () => {
         } else {
             setDepartments(departmentsList.data);
         }
+
+        setOption(
+            currentInstituteCoordinator
+                ? mapToOption(departments, currentInstituteCoordinator)
+                : null
+        )
     }, [departmentsList]);
 
     useEffect(() => {
         if (!responsibleList.data) {
-            setInstituteCoordinators([]);
+            setInstituteCoordinatorsList([]);
         } else {
-            setInstituteCoordinators(responsibleList.data);
+            setInstituteCoordinatorsList(responsibleList.data);
         }
     }, [responsibleList]);
 
@@ -77,11 +101,11 @@ export const InstituteCoordinatorsCreateForm: FC = () => {
             {name: '', id: uuidv4()}
         ]));
 
-        console.log(departments, instituteCoordinators);
+        console.log(departments, instituteCoordinatorsList);
     }
 
     const handleOnFiltersChange = (value: SelectValue, rowId: string) => {
-        const employee = instituteCoordinators.find((curr) => curr.fullName === value.label);
+        const employee = instituteCoordinatorsList.find((curr) => curr.fullName === value.label);
 
         if (!employee) return;
 
@@ -135,7 +159,7 @@ export const InstituteCoordinatorsCreateForm: FC = () => {
     }
 
     const tableRows = employeeRows.map((employeeRow, index) => {
-        const selectOptions = instituteCoordinators
+        const selectOptions = instituteCoordinatorsList
             ?.filter(responsible =>
                 !employees.some(emp => emp.userId === responsible.userId)
             )
@@ -165,6 +189,10 @@ export const InstituteCoordinatorsCreateForm: FC = () => {
             </TableRow>
         )
     })
+
+    useEffect(() => {
+        console.log(option);
+    }, [option]);
 
     return (
         <Form

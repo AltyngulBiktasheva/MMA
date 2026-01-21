@@ -3,6 +3,6 @@ import {
     AdministrationOperatorDepartmentCreateForm
 } from "../../../pageComponents/AdministrationOperatorDepartmentCreateForm/AdministrationOperatorDepartmentCreateForm";
 
-export const AdministrationOperatorDepartmentFormPage: FC = () => {
+export const AdministrationOperatorDepartmentCreateFormPage: FC = () => {
     return <AdministrationOperatorDepartmentCreateForm />
 }

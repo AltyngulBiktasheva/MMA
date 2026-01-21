@@ -8,17 +8,19 @@ import {TableColumn} from "../../../components/Table/TableColumn/TableColumn";
 import {EquipmentModel, EquipmentStatus} from '../../../types/apiTypes.ts';
 import {Nullable} from "../../../types/types.ts";
 import {RoomMapping} from "../../../hooks/roomMappings.ts";
-import {useEquipments} from "../../../store/hooks.ts";
 import {AppRoutes, getEditPagePath} from "../../../constants/routes/enums.ts";
+import {useAppContext} from "../../../contexts/AppContext.tsx";
 
 type EquipmentRegistryTableProps = {
-    equipments: Nullable<EquipmentModel[]>;
+    equipmentsList: Nullable<EquipmentModel[]>;
     roomMappings: Nullable<RoomMapping>;
 }
 
-export const EquipmentRegistryTable: FC<EquipmentRegistryTableProps> = ({equipments, roomMappings}) => {
+export const EquipmentRegistryTable: FC<EquipmentRegistryTableProps> = ({equipmentsList, roomMappings}) => {
     const navigate = useNavigate();
-    const {fetchEquipment} = useEquipments();
+
+    const {equipments} = useAppContext();
+    const {fetchEquipment} = equipments;
 
     const headers = EQUIPMENT_REGISTRY_TABLE_HEADERS.map((header) =>
         <TableHeader
@@ -59,12 +61,12 @@ export const EquipmentRegistryTable: FC<EquipmentRegistryTableProps> = ({equipme
     return (
         <Table headers={headers}>
             {
-                equipments?.map((equipment, index) => {
+                equipmentsList?.map((equipment, index) => {
                     return (
                         <TableRow>
                             <TableColumn className={'num'} content={index + 1} sticky/>
                             <TableColumn
-                                className={'equipmentAuditory'}
+                                className={'equipmentAuditory clr-blue-main pointer'}
                                 content={getRoom(equipment.roomId)}
                                 onClick={() => handleUpdateClick(equipment.id)}
                                 sticky

@@ -7,11 +7,11 @@ import {TableHeader} from "../../../components/Table/TableHeader/TableHeader";
 import {AUDIENCE_REGISTRY_TABLE_HEADERS} from "../../../constants/tableHeaders/tableHeaders.ts";
 import {RoomModel, RoomStatusModel, RoomTypeModel} from '../../../types/apiTypes.ts';
 import {Nullable} from "../../../types/types.ts";
-import {useRooms} from "../../../store/hooks.ts";
 import {AppRoutes, getEditPagePath} from "../../../constants/routes/enums.ts";
+import {useAppContext} from "../../../contexts/AppContext.tsx";
 
 type RoomTableProps = {
-    rooms: Nullable<RoomModel[]>;
+    roomsList: Nullable<RoomModel[]>;
 }
 
 const headers = AUDIENCE_REGISTRY_TABLE_HEADERS.map((header) =>
@@ -21,9 +21,11 @@ const headers = AUDIENCE_REGISTRY_TABLE_HEADERS.map((header) =>
     />
 )
 
-export const AudienceRegistryTable: FC<RoomTableProps> = ({ rooms }) => {
+export const AudienceRegistryTable: FC<RoomTableProps> = ({ roomsList }) => {
     const navigate = useNavigate();
-    const { fetchRoom } = useRooms();
+
+    const {rooms} = useAppContext();
+    const { fetchRoom } = rooms;
 
     const convertType = (title: RoomTypeModel) => {
         switch (title) {
@@ -61,7 +63,7 @@ export const AudienceRegistryTable: FC<RoomTableProps> = ({ rooms }) => {
     return (
         <Table headers={headers}>
             {
-                rooms?.map((room, index) => {
+                roomsList?.map((room, index) => {
                     return (
                         <TableRow>
                             <TableColumn className={'num'} content={index + 1} sticky/>

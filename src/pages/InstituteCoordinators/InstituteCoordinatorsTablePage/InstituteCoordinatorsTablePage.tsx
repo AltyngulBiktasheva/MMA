@@ -97,7 +97,7 @@ export const InstituteCoordinatorsTablePage: FC<InstituteCoordinatorsTablePagePr
                     className={'width300'}
                 />
             </ActionBar>
-            <InstituteCoordinatorsTable instituteCoordinators={instituteCoordinatorsList.data} />
+            <InstituteCoordinatorsTable instituteCoordinatorsList={instituteCoordinatorsList.data} />
             <PaginationBar
                 currentPage={currentPage}
                 setCurrentPage={setCurrentPageNumber}

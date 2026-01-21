@@ -208,7 +208,7 @@ export interface CreateEquipmentSchemaModel {
 export interface EquipmentModel {
     id: number;
     roomId: number | string;
-    schemaId: number | string;
+    schemaId: number;
     schema: EquipmentSchemaModel;
     inventoryNumber: string | null;
     serialNumber: string | null;
@@ -239,7 +239,7 @@ export interface EquipmentsResponseModel {
 
 export interface CreateEquipmentModel {
     roomId: number | string;
-    schemaId: number | string;
+    schemaId: number;
     inventoryNumber?: string | null;
     serialNumber?: string | null;
     networkEquipmentIp?: string | null;

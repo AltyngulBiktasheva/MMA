@@ -7,16 +7,19 @@ import {TableRow} from "../../../components/Table/TableRow/TableRow";
 import {TableColumn} from "../../../components/Table/TableColumn/TableColumn";
 import {EquipmentTypeModel} from '../../../types/apiTypes.ts';
 import {Nullable} from "../../../types/types.ts";
-import {useEquipmentTypes} from "../../../store/hooks.ts";
 import {AppRoutes, getEditPagePath} from "../../../constants/routes/enums.ts";
+import {useAppContext} from "../../../contexts/AppContext.tsx";
 
 type EquipmentTypeTableProps = {
-    equipmentTypes: Nullable<EquipmentTypeModel[]>;
+    equipmentTypesList: Nullable<EquipmentTypeModel[]>;
 }
 
-export const EquipmentTypeTable: FC<EquipmentTypeTableProps> = ({equipmentTypes}) => {
+export const EquipmentTypeTable: FC<EquipmentTypeTableProps> = ({equipmentTypesList}) => {
     const navigate = useNavigate();
-    const {fetchEquipmentType} = useEquipmentTypes();
+
+    const {equipmentTypes} = useAppContext();
+    const {fetchEquipmentType} = equipmentTypes;
+
     const headers = EQUIPMENT_TYPE_TABLE_HEADERS.map((header) =>
         <TableHeader
             key={header.headerName}
@@ -32,7 +35,7 @@ export const EquipmentTypeTable: FC<EquipmentTypeTableProps> = ({equipmentTypes}
     return (
         <Table headers={headers}>
             {
-                equipmentTypes?.map((equipmentType, index) => {
+                equipmentTypesList?.map((equipmentType, index) => {
                     return (
                         <TableRow>
                             <TableColumn className={'num'} content={index + 1} />

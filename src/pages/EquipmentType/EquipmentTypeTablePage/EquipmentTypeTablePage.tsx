@@ -61,7 +61,7 @@ export const EquipmentTypeTablePage: FC<EquipmentTypeTablePageProps> = ({ onCrea
                 />
             </ActionBar>
             <EquipmentTypeTable
-                equipmentTypes={equipmentTypesList.data}
+                equipmentTypesList={equipmentTypesList.data}
             />
             <PaginationBar
                 currentPage={currentPage}

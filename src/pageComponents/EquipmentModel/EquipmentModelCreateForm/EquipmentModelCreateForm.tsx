@@ -2,30 +2,47 @@ import {FC, useEffect, useState} from "react";
 import {Form} from "../../../components/Form/Form.tsx";
 import {FormField} from "../../../components/Form/FormField/FormField.tsx";
 import {Select, InputText} from "urfu-ui-kit-react";
-import {useEquipmentSchemas, useEquipmentTypes} from '../../../store/hooks.ts';
-import {EquipmentTypeModel} from '../../../types/apiTypes.ts';
+import {useEquipmentSchemas} from '../../../store/hooks.ts';
+import {EquipmentSchemaModel, EquipmentTypeModel} from '../../../types/apiTypes.ts';
 import {Nullable, SelectValue} from '../../../types/types.ts';
 import {useNavigate} from "react-router-dom";
 import {AppRoutes} from "../../../constants/routes/enums.ts";
+import {mapToSelectValue} from "../../EquipmentRegistry/EquipmentRegistryFilterForm/utils.ts";
+import {useAppContext} from "../../../contexts/AppContext.tsx";
+import {mapToEquipmentTypeParams} from "./utils.ts";
 
-type EquipmentTypeParam = {
+export type EquipmentTypeParam = {
     paramName: string;
     paramValue: string;
     required: boolean;
 }
 
-export const EquipmentModelCreateForm: FC = () => {
+interface Props {
+    editPage?: boolean;
+    currentEquipmentSchema?: EquipmentSchemaModel;
+}
+
+export const EquipmentModelCreateForm: FC<Props> = ({editPage, currentEquipmentSchema}) => {
+    console.log(editPage, currentEquipmentSchema);
+
     const navigate = useNavigate();
-    const [equipmentTypes, setEquipmentTypes] = useState<Nullable<EquipmentTypeModel[]>>([]);
-    const [equipmentType, setEquipmentType] = useState<Nullable<EquipmentTypeModel>>(null);
-    const [equipmentTypeParamsValues, setEquipmentTypeParamsValues] = useState<EquipmentTypeParam[]>([])
-    const [currentEquipmentTypeOption, setCurrentEquipmentTypeOption] = useState<SelectValue>({ value: 0, label: 'Не выбрано' })
-    const [name, setName] = useState<string>('');
+    const [currentEquipmentTypes, setCurrentEquipmentTypes] = useState<Nullable<EquipmentTypeModel[]>>([]);
+    const [equipmentType, setEquipmentType] = useState<Nullable<EquipmentTypeModel>>(
+        currentEquipmentSchema ? currentEquipmentSchema.type : null
+    );
+    const [equipmentTypeParamsValues, setEquipmentTypeParamsValues] = useState<EquipmentTypeParam[]>(
+        currentEquipmentSchema ? mapToEquipmentTypeParams(currentEquipmentSchema) : [])
+    const [currentEquipmentTypeOption, setCurrentEquipmentTypeOption] = useState<SelectValue>(
+        editPage ? mapToSelectValue([currentEquipmentSchema!.type])[0] : { value: 0, label: 'Не выбрано' }
+    )
+    const [name, setName] = useState<string>(currentEquipmentSchema?.name || '');
+
+    const {equipmentTypes} = useAppContext();
 
     const {
         equipmentTypesList,
         fetchEquipmentTypes,
-    } = useEquipmentTypes();
+    } = equipmentTypes;
 
     const {
         createEquipmentSchema,
@@ -41,9 +58,9 @@ export const EquipmentModelCreateForm: FC = () => {
 
     useEffect(() => {
         if (!equipmentTypesList.data) {
-            setEquipmentTypes([]);
+            setCurrentEquipmentTypes([]);
         } else {
-            setEquipmentTypes(equipmentTypesList.data);
+            setCurrentEquipmentTypes(equipmentTypesList.data);
         }
     }, [equipmentTypesList]);
 
@@ -68,7 +85,7 @@ export const EquipmentModelCreateForm: FC = () => {
     }
 
     const handleEquipmentTypeChange = (newValue: SelectValue) => {
-        const newEquipmentType = equipmentTypes?.find((x) => x.name === `${newValue.label}`)
+        const newEquipmentType = currentEquipmentTypes?.find((x) => x.name === `${newValue.label}`)
         if (newEquipmentType) {
             setEquipmentType(newEquipmentType);
 
@@ -97,7 +114,7 @@ export const EquipmentModelCreateForm: FC = () => {
         }));
     }
 
-    const modelTypes = equipmentTypes?.map((equipmentType, index) => {
+    const modelTypes = currentEquipmentTypes?.map((equipmentType, index) => {
         return {
             label: equipmentType.name,
             value: String(index + 1)

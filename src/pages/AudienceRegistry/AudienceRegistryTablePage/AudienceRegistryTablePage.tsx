@@ -70,7 +70,7 @@ export const AudienceRegistryTablePage: FC<AudienceRegistryTablePageProps> = ({ 
                 }
                 isShowFilterForm={isFilterOpened}
             />
-            <AudienceRegistryTable rooms={roomsList.data} />
+            <AudienceRegistryTable roomsList={roomsList.data} />
             <PaginationBar
                 currentPage={currentPage}
                 setCurrentPage={setCurrentPageNumber}

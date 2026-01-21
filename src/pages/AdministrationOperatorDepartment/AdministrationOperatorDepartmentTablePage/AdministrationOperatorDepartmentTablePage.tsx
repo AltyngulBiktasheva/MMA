@@ -52,7 +52,7 @@ export const AdministrationOperatorDepartmentTablePage: FC<AdministrationOperato
                 isShowFilterForm={isFilterShown}
                 filterForm={<OperatorDepartmentTablePageFilterForm setFilters={setOperatorDepartmentsFilters}/>}
             />
-            <AdministrationOperatorDepartmentTable operatorDepartments={operatorDepartmentsList.data} operators={operatorsList.data} />
+            <AdministrationOperatorDepartmentTable operatorDepartmentsList={operatorDepartmentsList.data} operators={operatorsList.data} />
             <PaginationBar
                 currentPage={currentPage}
                 setCurrentPage={setCurrentPageNumber}

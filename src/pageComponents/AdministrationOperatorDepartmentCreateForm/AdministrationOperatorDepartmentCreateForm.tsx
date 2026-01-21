@@ -12,8 +12,14 @@ import {useOperatorDepartments, useRooms} from '../../store/hooks.ts';
 import {mapToSelectValue} from "../EquipmentRegistry/EquipmentRegistryFilterForm/utils.ts";
 import {useNavigate} from "react-router-dom";
 import {AppRoutes} from "../../constants/routes/enums.ts";
+import {OperatorDepartmentModel} from "../../types/apiTypes.ts";
 
-type FilterValues = {
+interface Props {
+    editPage?: boolean;
+    currentOperatorDepartment?: Nullable<OperatorDepartmentModel>;
+}
+
+type FormValues = {
     name: Nullable<string>;
     rooms: Nullable<SelectValue[]>;
     operators: Nullable<SelectValue[]>;
@@ -27,7 +33,7 @@ const defaultFilterValues = {
     contacts: null,
 }
 
-type FormKeys = keyof FilterValues;
+type FormKeys = keyof FormValues;
 
 const headers = ADMINISTRATION_OPERATOR_DEPARTMENT_FILTER_TABLE_HEADERS.map((header) =>
     <TableHeader
@@ -36,9 +42,11 @@ const headers = ADMINISTRATION_OPERATOR_DEPARTMENT_FILTER_TABLE_HEADERS.map((hea
     />
 )
 
-export const AdministrationOperatorDepartmentCreateForm: FC = () => {
+export const AdministrationOperatorDepartmentCreateForm: FC<Props> = ({editPage, currentOperatorDepartment}) => {
+    console.log(editPage, currentOperatorDepartment);
+
     const navigate = useNavigate();
-    const [selectedFilters, setSelectedFilters] = useState<FilterValues>(defaultFilterValues);
+    const [selectedFilters, setSelectedFilters] = useState<FormValues>(defaultFilterValues);
 
     const [rooms, setRooms] = useState<SelectValue[]>([]);
     const [operators, setOperators] = useState<SelectValue[]>([]);

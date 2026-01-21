@@ -5,6 +5,9 @@ import {
     InstituteCoordinatorsCreateFormPage
 } from "./InstituteCoordinatorsCreateFormPage/InstituteCoordinatorsCreateFormPage.tsx";
 import {AppRoutes} from "../../constants/routes/enums.ts";
+import {
+    InstituteCoordinatorsEditFormPage
+} from "./InstituteCoordinatorsEditFormPage/InstituteCoordinatorsEditFormPage.tsx";
 
 export const InstituteCoordinators: FC = () => {
     const navigate = useNavigate();
@@ -17,7 +20,7 @@ export const InstituteCoordinators: FC = () => {
         <Routes>
             <Route path="/" element={<InstituteCoordinatorsTablePage onCreateClick={handleCreateClick} />} />
             <Route path="/create" element={<InstituteCoordinatorsCreateFormPage />} />
-            <Route path="/edit/:id" element={<InstituteCoordinatorsCreateFormPage />} />
+            <Route path="/edit/:id" element={<InstituteCoordinatorsEditFormPage />} />
         </Routes>
     );
 }

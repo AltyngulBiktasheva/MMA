@@ -6,7 +6,7 @@ import {FormField} from "../../../components/Form/FormField/FormField.tsx";
 import {FormFieldsGroup} from "../../../components/Form/FormFieldsGroup/FormFieldsGroup.tsx";
 import {
     FileDescriptorModel,
-    RoomLayoutModel,
+    RoomLayoutModel, RoomModel,
     RoomNetTypeModel,
     RoomStatusModel,
     RoomTypeModel
@@ -17,8 +17,9 @@ import {Nullable, SelectValue} from "../../../types/types.ts";
 import {hasConditioning, roomLayout, roomNetType, roomStatus, roomType} from '../../../constants/enums.ts';
 import {useNavigate} from "react-router-dom";
 import {AppRoutes} from "../../../constants/routes/enums.ts";
+import {mapRoomModelToFormType} from "./utils.ts";
 
-type FormType = {
+export type FormType = {
     name: string;
     description: Nullable<string>;
     roomNumber: Nullable<string>;
@@ -60,9 +61,18 @@ const defaultForm: FormType = {
     photoFile: null,
 }
 
-export const AudienceRegistryCreateForm: FC = () => {
+interface Props {
+    editPage?: boolean;
+    currentRoom?: Nullable<RoomModel>;
+}
+
+export const AudienceRegistryCreateForm: FC<Props> = ({editPage, currentRoom}) => {
+    console.log(editPage, currentRoom);
     const navigate = useNavigate();
-    const [formState, setFormState] = useState<FormType>(defaultForm);
+
+    const currentRoomForm = mapRoomModelToFormType(currentRoom || null);
+    const [formState, setFormState] = useState<FormType>(editPage ? currentRoomForm || defaultForm : defaultForm);
+
     const [, setPngFile] = useState<Nullable<File>>(null);
     const [, setPdfFile] = useState<Nullable<File>>(null);
 
@@ -124,8 +134,8 @@ export const AudienceRegistryCreateForm: FC = () => {
                 address: formState.address,
                 type: roomTypeValue,
                 layout: roomLayoutValue,
-                seats: formState.seats,
-                computerSeats: formState.computerSeats,
+                seats: +formState.seats,
+                computerSeats: +formState.computerSeats,
                 pdfRoomSchemeFile: formState.pdfRoomSchemeFile,
                 photoFile: formState.photoFile,
                 netType: netTypeValue,
@@ -138,7 +148,7 @@ export const AudienceRegistryCreateForm: FC = () => {
             });
 
             // Сброс формы после успешного сохранения
-            setFormState(defaultForm);
+            setFormState(editPage ? currentRoomForm || defaultForm : defaultForm);
             navigate(AppRoutes.AUDIENCE_REGISTRY);
             console.log('SUCCESS');
             console.log({
@@ -165,7 +175,7 @@ export const AudienceRegistryCreateForm: FC = () => {
     }
 
     const handleFormClear = () => {
-        setFormState(defaultForm);
+        setFormState(editPage ? currentRoomForm || defaultForm : defaultForm);
     }
 
     const handleFileUpload = async (fileType: 'pdfRoomSchemeFile' | 'photoFile') => {
