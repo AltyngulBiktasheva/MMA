@@ -59,7 +59,7 @@ export const EquipmentModelTablePage: FC<EquipmentModelTablePageProps> = ({onCre
                 setCurrentPage={setCurrentPageNumber}
                 currentBatchSize={currentBatchSize}
                 setCurrentBatchSize={setCurrentBatchSize}
-                totalCount={equipmentSchemasList.pagination.totalPages}
+                totalCount={equipmentSchemasList.pagination.totalCount}
             />
         </div>
     )

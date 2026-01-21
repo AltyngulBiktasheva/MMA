@@ -68,7 +68,7 @@ export const BookingRequestsTablePage: FC<BookingRequestsTablePageProps> = ({onC
                 setCurrentPage={setCurrentPageNumber}
                 currentBatchSize={currentBatchSize}
                 setCurrentBatchSize={setCurrentBatchSize}
-                totalCount={pageCount}
+                totalCount={bookingRequestsList.pagination.totalCount}
             />
         </div>
     )
