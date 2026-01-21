@@ -23,7 +23,7 @@ export const mapFiltersToRoomsFilterModel = (filters: FilterType): Nullable<Room
     const conditioningMapped = mapSingleSelectToBoolean(filters.conditioning);
 
     const operatorDepartmentsMapped = filters.operatorDepartments
-        ? filters.operatorDepartments as number[]
+        ? filters.operatorDepartments.map((department) => department.value) as number[]
         : null;
 
     const result: RoomsFilterModel = {

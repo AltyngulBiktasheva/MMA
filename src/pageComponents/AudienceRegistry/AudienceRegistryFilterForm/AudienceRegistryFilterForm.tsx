@@ -16,7 +16,7 @@ export type FilterType = {
     computerSeats: Nullable<number>;
     netTypes: Nullable<SelectValue[]>;
     conditioning: Nullable<SelectValue>;
-    operatorDepartments: Nullable<number[]>;
+    operatorDepartments: Nullable<SelectValue[]>;
     operator: Nullable<string>;
     owner: Nullable<string>;
     roomStatuses: Nullable<SelectValue[]>;
