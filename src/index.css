@@ -1,0 +1,20 @@
+body {
+  background-color: #F6F6F6;
+  margin: 0;
+}
+
+.search {
+  width: calc(100% - (165px + 213px) - (16px * 2));
+}
+
+.menu {
+  z-index: 2000;
+  height: 2000px;
+  left: 0;
+  top: 0
+}
+
+.filterInputs {
+  min-width: 250px;
+  width: calc((100% - 16px * 2) / 3);
+}

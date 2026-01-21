@@ -1,0 +1,7 @@
+.formFieldsGroupWrap {
+    display: flex;
+    flex-direction: row;
+    gap: 32px;
+    width: 100%;
+    align-items: end;
+}

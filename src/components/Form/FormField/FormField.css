@@ -1,0 +1,15 @@
+.formFieldWrap {
+    display: flex;
+    width: 100%;
+}
+
+.formFieldWrapHorizontal {
+    flex-direction: row;
+    flex-wrap: nowrap;
+    gap: 32px;
+}
+
+.formFieldWrapVertical {
+    flex-direction: column;
+    gap: 5px;
+}

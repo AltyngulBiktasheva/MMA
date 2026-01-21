@@ -1,0 +1,13 @@
+.tableHeaderWrap {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.onClick {
+    cursor: pointer;
+}
+
+.onClick:hover {
+    background-color: #E9ECF1;
+}

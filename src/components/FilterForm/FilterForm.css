@@ -1,0 +1,10 @@
+.filterFormWrap {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    padding: 16px 0;
+
+    position: relative;
+
+    width: 100%;
+}

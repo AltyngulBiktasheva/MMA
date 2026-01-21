@@ -1,0 +1,28 @@
+.informationWrap {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    width: 60%;
+}
+
+.informationBlockWrap {
+    display: flex;
+    flex-direction: column;
+    padding: 32px;
+    gap: 32px;
+    background-color: #FFFFFF;
+    border-radius: 10px;
+}
+
+.informationBlockInnerWrap {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+}
+
+.informationBlockContentWrap {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    position: relative;
+}

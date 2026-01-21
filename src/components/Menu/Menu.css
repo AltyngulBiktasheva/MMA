@@ -1,0 +1,16 @@
+.menuWrap {
+    height: 100vh;
+    width: 268px;
+    padding: 16px 16px 40px 16px;
+}
+
+.menuItemWrap {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+}
+
+.u-menu-subtitle {
+    margin: 10px;
+}

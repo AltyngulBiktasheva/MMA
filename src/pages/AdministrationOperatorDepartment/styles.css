@@ -1,0 +1,7 @@
+.search {
+    width: calc(100% - (165px + 213px) - (16px * 2));
+}
+
+.searchWithFilter {
+    width: calc(100%);
+}
