@@ -13,20 +13,21 @@ import {mapToSelectValue} from "../EquipmentRegistry/EquipmentRegistryFilterForm
 import {useNavigate} from "react-router-dom";
 import {AppRoutes} from "../../constants/routes/enums.ts";
 import {OperatorDepartmentModel} from "../../types/apiTypes.ts";
+import {mapToFormValues} from "./utils.ts";
 
 interface Props {
     editPage?: boolean;
     currentOperatorDepartment?: Nullable<OperatorDepartmentModel>;
 }
 
-type FormValues = {
+export type FormValues = {
     name: Nullable<string>;
     rooms: Nullable<SelectValue[]>;
     operators: Nullable<SelectValue[]>;
     contacts: Nullable<string>;
 }
 
-const defaultFilterValues = {
+const defaultFormValues = {
     name: null,
     rooms: null,
     operators: null,
@@ -46,7 +47,7 @@ export const AdministrationOperatorDepartmentCreateForm: FC<Props> = ({editPage,
     console.log(editPage, currentOperatorDepartment);
 
     const navigate = useNavigate();
-    const [selectedFilters, setSelectedFilters] = useState<FormValues>(defaultFilterValues);
+    const [selectedFormValues, setSelectedFormValues] = useState<FormValues>(defaultFormValues);
 
     const [rooms, setRooms] = useState<SelectValue[]>([]);
     const [operators, setOperators] = useState<SelectValue[]>([]);
@@ -73,7 +74,11 @@ export const AdministrationOperatorDepartmentCreateForm: FC<Props> = ({editPage,
     useEffect(() => {
         if (!roomsList.data) return;
         setRooms(mapToSelectValue(roomsList.data.filter(x => x.operatorDepartmentId === null)));
-    }, [roomsList]);
+
+        if (currentOperatorDepartment) {
+            setSelectedFormValues(mapToFormValues(currentOperatorDepartment, roomsList.data));
+        }
+    }, [roomsList.data]);
 
     useEffect(() => {
         if (!operatorsList.data) return;
@@ -86,7 +91,7 @@ export const AdministrationOperatorDepartmentCreateForm: FC<Props> = ({editPage,
         setOperators(mapToSelectValue(preparedOperators));
     }, [operatorsList]);
 
-    const tableRows = selectedFilters.operators?.map((op, index) => {
+    const tableRows = selectedFormValues.operators?.map((op, index) => {
         if (!operatorsList.data) return;
 
         const foundOperator = operatorsList.data.find((operator) => op.label === operator.fullName)!;
@@ -104,36 +109,36 @@ export const AdministrationOperatorDepartmentCreateForm: FC<Props> = ({editPage,
     })
 
     const handleOnOperatorDelete = (id: string) => {
-        const newOperators = selectedFilters.operators?.filter((operator) => operator.value !== id);
-        setSelectedFilters((prevState) => ({...prevState, operators: newOperators || null}));
+        const newOperators = selectedFormValues.operators?.filter((operator) => operator.value !== id);
+        setSelectedFormValues((prevState) => ({...prevState, operators: newOperators || null}));
     }
 
     const handleFormChange = (key: FormKeys, value: Nullable<SelectValue[] | SelectValue | string>) => {
-        setSelectedFilters((prevState) => ({...prevState, [key]: value}));
+        setSelectedFormValues((prevState) => ({...prevState, [key]: value}));
     }
 
     const handleSaveButtonClick = async () => {
-        if (!selectedFilters.rooms) {
+        if (!selectedFormValues.rooms) {
             alert('Выберите аудитории');
             return;
         }
 
-        if (!selectedFilters.operators) {
+        if (!selectedFormValues.operators) {
             alert('Выберите операторов');
             return;
         }
 
-        const preparedRooms = selectedFilters.rooms.map((room) => room.value);
-        let preparedOperators = selectedFilters.operators.reduce((acc, item) => {
+        const preparedRooms = selectedFormValues.rooms.map((room) => room.value);
+        let preparedOperators = selectedFormValues.operators.reduce((acc, item) => {
             acc[item.value] = item.label;
             return acc;
         }, {} as Record<string, string>);
 
         const model = {
-            name: selectedFilters.name || '',
+            name: selectedFormValues.name || '',
             roomIds: preparedRooms,
             operators: preparedOperators,
-            contacts: selectedFilters.contacts || ''
+            contacts: selectedFormValues.contacts || ''
         };
 
         await createOperatorDepartment(model);
@@ -145,14 +150,14 @@ export const AdministrationOperatorDepartmentCreateForm: FC<Props> = ({editPage,
             <FormField fieldName={'Название операторской (обязательно)'}>
                 <InputText
                     placeholder={'Введите название операторской'}
-                    value={selectedFilters.name || ''}
+                    value={selectedFormValues.name || ''}
                     onChange={(v: any) => handleFormChange('name', v.target.value)}
                 />
             </FormField>
 
             <FormField fieldName={'Контакты'}>
                 <Textarea
-                    value={selectedFilters.contacts || ''}
+                    value={selectedFormValues.contacts || ''}
                     placeholder={'Введите контакты, по которым можно будет связаться с операторской'}
                     onChange={(e: any) => handleFormChange('contacts', e.target.value)}
                 />
@@ -163,7 +168,7 @@ export const AdministrationOperatorDepartmentCreateForm: FC<Props> = ({editPage,
                     className={'roomsSelect'}
                     options={rooms}
                     placeholder={'Выберите аудитории операторской'}
-                    values={selectedFilters.rooms || []}
+                    values={selectedFormValues.rooms || []}
                     setValues={(e: SelectValue) => handleFormChange('rooms', e)}
                     isSearchable
                 />
@@ -174,7 +179,7 @@ export const AdministrationOperatorDepartmentCreateForm: FC<Props> = ({editPage,
                     className={'operatorsSelect'}
                     options={operators}
                     placeholder={'Введите ФИО оператора'}
-                    values={selectedFilters.operators || []}
+                    values={selectedFormValues.operators || []}
                     setValues={(e: SelectValue) => handleFormChange('operators', e)}
                     isSearchable
                 />
