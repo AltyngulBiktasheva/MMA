@@ -15,8 +15,12 @@ import {AppRoutes} from "../../constants/routes/enums.ts";
 import {
     OperatorDepartmentModel,
 } from "../../types/apiTypes.ts";
-import {mapToFormValues, mapToRequestModel} from "./utils.ts";
-import {compare, Operation} from "fast-json-patch";
+import {
+    createOperatorDepartmentPatch,
+    mapFormValuesToRequestModel,
+    mapToFormValues,
+} from "./utils.ts";
+import {Operation} from "fast-json-patch";
 
 interface Props {
     editPage?: boolean;
@@ -130,30 +134,29 @@ export const AdministrationOperatorDepartmentCreateForm: FC<Props> = ({editPage,
             return;
         }
 
-        const preparedRooms = selectedFormValues.rooms.map((room) => room.value);
-        let preparedOperators = selectedFormValues.operators.reduce((acc, item) => {
-            acc[item.value] = item.label;
-            return acc;
-        }, {} as Record<string, string>);
+        try {
+            if (editPage && currentOperatorDepartment) {
+                const patching: Operation[] = createOperatorDepartmentPatch(
+                    currentOperatorDepartment,
+                    selectedFormValues
+                );
 
-        const model = {
-            name: selectedFormValues.name || '',
-            roomIds: preparedRooms,
-            operators: preparedOperators,
-            contacts: selectedFormValues.contacts || ''
-        };
+                if (patching.length === 0) {
+                    alert('Нет изменений для сохранения');
+                    return;
+                }
 
-        if (editPage && currentOperatorDepartment) {
-            const patching: Operation[] = compare(
-                mapToRequestModel(currentOperatorDepartment), model
-            );
+                await updateOperatorDepartment(currentOperatorDepartment.id, patching);
+            } else {
+                const model = mapFormValuesToRequestModel(selectedFormValues);
+                await createOperatorDepartment(model);
+            }
 
-            updateOperatorDepartment(currentOperatorDepartment!.id, patching);
-        } else {
-            await createOperatorDepartment(model);
+            navigate(AppRoutes.OPERATOR_DEPARTMENTS);
+        } catch (error) {
+            console.error('Ошибка при сохранении операторской:', error);
+            alert('Произошла ошибка при сохранении');
         }
-
-        navigate(AppRoutes.OPERATOR_DEPARTMENTS);
     }
 
     return (
@@ -175,16 +178,18 @@ export const AdministrationOperatorDepartmentCreateForm: FC<Props> = ({editPage,
                 />
             </FormField>
 
-            <FormField fieldName={'Аудитории'}>
-                <Multiselect
-                    className={'roomsSelect'}
-                    options={rooms}
-                    placeholder={'Выберите аудитории операторской'}
-                    values={selectedFormValues.rooms || []}
-                    setValues={(e: SelectValue) => handleFormChange('rooms', e)}
-                    isSearchable
-                />
-            </FormField>
+            {!editPage && (
+                <FormField fieldName={'Аудитории'}>
+                    <Multiselect
+                        className={'roomsSelect'}
+                        options={rooms}
+                        placeholder={'Выберите аудитории операторской'}
+                        values={selectedFormValues.rooms || []}
+                        setValues={(e: SelectValue) => handleFormChange('rooms', e)}
+                        isSearchable
+                    />
+                </FormField>
+            )}
 
             <FormField fieldName={'Добавьте операторов'}>
                 <Multiselect
