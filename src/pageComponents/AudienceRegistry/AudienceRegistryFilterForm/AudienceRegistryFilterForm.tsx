@@ -160,12 +160,11 @@ export const AudienceRegistryFilterForm: FC<AudienceRegistryFilterFormProps> = (
                     placeholder={getPlaceholder('conditioning')}
                     className={'filterInputs'}
                     onChange={(e: SelectValue) => handleFiltersChange('conditioning', e)}/>
-                <Select
-                    value={selectedFilters?.owner || null}
-                    options={[]}
+                <InputText
+                    value={selectedFilters?.owner || ''}
                     placeholder={getPlaceholder('owner')}
                     className={'filterInputs'}
-                    onChange={(e: SelectValue) => handleFiltersChange('owner', e)}/>
+                    onChange={(e: any) => handleFiltersChange('owner', e.target.value)}/>
                 <InputNumber
                     id={'1'}
                     value={selectedFilters?.seats || null}
