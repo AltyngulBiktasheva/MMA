@@ -47,6 +47,15 @@ export const mapToSingleFilter = <T>(value: T | null): Nullable<FilterParameterM
     };
 };
 
+export const mapToSingleFilterNumber = (value: number | null): Nullable<FilterParameterModel<number>> => {
+    if (value === null || value === undefined) return null;
+
+    return {
+        value: +value,
+        sortDirection: 'None'
+    };
+};
+
 export const mapToMultiFilter = <T>(values: T[] | null): Nullable<FilterMultiParameterModel<T>> => {
     if (!values || values.length === 0) return null;
 

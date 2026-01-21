@@ -12,7 +12,7 @@ import {
     mapSelectValuesToArray,
     mapSingleSelectToBoolean,
     mapToMultiFilter,
-    mapToSingleFilter
+    mapToSingleFilter, mapToSingleFilterNumber
 } from "./mappers.ts";
 
 export const mapFiltersToRoomsFilterModel = (filters: FilterType): Nullable<RoomsFilterModel> => {
@@ -31,8 +31,8 @@ export const mapFiltersToRoomsFilterModel = (filters: FilterType): Nullable<Room
         description: mapToSingleFilter(filters.description),
         roomTypes: mapToMultiFilter(roomTypesMapped),
         roomLayout: mapToMultiFilter(roomLayoutMapped),
-        seats: mapToSingleFilter<number>(filters.seats),
-        computerSeats: mapToSingleFilter<number>(filters.computerSeats),
+        seats: mapToSingleFilterNumber(filters.seats),
+        computerSeats: mapToSingleFilterNumber(filters.computerSeats),
         netTypes: mapToMultiFilter(netTypesMapped),
         conditioning: mapToSingleFilter(conditioningMapped),
         operatorDepartments: mapToMultiFilter(operatorDepartmentsMapped),
