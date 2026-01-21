@@ -10,11 +10,12 @@ import {
     EQUIPMENT_TYPE_FILTER_TABLE_HEADERS
 } from "../../constants/tableHeaders/tableHeaders.ts";
 import {TableHeader} from "../../components/Table/TableHeader/TableHeader";
-import {EquipmentParameterDescriptorModel, EquipmentTypeModel} from '../../types/apiTypes.ts';
+import {CreateEquipmentTypeModel, EquipmentParameterDescriptorModel, EquipmentTypeModel} from '../../types/apiTypes.ts';
 import {useNavigate} from "react-router-dom";
 import {AppRoutes} from "../../constants/routes/enums.ts";
 import {useAppContext} from "../../contexts/AppContext.tsx";
 import {mapToParameters} from "./utils.ts";
+import {compare} from "fast-json-patch";
 
 export type Parameter = {
     name: string;
@@ -44,15 +45,29 @@ export const EquipmentTypeCreateForm: FC<Props> = ({editPage, currentEquipmentTy
     const {equipmentTypes} = useAppContext();
     const {
         createEquipmentType,
+        updateEquipmentType,
     } = equipmentTypes;
 
     const handleSaveButtonClick = async () => {
-        await createEquipmentType({
+        const model = {
             name: name,
             parameters: parameters.map<EquipmentParameterDescriptorModel>((op) => {
                 return { name: op.name, required: op.isRequired }
             }),
-        });
+        }
+
+        if (editPage && currentEquipmentType) {
+            const preparedOldModel: CreateEquipmentTypeModel = {
+                name: currentEquipmentType.name,
+                parameters: currentEquipmentType.parameters,
+            }
+
+            const patching = compare(preparedOldModel, model);
+
+            await updateEquipmentType(currentEquipmentType.id, patching);
+        } else {
+            await createEquipmentType(model);
+        }
 
         navigate(AppRoutes.EQUIPMENT_TYPES);
     }

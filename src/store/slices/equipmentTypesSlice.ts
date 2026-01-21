@@ -4,11 +4,11 @@ import {
     GetEquipmentTypesModel,
     EquipmentTypeModel,
     CreateEquipmentTypeModel,
-    JsonPatchDocumentOfPatchEquipmentTypeModel,
     EquipmentTypesFilterModel,
 } from '../../types/apiTypes';
 import { initialApiListState, createApiListReducer, initialApiState, createApiReducer } from '../apiSlice';
 import { Nullable } from '../../types/types';
+import {Operation} from "fast-json-patch";
 
 // Thunks
 export const fetchEquipmentTypes = createAsyncThunk(
@@ -55,7 +55,7 @@ export const updateEquipmentType = createAsyncThunk(
     'equipmentTypes/updateEquipmentType',
     async ({ equipmentTypeId, patchDocument }: {
         equipmentTypeId: number;
-        patchDocument: JsonPatchDocumentOfPatchEquipmentTypeModel;
+        patchDocument: Operation[];
     }, { rejectWithValue }) => {
         try {
             await axiosApiClient.updateEquipmentType(equipmentTypeId, patchDocument);

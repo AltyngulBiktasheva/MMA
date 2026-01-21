@@ -24,7 +24,6 @@ import {
     JsonPatchDocumentOfPatchBookingRequestModel,
     JsonPatchDocumentOfPatchEquipmentModel,
     JsonPatchDocumentOfPatchEquipmentSchemaModel,
-    JsonPatchDocumentOfPatchEquipmentTypeModel,
     JsonPatchDocumentOfPatchInstituteCoordinatorModel,
     OperatorDepartmentsFilterModel,
     RoomsFilterModel
@@ -127,7 +126,7 @@ export const useEquipmentTypes = () => {
         fetchEquipmentType: (equipmentTypeId: number) => dispatch(fetchEquipmentType(equipmentTypeId)),
         createEquipmentType: (equipmentTypeData: CreateEquipmentTypeModel) =>
             dispatch(createEquipmentType(equipmentTypeData)),
-        updateEquipmentType: (equipmentTypeId: number, patchDocument: JsonPatchDocumentOfPatchEquipmentTypeModel) =>
+        updateEquipmentType: (equipmentTypeId: number, patchDocument: Operation[]) =>
             dispatch(updateEquipmentType({ equipmentTypeId, patchDocument })),
         setEquipmentTypesFilters: (filters: Nullable<EquipmentTypesFilterModel>) => dispatch(setEquipmentTypesFilters(filters)),
         resetFilters: () => dispatch(resetEquipmentTypesFilters()),

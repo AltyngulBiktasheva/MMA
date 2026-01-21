@@ -17,9 +17,10 @@ import {Nullable, SelectValue} from "../../../types/types.ts";
 import {hasConditioning, roomLayout, roomNetType, roomStatus, roomType} from '../../../constants/enums.ts';
 import {useNavigate} from "react-router-dom";
 import {AppRoutes} from "../../../constants/routes/enums.ts";
-import {mapRoomModelToFormType, mapRoomModelToRequestModel} from "./utils.ts";
-import {compare} from "fast-json-patch";
-import {Operation} from "fast-json-patch";
+import {
+    createRoomPatchDocument,
+    mapRoomModelToFormType,
+} from "./utils.ts";
 
 export type FormType = {
     name: string;
@@ -103,56 +104,38 @@ export const AudienceRegistryCreateForm: FC<Props> = ({editPage, currentRoom}) =
             return;
         }
 
-        // try {
-        //     const fileId = crypto.randomUUID();
-        //     await uploadAttachment(fileId, file.name, 1, file);
-        //     handleFormChange(fileType, {
-        //         fileName: file.name,
-        //         location: {
-        //             id: fileId,
-        //             bucket: file.webkitRelativePath,
-        //         }
-        //     });
-        //     alert('Файл успешно загружен');
-        // } catch (error) {
-        //     console.error('Ошибка при загрузке файла:', error);
-        //     alert('Ошибка при загрузке файла');
-        // }
-
         try {
-            // Преобразуем SelectValue в нужные типы
-            const roomTypeValue = formState.roomType?.value as RoomTypeModel || 'Unspecified';
-            const roomLayoutValue = formState.roomLayout?.value as RoomLayoutModel || 'Unspecified';
-            const netTypeValue = formState.netType?.value as RoomNetTypeModel || 'Unspecified';
-            const roomStatusValue = formState.roomStatus?.value as RoomStatusModel || 'Unspecified';
-            const hasConditioningValue = formState.hasConditioning?.value === 'True';
-
-            const model = {
-                name: formState.name,
-                description: formState.description,
-                roomNumber: formState.roomNumber,
-                address: formState.address,
-                type: roomTypeValue,
-                layout: roomLayoutValue,
-                seats: +formState.seats,
-                computerSeats: +formState.computerSeats,
-                pdfRoomSchemeFile: formState.pdfRoomSchemeFile,
-                photoFile: formState.photoFile,
-                netType: netTypeValue,
-                hasConditioning: hasConditioningValue,
-                owner: formState.owner,
-                roomStatus: roomStatusValue,
-                comment: formState.comment,
-                fixDeadline: formState.fixDeadline,
-                allowBooking: !formState.allowBooking,
-            }
-
             if (editPage && currentRoom) {
-                const preparedOldModel = mapRoomModelToRequestModel(currentRoom)
-                const patching: Operation[] = compare(preparedOldModel, model);
+                const patchModel = createRoomPatchDocument(currentRoom, formState);
 
-                updateRoom(currentRoom!.id, patching);
+                updateRoom(currentRoom.id, patchModel);
             } else {
+                const roomTypeValue = formState.roomType?.value as RoomTypeModel || 'Unspecified';
+                const roomLayoutValue = formState.roomLayout?.value as RoomLayoutModel || 'Unspecified';
+                const netTypeValue = formState.netType?.value as RoomNetTypeModel || 'Unspecified';
+                const roomStatusValue = formState.roomStatus?.value as RoomStatusModel || 'Unspecified';
+                const hasConditioningValue = formState.hasConditioning?.value === 'True';
+
+                const model = {
+                    name: formState.name,
+                    description: formState.description,
+                    roomNumber: formState.roomNumber,
+                    address: formState.address,
+                    type: roomTypeValue,
+                    layout: roomLayoutValue,
+                    seats: +formState.seats,
+                    computerSeats: +formState.computerSeats,
+                    pdfRoomSchemeFile: formState.pdfRoomSchemeFile,
+                    photoFile: formState.photoFile,
+                    netType: netTypeValue,
+                    hasConditioning: hasConditioningValue,
+                    owner: formState.owner,
+                    roomStatus: roomStatusValue,
+                    comment: formState.comment,
+                    fixDeadline: formState.fixDeadline,
+                    allowBooking: !formState.allowBooking,
+                }
+
                 createRoom(model);
             }
 
@@ -160,7 +143,7 @@ export const AudienceRegistryCreateForm: FC<Props> = ({editPage, currentRoom}) =
             setFormState(editPage ? currentRoomForm || defaultForm : defaultForm);
             navigate(AppRoutes.AUDIENCE_REGISTRY);
         } catch (error) {
-            console.error('Ошибка при создании аудитории:', error);
+            console.error('Ошибка при создании/редактировании аудитории:', error);
         }
     }
 

@@ -15,7 +15,6 @@ import {
     EquipmentTypesResponseModel,
     CreateEquipmentTypeModel,
     EquipmentTypeModel,
-    JsonPatchDocumentOfPatchEquipmentTypeModel,
 
     // Equipment Schemas
     GetEquipmentSchemasModel,
@@ -203,7 +202,7 @@ class AxiosApiClient {
 
     async updateEquipmentType(
         equipmentTypeId: number,
-        patchDocument: JsonPatchDocumentOfPatchEquipmentTypeModel
+        patchDocument: Operation[]
     ): Promise<void> {
         await this.axiosInstance.patch(`/equipment-types/${equipmentTypeId}`, patchDocument, {
             headers: {
