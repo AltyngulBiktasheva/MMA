@@ -75,7 +75,7 @@ export const BookingRequestsCreateForm: FC<Props> = ({editPage, currentBookingRe
 
     return (
         <Form
-            formHeader={'Создание заявки на бронирование'}
+            formHeader={`${editPage ? 'Редактирование' : 'Добавление'} заявки на бронирование`}
             path={['Заявки на бронирование']}
             step={step}
             setStep={setStep}

@@ -23,8 +23,6 @@ interface Props {
 }
 
 export const EquipmentModelCreateForm: FC<Props> = ({editPage, currentEquipmentSchema}) => {
-    console.log(editPage, currentEquipmentSchema);
-
     const navigate = useNavigate();
     const [currentEquipmentTypes, setCurrentEquipmentTypes] = useState<Nullable<EquipmentTypeModel[]>>([]);
     const [equipmentType, setEquipmentType] = useState<Nullable<EquipmentTypeModel>>(
@@ -122,7 +120,7 @@ export const EquipmentModelCreateForm: FC<Props> = ({editPage, currentEquipmentS
     });
 
     return (
-        <Form formHeader={'Добавление модели оборудования'} path={['Модели оборудования']} onSave={handleSaveButtonClick}>
+        <Form formHeader={`${editPage ? 'Редактирование' : 'Добавление'} модели оборудования`} path={['Модели оборудования']} onSave={handleSaveButtonClick}>
             <FormField fieldName={'Название модели (обязательно)'}>
                 <InputText
                     placeholder={'Введите название модели'}

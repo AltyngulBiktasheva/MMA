@@ -214,7 +214,7 @@ export const EquipmentRegistryCreateForm: FC<Props> = ({editPage, currentEquipme
     }
 
     return (
-        <Form formHeader={'Создание оборудования'} path={['Реестр оборудования']} onSave={handleSaveButtonClick}>
+        <Form formHeader={`${editPage ? 'Редактирование' : 'Добавление'} оборудования`} path={['Реестр оборудования']} onSave={handleSaveButtonClick}>
             {!editPage && (
                 <FormField fieldName={'Тип добавления оборудования'}>
                     <Select options={formType} placeholder={'Выберите тип добавления оборудования'}

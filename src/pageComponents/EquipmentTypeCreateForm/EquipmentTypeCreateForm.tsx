@@ -35,8 +35,6 @@ interface Props {
 }
 
 export const EquipmentTypeCreateForm: FC<Props> = ({editPage, currentEquipmentType}) => {
-    console.log(editPage, currentEquipmentType);
-
     const navigate = useNavigate();
     const [parameters, setParameters] = useState<Parameter[]>(
         currentEquipmentType ? mapToParameters(currentEquipmentType) : []
@@ -110,7 +108,7 @@ export const EquipmentTypeCreateForm: FC<Props> = ({editPage, currentEquipmentTy
     }
 
     return (
-        <Form formHeader={'Добавление типа оборудования'} path={['Типы оборудования']} onSave={handleSaveButtonClick}>
+        <Form formHeader={`${editPage ? 'Редактирование' : 'Добавление'} типа оборудования`} path={['Типы оборудования']} onSave={handleSaveButtonClick}>
             <FormField fieldName={'Название оборудования (обязательно)'}>
                 <InputText placeholder={'Введите название оборудования'}
                            value={name}

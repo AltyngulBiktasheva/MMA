@@ -44,8 +44,6 @@ const headers = ADMINISTRATION_OPERATOR_DEPARTMENT_FILTER_TABLE_HEADERS.map((hea
 )
 
 export const AdministrationOperatorDepartmentCreateForm: FC<Props> = ({editPage, currentOperatorDepartment}) => {
-    console.log(editPage, currentOperatorDepartment);
-
     const navigate = useNavigate();
     const [selectedFormValues, setSelectedFormValues] = useState<FormValues>(defaultFormValues);
 
@@ -146,7 +144,7 @@ export const AdministrationOperatorDepartmentCreateForm: FC<Props> = ({editPage,
     }
 
     return (
-        <Form formHeader={'Создание операторской'} path={['Операторская']} onSave={handleSaveButtonClick}>
+        <Form formHeader={`${editPage ? 'Редактирование' : 'Добавление'} операторской`} path={['Операторская']} onSave={handleSaveButtonClick}>
             <FormField fieldName={'Название операторской (обязательно)'}>
                 <InputText
                     placeholder={'Введите название операторской'}

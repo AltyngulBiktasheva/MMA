@@ -67,7 +67,6 @@ interface Props {
 }
 
 export const AudienceRegistryCreateForm: FC<Props> = ({editPage, currentRoom}) => {
-    console.log(editPage, currentRoom);
     const navigate = useNavigate();
 
     const currentRoomForm = mapRoomModelToFormType(currentRoom || null);
@@ -234,7 +233,7 @@ export const AudienceRegistryCreateForm: FC<Props> = ({editPage, currentRoom}) =
 
     return (
         <Form
-            formHeader={'Создание аудитории'}
+            formHeader={`${editPage ? 'Редактирование' : 'Добавление'} аудитории`}
             path={['Реестр аудиторий']}
             onSave={handleFormSave}
             onClear={handleFormClear}

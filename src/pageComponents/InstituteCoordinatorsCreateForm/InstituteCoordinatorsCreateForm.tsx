@@ -37,8 +37,6 @@ interface Props {
 }
 
 export const InstituteCoordinatorsCreateForm: FC<Props> = ({editPage, currentInstituteCoordinator}) => {
-    console.log(editPage, currentInstituteCoordinator);
-
     const navigate = useNavigate();
 
     const [departments, setDepartments] = useState<InstituteDepartmentResponseModel[]>([]);
@@ -196,7 +194,7 @@ export const InstituteCoordinatorsCreateForm: FC<Props> = ({editPage, currentIns
 
     return (
         <Form
-            formHeader={'Добавление ответственных за институт'}
+            formHeader={`${editPage ? 'Редактирование' : 'Добавление'} ответственных за институт`}
             path={['Ответственные за институт']}
             onSave={handleFormSave}
         >
