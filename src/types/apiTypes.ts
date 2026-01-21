@@ -67,7 +67,7 @@ export interface BookingRequestModel {
     id: number;
     creator: BookingCreatorModel;
     reason: string;
-    participantsCount: number | string;
+    participantsCount: number;
     techEmployeeRequired: boolean;
     eventHost: EventHostType;
     roomEventCoordinator: IRoomEventCoordinatorModel;

@@ -26,7 +26,7 @@ interface FirstStepData {
 
 interface SecondStepData {
     roomEventCoordinator: {
-        $type: 'Scientific' | 'Student' | 'Other' | null;
+        $type: 'ScientificRoomEventCoordinatorModel' | 'StudentRoomEventCoordinatorModel' | 'OtherRoomEventCoordinatorModel' | null;
         coordinatorDepartmentId?: Nullable<string>;
         coordinatorId?: Nullable<string>;
     };
@@ -145,10 +145,12 @@ export const BookingRequestFormProvider: React.FC<BookingRequestFormProviderProp
             const newState = { ...prev, ...updates };
 
             // Если меняется тип координатора, сбрасываем дополнительные поля если они не нужны
-            if (updates.roomEventCoordinator?.$type && updates.roomEventCoordinator.$type !== 'Scientific') {
+            if (updates.roomEventCoordinator?.$type && updates.roomEventCoordinator.$type !== 'ScientificRoomEventCoordinatorModel') {
                 newState.roomEventCoordinator.coordinatorDepartmentId = null;
                 newState.roomEventCoordinator.coordinatorId = null;
             }
+
+            console.log('NEWSTATE: ', newState);
 
             return newState;
         });
@@ -215,7 +217,7 @@ export const BookingRequestFormProvider: React.FC<BookingRequestFormProviderProp
         const { $type, coordinatorDepartmentId, coordinatorId } = secondStep.roomEventCoordinator;
 
         switch ($type) {
-            case 'Scientific':
+            case 'ScientificRoomEventCoordinatorModel':
                 if (!coordinatorDepartmentId || !coordinatorId) {
                     throw new Error('Для научных мероприятий необходимо указать институт и координатора');
                 }
@@ -225,12 +227,12 @@ export const BookingRequestFormProvider: React.FC<BookingRequestFormProviderProp
                     coordinatorId
                 } as ScientificRoomEventCoordinatorModel;
 
-            case 'Student':
+            case 'StudentRoomEventCoordinatorModel':
                 return {
                     $type: 'StudentRoomEventCoordinatorModel' as RoomEventCoordinatorType
                 } as StudentRoomEventCoordinatorModel;
 
-            case 'Other':
+            case 'OtherRoomEventCoordinatorModel':
                 return {
                     $type: 'OtherRoomEventCoordinatorModel' as RoomEventCoordinatorType
                 } as OtherRoomEventCoordinatorModel;

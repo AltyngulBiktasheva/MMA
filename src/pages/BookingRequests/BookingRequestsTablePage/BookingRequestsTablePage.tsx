@@ -54,7 +54,7 @@ export const BookingRequestsTablePage: FC<BookingRequestsTablePageProps> = ({onC
                 filterForm={<BookingRequestsFilterForm setFilters={setBookingFilters}/>}
                 isShowFilterForm={isFilterOpened}
             />
-            <BookingRequestsTable bookingRequest={bookingRequestsList.data} />
+            <BookingRequestsTable bookingRequestList={bookingRequestsList.data} />
             <PaginationBar
                 currentPage={currentPage}
                 setCurrentPage={setCurrentPageNumber}

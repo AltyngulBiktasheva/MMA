@@ -1,9 +1,10 @@
-import {FC, useState} from "react";
+import {FC, useEffect, useState} from "react";
 import { Form } from "../../../components/Form/Form.tsx";
 import { FirstStep } from "./FirstStep.tsx";
 import { SecondStep } from "./SecondStep.tsx";
 import { ThirdStep } from "./ThirdStep.tsx";
 import {useBookingRequestForm} from "../../../contexts/BookingRequestsFormContext.tsx";
+import {BookingRequestModel, ScientificRoomEventCoordinatorModel} from "../../../types/apiTypes.ts";
 
 const BookingRequestsCreateFormContent: FC<{ step: number }> = ({ step }) => {
     const getStepHeader = () => {
@@ -23,10 +24,54 @@ const BookingRequestsCreateFormContent: FC<{ step: number }> = ({ step }) => {
     );
 };
 
-export const BookingRequestsCreateForm: FC = () => {
-    const {onSaveClick} = useBookingRequestForm();
+interface Props {
+    editPage?: boolean;
+    currentBookingRequest?: BookingRequestModel;
+}
+
+export const BookingRequestsCreateForm: FC<Props> = ({editPage, currentBookingRequest}) => {
+    const {onSaveClick, updateFirstStep, updateSecondStep, updateThirdStep} = useBookingRequestForm();
     const [step, setStep] = useState<number>(1);
     const lastStep = 3;
+
+    useEffect(() => {
+        if (currentBookingRequest) {
+            updateFirstStep({
+                fullName: currentBookingRequest.creator.fullName,
+                phoneNumber: currentBookingRequest.creator.phoneNumber,
+                email: currentBookingRequest.creator.email,
+                eventName: currentBookingRequest.eventName,
+                reason: currentBookingRequest.reason,
+                participantsCount: currentBookingRequest.participantsCount,
+                techEmployeeRequired: currentBookingRequest.techEmployeeRequired,
+                eventHost: {id: currentBookingRequest.eventHost.id, name: currentBookingRequest.eventHost.name}
+            });
+
+            const roomEventCoordinator = currentBookingRequest.roomEventCoordinator;
+
+            if (roomEventCoordinator.$type === 'ScientificRoomEventCoordinatorModel') {
+                const scientificRoomEventCoordinator = roomEventCoordinator as ScientificRoomEventCoordinatorModel;
+                console.log(scientificRoomEventCoordinator)
+                updateSecondStep({
+                    roomEventCoordinator: {
+                        $type: currentBookingRequest.roomEventCoordinator.$type,
+                        coordinatorId: scientificRoomEventCoordinator.coordinatorId,
+                        coordinatorDepartmentId: scientificRoomEventCoordinator.coordinatorDepartmentId,
+                    }
+                })
+            } else {
+                updateSecondStep({
+                    roomEventCoordinator: {
+                        $type: currentBookingRequest.roomEventCoordinator.$type
+                    }
+                })
+            }
+
+            updateThirdStep({
+                bookingSchedule: currentBookingRequest.bookingSchedule,
+            })
+        }
+    }, [currentBookingRequest]);
 
     return (
         <Form

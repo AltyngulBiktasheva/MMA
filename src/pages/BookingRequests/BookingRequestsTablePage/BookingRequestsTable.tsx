@@ -8,11 +8,11 @@ import {TableColumn} from "../../../components/Table/TableColumn/TableColumn.tsx
 import {BookingRequestModel, BookingStatus, RoomModel} from '../../../types/apiTypes.ts';
 import {Nullable} from "../../../types/types.ts";
 import {formatCreatedAt, formatDate} from "../../../pageComponents/BookingRequests/utils.ts";
-import {useBookingRequests, useRooms} from "../../../store/hooks.ts";
 import {AppRoutes, getEditPagePath} from "../../../constants/routes/enums.ts";
+import {useAppContext} from "../../../contexts/AppContext.tsx";
 
 type BookingRequestsTableProps = {
-    bookingRequest: Nullable<BookingRequestModel[]>;
+    bookingRequestList: Nullable<BookingRequestModel[]>;
 }
 
 const headers = BOOKING_REQUESTS_TABLE_HEADERS.map((header) => (
@@ -22,17 +22,19 @@ const headers = BOOKING_REQUESTS_TABLE_HEADERS.map((header) => (
     />
 ));
 
-export const BookingRequestsTable: FC<BookingRequestsTableProps> = ({bookingRequest}) => {
+export const BookingRequestsTable: FC<BookingRequestsTableProps> = ({bookingRequestList}) => {
     const navigate = useNavigate();
-    const {roomsList, fetchRooms} = useRooms();
-    const {fetchBookingRequest} = useBookingRequests();
-    const [rooms, setRooms] = useState<RoomModel[]>([]);
+
+    const {bookingRequests, rooms} = useAppContext();
+    const {roomsList, fetchRooms} = rooms;
+    const {fetchBookingRequest} = bookingRequests;
+    const [currentRooms, setCurrentRooms] = useState<RoomModel[]>([]);
 
     useEffect(() => {
         if (!roomsList.data) {
-            setRooms([]);
+            setCurrentRooms([]);
         } else {
-            setRooms(roomsList.data);
+            setCurrentRooms(roomsList.data);
         }
     }, [roomsList]);
 
@@ -71,10 +73,10 @@ export const BookingRequestsTable: FC<BookingRequestsTableProps> = ({bookingRequ
 
     const getRoomName = (roomId: number) => {
         console.log(roomId);
-        console.log(rooms);
-        if (rooms.length === 0) return 'Не удалось получить аудитории';
+        console.log(currentRooms);
+        if (currentRooms.length === 0) return 'Не удалось получить аудитории';
 
-        const roomName = rooms.find((room) => room.id === roomId);
+        const roomName = currentRooms.find((room) => room.id === roomId);
 
         if (!roomName) return 'Аудитория не найдена';
 
@@ -89,7 +91,7 @@ export const BookingRequestsTable: FC<BookingRequestsTableProps> = ({bookingRequ
     return (
         <Table headers={headers}>
             {
-                bookingRequest?.map((request, index) => {
+                bookingRequestList?.map((request, index) => {
                     return (
                         <TableRow>
                             <TableColumn className={'num'} content={index + 1} sticky/>

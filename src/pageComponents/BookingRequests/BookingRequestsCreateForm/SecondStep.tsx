@@ -3,28 +3,38 @@ import { Radio, Message, TreeView, SearchSelect } from 'urfu-ui-kit-react';
 import { FormField } from "../../../components/Form/FormField/FormField.tsx";
 import { Nullable, Option, SelectValue } from "../../../types/types.ts";
 import { useBookingRequestForm } from "../../../contexts/BookingRequestsFormContext.tsx";
-import { InstituteDepartmentResponseModel, InstituteCoordinatorEmployeeModel } from '../../../types/apiTypes.ts';
-import { useInstituteCoordinators } from '../../../store/hooks.ts';
+import {
+    InstituteDepartmentResponseModel,
+    InstituteCoordinatorEmployeeModel,
+    ScientificRoomEventCoordinatorModel
+} from '../../../types/apiTypes.ts';
+import {useAppContext} from "../../../contexts/AppContext.tsx";
 
-type SelectedRadioType = 'Scientific' | 'Student' | 'Other';
+type SelectedRadioType = 'ScientificRoomEventCoordinatorModel' | 'StudentRoomEventCoordinatorModel' | 'OtherRoomEventCoordinatorModel';
 
 export const SecondStep: FC = () => {
     const { secondStep, updateSecondStep } = useBookingRequestForm();
     const [departments, setDepartments] = useState<InstituteDepartmentResponseModel[]>([]);
-    const [instituteCoordinators, setInstituteCoordinators] = useState<InstituteCoordinatorEmployeeModel[]>([]);
+    const [instituteCoordinatorsList, setInstituteCoordinatorsList] = useState<InstituteCoordinatorEmployeeModel[]>([]);
     const [selectedInstitute, setSelectedInstitute] = useState<Nullable<Option>>(null);
     const [selectedCoordinator, setSelectedCoordinator] = useState<Nullable<SelectValue>>(null);
 
+    const {instituteCoordinators} = useAppContext();
     const {
         departmentsList,
         responsibleList,
         fetchDepartmentsList,
         fetchResponsibleList
-    } = useInstituteCoordinators();
+    } = instituteCoordinators;
 
     useEffect(() => {
-        fetchDepartmentsList();
-        fetchResponsibleList();
+        // if (!departmentsList.data) {
+            fetchDepartmentsList();
+        // }
+
+        // if (!responsibleList.data) {
+            fetchResponsibleList();
+        // }
     }, []);
 
     useEffect(() => {
@@ -37,9 +47,20 @@ export const SecondStep: FC = () => {
 
     useEffect(() => {
         if (!responsibleList.data) {
-            setInstituteCoordinators([])
+            setInstituteCoordinatorsList([])
         } else {
-            setInstituteCoordinators(responsibleList.data);
+            setInstituteCoordinatorsList(responsibleList.data);
+
+            if (secondStep.roomEventCoordinator.$type === 'ScientificRoomEventCoordinatorModel') {
+                const roomEventCoordinator = secondStep.roomEventCoordinator;
+
+                const coordinator = responsibleList.data.find((r) =>
+                    r.userId === roomEventCoordinator.coordinatorId);
+
+                setSelectedCoordinator(coordinator ? {value: coordinator.userId, label: coordinator.fullName} : null)
+            }
+
+
         }
     }, [responsibleList]);
 
@@ -47,8 +68,8 @@ export const SecondStep: FC = () => {
         updateSecondStep({
             roomEventCoordinator: {
                 $type: value,
-                coordinatorDepartmentId: value === 'Scientific' ? secondStep.roomEventCoordinator.coordinatorDepartmentId : null,
-                coordinatorId: value === 'Scientific' ? secondStep.roomEventCoordinator.coordinatorId : null
+                coordinatorDepartmentId: value === 'ScientificRoomEventCoordinatorModel' ? secondStep.roomEventCoordinator.coordinatorDepartmentId : null,
+                coordinatorId: value === 'ScientificRoomEventCoordinatorModel' ? secondStep.roomEventCoordinator.coordinatorId : null
             }
         });
     };
@@ -79,7 +100,7 @@ export const SecondStep: FC = () => {
 
     const handleCoordinatorChange = (value: SelectValue) => {
         setSelectedCoordinator(value);
-        const coordinator = instituteCoordinators.find(c => c.fullName === value.label);
+        const coordinator = instituteCoordinatorsList.find(c => c.fullName === value.label);
 
         if (coordinator) {
             updateSecondStep({
@@ -93,9 +114,9 @@ export const SecondStep: FC = () => {
 
     // Получаем координаторов для выбранного института
     const getFilteredCoordinators = () => {
-        if (!selectedInstitute || !instituteCoordinators.length) return [];
+        if (!selectedInstitute || !instituteCoordinatorsList.length) return [];
 
-        return instituteCoordinators
+        return instituteCoordinatorsList
             .filter(coordinator => coordinator.instituteId === selectedInstitute.id)
             .map((coordinator) => ({
                 label: coordinator.fullName,
@@ -105,15 +126,33 @@ export const SecondStep: FC = () => {
 
     // Получаем текст для TreeView
     const getInstituteTreeViewValue = () => {
-        return selectedInstitute?.title || '';
+        if (selectedInstitute?.title) return selectedInstitute.title;
+
+        const scientificRoomEventCoordinator = secondStep.roomEventCoordinator as ScientificRoomEventCoordinatorModel;
+
+        const department = departments.find((department) =>
+            department.id === scientificRoomEventCoordinator.coordinatorDepartmentId
+        );
+
+        if (!department) return '';
+
+        setSelectedInstitute({
+            parentId: department.parentId,
+            id: department.id,
+            title: department.instituteName,
+        });
+
+        return department.instituteName;
     };
 
     // Получаем текущее значение координатора
     const getCoordinatorSelectValue = () => {
         if (!selectedCoordinator) return null;
 
-        const coordinator = instituteCoordinators.find(c =>
-            c.userId === secondStep.roomEventCoordinator.coordinatorId
+        let coordinator = instituteCoordinatorsList.find(c =>{
+            console.log(c);
+            return c.userId === secondStep.roomEventCoordinator.coordinatorId;
+        }
         );
 
         if (coordinator) {
@@ -130,8 +169,8 @@ export const SecondStep: FC = () => {
         <>
             <FormField fieldName={''}>
                 <Radio
-                    checked={secondStep.roomEventCoordinator.$type === 'Scientific'}
-                    onClick={() => handleRadioClick('Scientific')}
+                    checked={secondStep.roomEventCoordinator.$type === 'ScientificRoomEventCoordinatorModel'}
+                    onClick={() => handleRadioClick('ScientificRoomEventCoordinatorModel')}
                 >
                     Научные
                 </Radio>
@@ -147,8 +186,8 @@ export const SecondStep: FC = () => {
 
             <FormField fieldName={''}>
                 <Radio
-                    checked={secondStep.roomEventCoordinator.$type === 'Student'}
-                    onClick={() => handleRadioClick('Student')}
+                    checked={secondStep.roomEventCoordinator.$type === 'StudentRoomEventCoordinatorModel'}
+                    onClick={() => handleRadioClick('StudentRoomEventCoordinatorModel')}
                 >
                     Студенческие
                 </Radio>
@@ -162,8 +201,8 @@ export const SecondStep: FC = () => {
 
             <FormField fieldName={''}>
                 <Radio
-                    checked={secondStep.roomEventCoordinator.$type === 'Other'}
-                    onClick={() => handleRadioClick('Other')}
+                    checked={secondStep.roomEventCoordinator.$type === 'OtherRoomEventCoordinatorModel'}
+                    onClick={() => handleRadioClick('OtherRoomEventCoordinatorModel')}
                 >
                     Прочие
                 </Radio>
@@ -175,7 +214,7 @@ export const SecondStep: FC = () => {
                 </div>
             </FormField>
 
-            {secondStep.roomEventCoordinator.$type === 'Scientific' && (
+            {secondStep.roomEventCoordinator.$type === 'ScientificRoomEventCoordinatorModel' && (
                 <>
                     <FormField fieldName={'Выберите институт или подразделение'}>
                         <TreeView
