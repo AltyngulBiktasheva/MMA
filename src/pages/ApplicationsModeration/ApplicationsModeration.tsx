@@ -53,7 +53,7 @@ export const ApplicationsModeration: FC = () => {
                 setCurrentPage={setCurrentPageNumber}
                 currentBatchSize={currentBatchSize}
                 setCurrentBatchSize={setCurrentBatchSize}
-                totalCount={bookingRequestsList.pagination.totalPages}
+                totalCount={bookingRequestsList.pagination.totalCount}
             />
         </div>
     )

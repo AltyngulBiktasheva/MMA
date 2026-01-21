@@ -112,7 +112,7 @@ export const EquipmentRegistryTablePage: FC<EquipmentRegistryTablePageProps> = (
                 setCurrentPage={setCurrentPageNumber}
                 currentBatchSize={currentBatchSize}
                 setCurrentBatchSize={setCurrentBatchSize}
-                totalCount={equipmentsList.pagination.totalPages}
+                totalCount={equipmentsList.pagination.totalCount}
             />
         </div>
     )

@@ -271,7 +271,7 @@ export const ThirdStep: FC = () => {
                                 <TableRow key={room.id} onClick={() => handleAddSelectedRoom(room)}>
                                     <TableColumn content={index + 1} className={'num'} />
                                     <TableColumn content={room.title} className={'width150'} />
-                                    <TableColumn content={room.id} className={'width120'}>
+                                    <TableColumn className={'width120'}>
                                         <span style={{ color: '#666' }}>Нет фото</span>
                                     </TableColumn>
                                     <TableColumn content={'Операторская'} className={'width120'}/>

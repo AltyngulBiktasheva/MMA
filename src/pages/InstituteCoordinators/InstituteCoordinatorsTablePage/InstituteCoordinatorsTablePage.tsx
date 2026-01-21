@@ -112,7 +112,7 @@ export const InstituteCoordinatorsTablePage: FC<InstituteCoordinatorsTablePagePr
                 setCurrentPage={setCurrentPageNumber}
                 currentBatchSize={currentBatchSize}
                 setCurrentBatchSize={setCurrentBatchSize}
-                totalCount={instituteCoordinatorsList.pagination.totalPages}
+                totalCount={instituteCoordinatorsList.pagination.totalCount}
             />
         </div>
     )
