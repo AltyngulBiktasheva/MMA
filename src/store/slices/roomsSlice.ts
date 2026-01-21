@@ -4,13 +4,13 @@ import {
     GetRoomsModel,
     RoomModel,
     CreateRoomModel,
-    JsonPatchDocumentOfPatchRoomModel,
     RoomsFilterModel,
     RoomScheduleModel,
     AutocompleteRoomResponseModel,
 } from '../../types/apiTypes';
 import { initialApiListState, createApiListReducer, initialApiState, createApiReducer } from '../apiSlice';
 import { Nullable } from '../../types/types';
+import {Operation} from "fast-json-patch";
 
 // Thunks
 export const fetchRooms = createAsyncThunk(
@@ -55,7 +55,7 @@ export const createRoom = createAsyncThunk(
 
 export const updateRoom = createAsyncThunk(
     'rooms/updateRoom',
-    async ({ roomId, patchDocument }: { roomId: number; patchDocument: JsonPatchDocumentOfPatchRoomModel }, { rejectWithValue }) => {
+    async ({ roomId, patchDocument }: { roomId: number; patchDocument: Operation[] }, { rejectWithValue }) => {
         try {
             await axiosApiClient.updateRoom(roomId, patchDocument);
             return { roomId, patchDocument };

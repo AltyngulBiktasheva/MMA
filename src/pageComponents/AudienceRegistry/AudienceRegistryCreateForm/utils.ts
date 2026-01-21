@@ -1,5 +1,5 @@
 import { Nullable } from '../../../types/types.ts';
-import {RoomModel} from "../../../types/apiTypes.ts";
+import {CreateRoomModel, RoomModel} from "../../../types/apiTypes.ts";
 import {FormType} from "./AudienceRegistryCreateForm.tsx";
 import {convertLayout, convertNetType, convertStatus, convertType} from "../../../mappers/simleMappers.ts";
 
@@ -66,3 +66,25 @@ export const mapRoomModelToFormType = (room: Nullable<RoomModel>): Nullable<Form
         photoFile: room.attachments?.photo ?? null,
     };
 };
+
+export const mapRoomModelToRequestModel = (room: RoomModel): CreateRoomModel => {
+    return {
+        name: room!.name,
+        description: room!.description,
+        roomNumber: room!.scheduleAddress?.roomNumber || '',
+        address: room!.scheduleAddress?.address || '',
+        type: room!.parameters.type,
+        layout: room!.parameters.layout,
+        seats: room!.parameters.seats,
+        computerSeats: room!.parameters.computerSeats,
+        pdfRoomSchemeFile: room!.attachments.pdfRoomScheme,
+        photoFile: room!.attachments.photo,
+        netType: room!.parameters.netType,
+        hasConditioning: room!.parameters.hasConditioning || false,
+        owner: room!.owner,
+        roomStatus: room!.fixInfo.status,
+        comment: room!.fixInfo.comment,
+        fixDeadline: room!.fixInfo.fixDeadline?.split('T')[0],
+        allowBooking: room!.allowBooking,
+    }
+}

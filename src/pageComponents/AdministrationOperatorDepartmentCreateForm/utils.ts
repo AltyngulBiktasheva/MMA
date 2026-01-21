@@ -1,4 +1,4 @@
-import {OperatorDepartmentModel, RoomModel} from "../../types/apiTypes.ts";
+import {CreateOperatorDepartmentModel, OperatorDepartmentModel, RoomModel} from "../../types/apiTypes.ts";
 import {FormValues} from "./AdministrationOperatorDepartmentCreateForm.tsx";
 import {SelectValue} from "../../types/types.ts";
 
@@ -16,5 +16,14 @@ export const mapToFormValues = (department: OperatorDepartmentModel, roomsList: 
             return {value: id, label: name}
         }),
         rooms: roomSelectValues
+    }
+}
+
+export const mapToRequestModel = (department: OperatorDepartmentModel): CreateOperatorDepartmentModel => {
+    return {
+        roomIds: department.rooms.map((room) => room.roomId),
+        operators: department.operators,
+        contacts: department.contacts,
+        name: department.name,
     }
 }

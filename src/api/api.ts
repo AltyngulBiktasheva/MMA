@@ -36,7 +36,6 @@ import {
     RoomsResponseModel,
     CreateRoomModel,
     RoomModel,
-    JsonPatchDocumentOfPatchRoomModel,
     AutocompleteRoomResponseModel,
     RoomScheduleResponseModel,
 
@@ -54,12 +53,12 @@ import {
     CreateOperatorDepartmentModel,
     OperatorDepartmentModel,
     InstituteDepartmentResponseModel,
-    JsonPatchDocumentOfPatchOperatorDepartmentModel,
     OperatorModel,
 
     // LkEmployeeDto для ответа
     // LkEmployeeDto,
 } from '../types/apiTypes.ts';
+import {Operation} from "fast-json-patch";
 
 // const API_BASE_URL = 'http://localhost:5049/webapi';
 const API_BASE_URL = '/webapi';
@@ -333,7 +332,7 @@ class AxiosApiClient {
 
     async updateRoom(
         roomId: number,
-        patchDocument: JsonPatchDocumentOfPatchRoomModel
+        patchDocument: Operation[]
     ): Promise<void> {
         await this.axiosInstance.patch(`/rooms/${roomId}`, patchDocument, {
             headers: {
@@ -440,7 +439,7 @@ class AxiosApiClient {
 
     async updateOperatorDepartment(
         id: number,
-        patchDocument: JsonPatchDocumentOfPatchOperatorDepartmentModel
+        patchDocument: Operation[]
     ): Promise<void> {
         await this.axiosInstance.patch(`/operator-departments/${id}`, patchDocument, {
             headers: {

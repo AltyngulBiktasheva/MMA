@@ -1,4 +1,6 @@
 // Базовые типы
+import {Operation} from "fast-json-patch";
+
 export type SortDirectionModel = 'None' | 'Ascending' | 'Descending';
 
 export type BookingFrequency = 'Undefined' | 'Everyday' | 'Weekly';
@@ -268,8 +270,8 @@ export interface RoomParametersModel {
     type: RoomTypeModel;
     layout: RoomLayoutModel;
     netType: RoomNetTypeModel;
-    seats: number | string | null;
-    computerSeats: number | string | null;
+    seats: number | null;
+    computerSeats: number | null;
     hasConditioning: boolean | null;
 }
 
@@ -454,17 +456,8 @@ export interface CreateOperatorDepartmentModel {
 export interface IContractResolver {
 }
 
-export interface Operation<T = any> {
-    value: T;
-    operationType: OperationType;
-    path: string | null;
-    op: string | null;
-    from: string | null;
-}
-
-export interface JsonPatchDocument<T = any> {
-    operations: Operation<T>[] | null;
-    contractResolver: IContractResolver;
+export interface JsonPatchDocument {
+    operations: Operation[] | null;
 }
 
 // Patch модели для каждого типа
@@ -497,13 +490,13 @@ export interface PatchRoomModel {
     [key: string]: any;
 }
 
-export type JsonPatchDocumentOfPatchBookingRequestModel = JsonPatchDocument<PatchBookingRequestModel>;
-export type JsonPatchDocumentOfPatchEquipmentTypeModel = JsonPatchDocument<PatchEquipmentTypeModel>;
-export type JsonPatchDocumentOfPatchEquipmentSchemaModel = JsonPatchDocument<PatchEquipmentSchemaModel>;
-export type JsonPatchDocumentOfPatchEquipmentModel = JsonPatchDocument<PatchEquipmentModel>;
-export type JsonPatchDocumentOfPatchInstituteCoordinatorModel = JsonPatchDocument<PatchInstituteCoordinatorModel>;
-export type JsonPatchDocumentOfPatchOperatorDepartmentModel = JsonPatchDocument<PatchOperatorDepartmentModel>;
-export type JsonPatchDocumentOfPatchRoomModel = JsonPatchDocument<PatchRoomModel>;
+export type JsonPatchDocumentOfPatchBookingRequestModel = JsonPatchDocument;
+export type JsonPatchDocumentOfPatchEquipmentTypeModel = JsonPatchDocument;
+export type JsonPatchDocumentOfPatchEquipmentSchemaModel = JsonPatchDocument;
+export type JsonPatchDocumentOfPatchEquipmentModel = JsonPatchDocument;
+export type JsonPatchDocumentOfPatchInstituteCoordinatorModel = JsonPatchDocument;
+export type JsonPatchDocumentOfPatchOperatorDepartmentModel = JsonPatchDocument;
+export type JsonPatchDocumentOfPatchRoomModel = JsonPatchDocument;
 
 // ============ LkEmployeeDto ============
 

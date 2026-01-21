@@ -26,8 +26,6 @@ import {
     JsonPatchDocumentOfPatchEquipmentSchemaModel,
     JsonPatchDocumentOfPatchEquipmentTypeModel,
     JsonPatchDocumentOfPatchInstituteCoordinatorModel,
-    JsonPatchDocumentOfPatchOperatorDepartmentModel,
-    JsonPatchDocumentOfPatchRoomModel,
     OperatorDepartmentsFilterModel,
     RoomsFilterModel
 } from "../types/apiTypes.ts";
@@ -83,6 +81,7 @@ import {
     fetchBookingRequests, resetBookingFilters, setBookingFilters,
     updateBookingRequest
 } from "./slices/bookingRequestsSlice.ts";
+import {Operation} from "fast-json-patch";
 
 // Базовые хуки
 export const useAppDispatch = () => useDispatch<AppDispatch>();
@@ -103,7 +102,7 @@ export const useRooms = () => {
         fetchRooms: (params: GetRoomsModel) => dispatch(fetchRooms(params)),
         fetchRoom: (roomId: number | string) => dispatch(fetchRoom(roomId)),
         createRoom: (roomData: CreateRoomModel) => dispatch(createRoom(roomData)),
-        updateRoom: (roomId: number, patchDocument: JsonPatchDocumentOfPatchRoomModel) =>
+        updateRoom: (roomId: number, patchDocument: Operation[]) =>
             dispatch(updateRoom({ roomId, patchDocument })),
         fetchRoomSchedule: (params: { roomId?: number; date?: string }) => dispatch(fetchRoomSchedule(params)),
         autocompleteRoom: (roomName: string) => dispatch(autocompleteRoom(roomName)),
@@ -221,7 +220,7 @@ export const useOperatorDepartments = () => {
         fetchOperatorDepartment: (id: number) => dispatch(fetchOperatorDepartment(id)),
         createOperatorDepartment: (departmentData: CreateOperatorDepartmentModel) =>
             dispatch(createOperatorDepartment(departmentData)),
-        updateOperatorDepartment: (id: number, patchDocument: JsonPatchDocumentOfPatchOperatorDepartmentModel) =>
+        updateOperatorDepartment: (id: number, patchDocument: Operation[]) =>
             dispatch(updateOperatorDepartment({ id, patchDocument })),
         fetchOperatorsList: () => dispatch(fetchOperatorsList()),
         setOperatorDepartmentsFilters: (filters: Nullable<OperatorDepartmentsFilterModel>) => dispatch(setOperatorDepartmentsFilters(filters)),

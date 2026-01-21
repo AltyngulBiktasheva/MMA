@@ -12,8 +12,11 @@ import {useOperatorDepartments, useRooms} from '../../store/hooks.ts';
 import {mapToSelectValue} from "../EquipmentRegistry/EquipmentRegistryFilterForm/utils.ts";
 import {useNavigate} from "react-router-dom";
 import {AppRoutes} from "../../constants/routes/enums.ts";
-import {OperatorDepartmentModel} from "../../types/apiTypes.ts";
-import {mapToFormValues} from "./utils.ts";
+import {
+    OperatorDepartmentModel,
+} from "../../types/apiTypes.ts";
+import {mapToFormValues, mapToRequestModel} from "./utils.ts";
+import {compare, Operation} from "fast-json-patch";
 
 interface Props {
     editPage?: boolean;
@@ -58,6 +61,7 @@ export const AdministrationOperatorDepartmentCreateForm: FC<Props> = ({editPage,
         operatorsList,
         createOperatorDepartment,
         fetchOperatorsList,
+        updateOperatorDepartment,
     } = useOperatorDepartments();
 
     useEffect(() => {
@@ -139,12 +143,22 @@ export const AdministrationOperatorDepartmentCreateForm: FC<Props> = ({editPage,
             contacts: selectedFormValues.contacts || ''
         };
 
-        await createOperatorDepartment(model);
+        if (editPage && currentOperatorDepartment) {
+            const patching: Operation[] = compare(
+                mapToRequestModel(currentOperatorDepartment), model
+            );
+
+            updateOperatorDepartment(currentOperatorDepartment!.id, patching);
+        } else {
+            await createOperatorDepartment(model);
+        }
+
         navigate(AppRoutes.OPERATOR_DEPARTMENTS);
     }
 
     return (
-        <Form formHeader={`${editPage ? 'Редактирование' : 'Добавление'} операторской`} path={['Операторская']} onSave={handleSaveButtonClick}>
+        <Form formHeader={`${editPage ? 'Редактирование' : 'Добавление'} операторской`} path={['Операторская']}
+              onSave={handleSaveButtonClick}>
             <FormField fieldName={'Название операторской (обязательно)'}>
                 <InputText
                     placeholder={'Введите название операторской'}

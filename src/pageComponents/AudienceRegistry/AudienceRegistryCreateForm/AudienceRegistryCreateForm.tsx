@@ -17,7 +17,9 @@ import {Nullable, SelectValue} from "../../../types/types.ts";
 import {hasConditioning, roomLayout, roomNetType, roomStatus, roomType} from '../../../constants/enums.ts';
 import {useNavigate} from "react-router-dom";
 import {AppRoutes} from "../../../constants/routes/enums.ts";
-import {mapRoomModelToFormType} from "./utils.ts";
+import {mapRoomModelToFormType, mapRoomModelToRequestModel} from "./utils.ts";
+import {compare} from "fast-json-patch";
+import {Operation} from "fast-json-patch";
 
 export type FormType = {
     name: string;
@@ -75,7 +77,7 @@ export const AudienceRegistryCreateForm: FC<Props> = ({editPage, currentRoom}) =
     const [, setPngFile] = useState<Nullable<File>>(null);
     const [, setPdfFile] = useState<Nullable<File>>(null);
 
-    const { createRoom } = useRooms();
+    const { createRoom, updateRoom } = useRooms();
     const {
         //uploadAttachment
     } = useAttachments();
@@ -125,8 +127,7 @@ export const AudienceRegistryCreateForm: FC<Props> = ({editPage, currentRoom}) =
             const roomStatusValue = formState.roomStatus?.value as RoomStatusModel || 'Unspecified';
             const hasConditioningValue = formState.hasConditioning?.value === 'True';
 
-
-            await createRoom({
+            const model = {
                 name: formState.name,
                 description: formState.description,
                 roomNumber: formState.roomNumber,
@@ -144,30 +145,20 @@ export const AudienceRegistryCreateForm: FC<Props> = ({editPage, currentRoom}) =
                 comment: formState.comment,
                 fixDeadline: formState.fixDeadline,
                 allowBooking: !formState.allowBooking,
-            });
+            }
+
+            if (editPage && currentRoom) {
+                const preparedOldModel = mapRoomModelToRequestModel(currentRoom)
+                const patching: Operation[] = compare(preparedOldModel, model);
+
+                updateRoom(currentRoom!.id, patching);
+            } else {
+                createRoom(model);
+            }
 
             // Сброс формы после успешного сохранения
             setFormState(editPage ? currentRoomForm || defaultForm : defaultForm);
             navigate(AppRoutes.AUDIENCE_REGISTRY);
-            console.log('SUCCESS');
-            console.log({
-                name: formState.name,
-                description: formState.description,
-                type: roomTypeValue,
-                layout: roomLayoutValue,
-                seats: formState.seats,
-                computerSeats: formState.computerSeats,
-                pdfRoomSchemeFile: formState.pdfRoomSchemeFile,
-                photoFile: formState.photoFile,
-                netType: netTypeValue,
-                hasConditioning: hasConditioningValue,
-                owner: formState.owner,
-                roomStatus: roomStatusValue,
-                comment: formState.comment,
-                fixDeadline: formState.fixDeadline,
-                allowBooking: !formState.allowBooking,
-            })
-
         } catch (error) {
             console.error('Ошибка при создании аудитории:', error);
         }

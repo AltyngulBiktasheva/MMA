@@ -4,12 +4,12 @@ import {
     GetOperatorDepartmentsModel,
     OperatorDepartmentModel,
     CreateOperatorDepartmentModel,
-    JsonPatchDocumentOfPatchOperatorDepartmentModel,
     OperatorDepartmentsFilterModel,
     OperatorModel,
 } from '../../types/apiTypes';
 import { initialApiListState, createApiListReducer, initialApiState, createApiReducer } from '../apiSlice';
 import { Nullable } from '../../types/types';
+import {Operation} from "fast-json-patch";
 
 // Thunks
 export const fetchOperatorDepartments = createAsyncThunk(
@@ -56,7 +56,7 @@ export const updateOperatorDepartment = createAsyncThunk(
     'operatorDepartments/updateOperatorDepartment',
     async ({ id, patchDocument }: {
         id: number;
-        patchDocument: JsonPatchDocumentOfPatchOperatorDepartmentModel;
+        patchDocument: Operation[];
     }, { rejectWithValue }) => {
         try {
             await axiosApiClient.updateOperatorDepartment(id, patchDocument);
