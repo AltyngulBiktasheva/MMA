@@ -3,3 +3,45 @@
     flex-direction: column;
     gap: 16px;
 }
+
+@media (min-width: 1920px) {
+    .audienceRegistryWrap {
+        width: 1500px;;
+    }
+}
+
+@media (max-width: 1920px) {
+    .audienceRegistryWrap {
+        min-width: 1300px;
+    }
+}
+
+@media (max-width: 1720px) {
+    .audienceRegistryWrap {
+        min-width: 1200px;
+    }
+}
+
+@media (max-width: 1600px) {
+    .audienceRegistryWrap {
+        min-width: 1100px;
+    }
+}
+
+@media (max-width: 1500px) {
+    .audienceRegistryWrap {
+        min-width: 900px;
+    }
+}
+
+@media (max-width: 1300px) {
+    .audienceRegistryWrap {
+        min-width: 800px;
+    }
+}
+
+@media (max-width: 1000px) {
+    .audienceRegistryWrap {
+        min-width: 650px;
+    }
+}

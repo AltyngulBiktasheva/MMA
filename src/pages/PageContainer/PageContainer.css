@@ -8,9 +8,21 @@
     max-width: 1920px;
 }
 
-@media (max-width: 1000px) {
+@media (max-width: 1800px) {
     .pageContainerWrap {
-        width: 95%;
+        max-width: 80%;
+    }
+}
+
+@media (max-width: 1600px) {
+    .pageContainerWrap {
+        max-width: 75%;
+    }
+}
+
+@media (max-width: 1200px) {
+    .pageContainerWrap {
+        max-width: 70%;
     }
 }
 

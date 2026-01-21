@@ -2,10 +2,10 @@ import {FC, useEffect, useState} from "react";
 import {ActionBar} from "../../components/ActionBar/ActionBar.tsx";
 import {PaginationBar} from "../../components/PaginationBar/PaginationBar.tsx";
 import {ApplicationsModerationTable} from "./ApplicationsModerationTable.tsx";
-import {useBookingRequests} from "../../store/hooks.ts";
 import {
     BookingRequestsFilterForm
 } from "../../pageComponents/BookingRequests/BookingRequestsFilterForm/BookingRequestsFilterForm.tsx";
+import {useAppContext} from "../../contexts/AppContext.tsx";
 
 export const ApplicationsModeration: FC = () => {
     const [isFilterShown, setIsFilterShown] = useState(false);
@@ -13,12 +13,20 @@ export const ApplicationsModeration: FC = () => {
     const [currentPage, setCurrentPageNumber] = useState(1);
     const [currentBatchSize, setCurrentBatchSize] = useState(20);
 
+    const {bookingRequests} = useAppContext();
     const {
         filters,
         setBookingFilters,
         bookingRequestsList,
         fetchBookingRequests,
-    } = useBookingRequests();
+        resetFilters,
+    } = bookingRequests;
+
+    useEffect(() => {
+        return () => {
+            resetFilters();
+        }
+    }, []);
 
     useEffect(() => {
         fetchBookingRequests({

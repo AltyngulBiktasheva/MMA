@@ -5,8 +5,8 @@ import {
     EquipmentRegistryFilterForm
 } from "../../../pageComponents/EquipmentRegistry/EquipmentRegistryFilterForm/EquipmentRegistryFilterForm";
 import {EquipmentRegistryTable} from "./EquipmentRegistryTable";
-import {useEquipments, useEquipmentSchemas, useEquipmentTypes, useRooms} from '../../../store/hooks.ts';
 import {useRoomMappings} from "../../../hooks/roomMappings.ts";
+import {useAppContext} from "../../../contexts/AppContext.tsx";
 
 interface EquipmentRegistryTablePageProps {
     onCreateClick: () => void;
@@ -24,27 +24,36 @@ export const EquipmentRegistryTablePage: FC<EquipmentRegistryTablePageProps> = (
         setIsFilterOpened(!isFilterOpened);
     }
 
+    const {equipments, rooms, equipmentSchemas, equipmentTypes} = useAppContext();
+
     const {
         filters,
         setEquipmentFilters,
         equipmentsList,
         fetchEquipments,
-    } = useEquipments();
+        resetFilters,
+    } = equipments;
 
     const {
         roomsList,
         fetchRooms,
-    } = useRooms();
+    } = rooms;
 
     const {
         equipmentTypesList,
         fetchEquipmentTypes,
-    } = useEquipmentTypes();
+    } = equipmentTypes;
 
     const {
         equipmentSchemasList,
         fetchEquipmentSchemas,
-    } = useEquipmentSchemas();
+    } = equipmentSchemas;
+
+    useEffect(() => {
+        return () => {
+            resetFilters();
+        }
+    }, []);
 
     useEffect(() => {
         fetchEquipments({

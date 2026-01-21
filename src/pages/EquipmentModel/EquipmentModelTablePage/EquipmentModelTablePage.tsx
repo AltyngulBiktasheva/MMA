@@ -5,7 +5,7 @@ import {EquipmentModelTable} from "./EquipmentModelTable";
 import {
     EquipmentModelFilterForm
 } from "../../../pageComponents/EquipmentModel/EquipmentModelFilterForm/EquipmentModelFilterForm.tsx";
-import {useEquipmentSchemas} from '../../../store/hooks.ts';
+import {useAppContext} from "../../../contexts/AppContext.tsx";
 
 interface EquipmentModelTablePageProps {
     onCreateClick: () => void;
@@ -21,12 +21,20 @@ export const EquipmentModelTablePage: FC<EquipmentModelTablePageProps> = ({onCre
         setIsFilterShown((prevState) => !prevState);
     }
 
+    const {equipmentSchemas} = useAppContext();
     const {
         filters,
         setEquipmentSchemasFilters,
         equipmentSchemasList,
         fetchEquipmentSchemas,
-    } = useEquipmentSchemas();
+        resetFilters
+    } = equipmentSchemas;
+
+    useEffect(() => {
+        return () => {
+            resetFilters();
+        }
+    }, []);
 
     useEffect(() => {
         fetchEquipmentSchemas({

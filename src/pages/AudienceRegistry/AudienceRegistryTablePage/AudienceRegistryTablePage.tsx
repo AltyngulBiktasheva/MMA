@@ -7,8 +7,8 @@ import {
     AudienceRegistryFilterForm,
     FilterType
 } from "../../../pageComponents/AudienceRegistry/AudienceRegistryFilterForm/AudienceRegistryFilterForm";
-import { useRooms } from '../../../store/hooks';
 import { mapFiltersToRoomsFilterModel } from '../../../mappers/audienceRegistryMapper';
+import {useAppContext} from "../../../contexts/AppContext.tsx";
 
 interface AudienceRegistryTablePageProps {
     onCreateClick: () => void;
@@ -17,13 +17,20 @@ interface AudienceRegistryTablePageProps {
 export const AudienceRegistryTablePage: FC<AudienceRegistryTablePageProps> = ({ onCreateClick }) => {
     const [isFilterOpened, setIsFilterOpened] = useState(false);
 
+    const {rooms} = useAppContext();
     const {
         roomsList,
         filters,
         fetchRooms,
         setRoomsFilters,
         resetFilters
-    } = useRooms();
+    } = rooms;
+
+    useEffect(() => {
+        return () => {
+            resetFilters();
+        }
+    }, []);
 
     const [currentPage, setCurrentPageNumber] = useState(roomsList.pagination.page);
     const [currentBatchSize, setCurrentBatchSize] = useState(roomsList.pagination.pageSize);

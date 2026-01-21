@@ -3,7 +3,7 @@ import { Search } from "urfu-ui-kit-react";
 import { ActionBar } from "../../../components/ActionBar/ActionBar";
 import { PaginationBar } from "../../../components/PaginationBar/PaginationBar";
 import { EquipmentTypeTable } from "./EquipmentTypeTable";
-import { useEquipmentTypes } from '../../../store/hooks';
+import {useAppContext} from "../../../contexts/AppContext.tsx";
 
 interface EquipmentTypeTablePageProps {
     onCreateClick: () => void;
@@ -14,13 +14,21 @@ export const EquipmentTypeTablePage: FC<EquipmentTypeTablePageProps> = ({ onCrea
     const [currentBatchSize, setCurrentBatchSize] = useState(20);
     const [searchValue, setSearchValue] = useState('');
 
+    const {equipmentTypes} = useAppContext();
+
     const {
         equipmentTypesList,
         filters,
         fetchEquipmentTypes,
         setEquipmentTypesFilters,
         resetFilters,
-    } = useEquipmentTypes();
+    } = equipmentTypes;
+
+    useEffect(() => {
+        return () => {
+            resetFilters();
+        }
+    }, []);
 
     const handleSearchValueChange = (value: string) => {
         setSearchValue(value);

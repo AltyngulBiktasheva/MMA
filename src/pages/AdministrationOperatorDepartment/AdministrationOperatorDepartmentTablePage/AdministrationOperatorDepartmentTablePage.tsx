@@ -6,26 +6,34 @@ import '../styles.css';
 import {
     OperatorDepartmentTablePageFilterForm
 } from "../../../pageComponents/OperatorDepartmentTablePageFilterForm/OperatorDepartmentTablePageFilterForm.tsx";
-import {useOperatorDepartments} from '../../../store/hooks.ts';
+import {useAppContext} from "../../../contexts/AppContext.tsx";
 
 interface AdministrationOperatorDepartmentTablePageProps {
     onCreateClick: () => void;
 }
 
 export const AdministrationOperatorDepartmentTablePage: FC<AdministrationOperatorDepartmentTablePageProps> = ({onCreateClick}) => {
+    const {operatorDepartments} = useAppContext();
     const {
         operatorsList,
         fetchOperatorsList,
         operatorDepartmentsList,
         fetchOperatorDepartments,
         filters,
-        setOperatorDepartmentsFilters
-    } = useOperatorDepartments();
+        setOperatorDepartmentsFilters,
+        resetFilters
+    } = operatorDepartments;
 
     const [isFilterShown, setIsFilterShown] = useState(false);
 
     const [currentPage, setCurrentPageNumber] = useState(1);
     const [currentBatchSize, setCurrentBatchSize] = useState(operatorDepartmentsList.pagination.pageSize);
+
+    useEffect(() => {
+        return () => {
+            resetFilters();
+        }
+    }, []);
 
     useEffect(() => {
         fetchOperatorDepartments({

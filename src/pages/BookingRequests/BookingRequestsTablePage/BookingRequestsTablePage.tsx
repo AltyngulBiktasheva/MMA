@@ -5,7 +5,7 @@ import {PaginationBar} from "../../../components/PaginationBar/PaginationBar.tsx
 import {
     BookingRequestsFilterForm
 } from "../../../pageComponents/BookingRequests/BookingRequestsFilterForm/BookingRequestsFilterForm.tsx";
-import {useBookingRequests} from '../../../store/hooks.ts';
+import {useAppContext} from "../../../contexts/AppContext.tsx";
 
 interface BookingRequestsTablePageProps {
     onCreateClick: () => void;
@@ -22,12 +22,20 @@ export const BookingRequestsTablePage: FC<BookingRequestsTablePageProps> = ({onC
         setIsFilterOpened(!isFilterOpened);
     }
 
+    const {bookingRequests} = useAppContext();
     const {
         bookingRequestsList,
         fetchBookingRequests,
         filters,
-        setBookingFilters
-    } = useBookingRequests();
+        setBookingFilters,
+        resetFilters
+    } = bookingRequests;
+
+    useEffect(() => {
+        return () => {
+            resetFilters();
+        }
+    }, []);
 
     useEffect(() => {
         fetchBookingRequests({

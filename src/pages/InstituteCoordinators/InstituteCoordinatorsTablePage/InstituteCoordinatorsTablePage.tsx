@@ -7,7 +7,7 @@ import {InstituteCoordinatorsTable} from "./InstituteCoordinatorsTable.tsx";
 import {
     InstituteDepartmentResponseModel,
 } from '../../../types/apiTypes.ts';
-import {useInstituteCoordinators} from '../../../store/hooks.ts';
+import {useAppContext} from "../../../contexts/AppContext.tsx";
 
 interface InstituteCoordinatorsTablePageProps {
     onCreateClick: () => void;
@@ -44,6 +44,8 @@ export const InstituteCoordinatorsTablePage: FC<InstituteCoordinatorsTablePagePr
         });
     }
 
+    const {instituteCoordinators} = useAppContext();
+
     const {
         instituteCoordinatorsList,
         departmentsList,
@@ -51,7 +53,14 @@ export const InstituteCoordinatorsTablePage: FC<InstituteCoordinatorsTablePagePr
         setInstituteResponsibleFilters,
         fetchInstituteCoordinators,
         fetchDepartmentsList,
-    } = useInstituteCoordinators();
+        resetFilters
+    } = instituteCoordinators;
+
+    useEffect(() => {
+        return () => {
+            resetFilters();
+        }
+    }, []);
 
     useEffect(() => {
         if (!departmentsList.data) {
